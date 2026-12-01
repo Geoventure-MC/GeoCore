@@ -1,4 +1,16 @@
-# GeoCore
+<div align="center">
+
+# 🧱 GeoCore
+
+**Bibliothèque commune des mods Geoventure-MC** — fork LGPL de Golem Core, compatible Mohist 1.20.1.
+
+![Version](https://img.shields.io/badge/Version-1.0.6-f59e0b?style=flat-square) ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-brightgreen?style=flat-square) ![Forge](https://img.shields.io/badge/Forge-47.4.x-ea580c?style=flat-square) ![Licence](https://img.shields.io/badge/Licence-LGPL-38bdf8?style=flat-square)
+
+[Site](https://geoventure.fr) · [Rejoindre](https://geoventure.fr/join) · [Wiki](https://geoventure.fr/guide) · [Discord](https://discord.gg/GYc4rpSfgy)
+
+</div>
+
+---
 
 GeoCore est la bibliothèque commune des mods [Geoventure](https://geoventure.fr). C'est un fork de [Golem Core](https://github.com/Warfactory-Official/Golem-Core), publié sous LGPL-3.0, avec la compatibilité Mohist 1.20.1 décrite dans [MOHIST.md](MOHIST.md).
 
