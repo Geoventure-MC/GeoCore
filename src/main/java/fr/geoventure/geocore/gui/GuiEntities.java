@@ -6,8 +6,8 @@ import net.minecraft.world.entity.Entity;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-//? if >=26.1 {
-/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if >=1.21.11 {
+/*import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 *///?} else {
@@ -47,8 +47,8 @@ public final class GuiEntities {
 
     /** Draws {@code entity} centred in the screen rectangle {@code (x0, y0)–(x1, y1)}, GUI pixels. */
     public static void draw(
-            //? if >=26.1 {
-            /*GuiGraphicsExtractor graphics,
+            //? if >=1.21.11 {
+            /*GuiGraphics graphics,
             *///?} else {
             GuiGraphics graphics,
             //?}
@@ -57,12 +57,16 @@ public final class GuiEntities {
 
         EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
 
-        //? if >=26.1 {
+        //? if >=1.21.11 {
         /*EntityRenderer<? super Entity, ?> renderer = dispatcher.getRenderer(entity);
         EntityRenderState state = renderer.createRenderState(entity, 1.0F);
         state.shadowPieces.clear();
         state.outlineColor = 0;
-        graphics.entity(state, size, translation, rotation, null, x0, y0, x1, y1);
+        //? if >=26.1 {
+        /^graphics.entity(state, size, translation, rotation, null, x0, y0, x1, y1);
+        ^///?} else {
+        graphics.submitEntityRenderState(state, size, translation, rotation, null, x0, y0, x1, y1);
+        //?}
         *///?} else {
         graphics.enableScissor(x0, y0, x1, y1);
         graphics.pose().pushPose();

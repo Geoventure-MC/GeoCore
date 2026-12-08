@@ -1,6 +1,6 @@
 package fr.geoventure.geocore.render;
 
-//? if >=26.1 {
+//? if >=1.21.11 {
 /*import com.mojang.blaze3d.pipeline.RenderPipeline;
 import fr.geoventure.geocore.GeoCore;
 import java.lang.invoke.MethodHandle;

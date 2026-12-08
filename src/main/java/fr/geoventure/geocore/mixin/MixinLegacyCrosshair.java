@@ -2,7 +2,7 @@ package fr.geoventure.geocore.mixin;
 
 // Before 26.1 Fabric has only a post-HUD callback, which cannot suppress the vanilla crosshair. The
 // smallest viable hook is the crosshair method itself; Forge-like loaders have cancellable overlay events.
-//? if fabric && <26.1 {
+//? if fabric && <1.21.11 {
 
 /*import fr.geoventure.geocore.client.Crosshairs;
 import net.minecraft.client.gui.Gui;

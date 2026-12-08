@@ -4,7 +4,7 @@ import fr.geoventure.geocore.Ids;
 import fr.geoventure.geocore.render.CompatRenderTypes;
 import java.util.Objects;
 
-//? if >=26.1 {
+//? if >=1.21.11 {
 /*import net.minecraft.client.renderer.rendertype.RenderType;
 *///?} else {
 import net.minecraft.client.renderer.RenderType;

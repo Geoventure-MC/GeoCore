@@ -27,6 +27,7 @@ public class FabricEntrypoint implements ModInitializer {
         GeoCore.LOG.info("GeoCore loaded on {} for MC {}", GeoCore.loader(), GeoCore.MC_VERSION);
         fr.geoventure.geocore.registry.RegistryDump.install(); // dev only: GEOCORE_REGISTRY_DUMP=<file>
         fr.geoventure.geocore.world.Physics.init();
+        fr.geoventure.geocore.fluid.WorldFluids.installEntityPhysics();
         fr.geoventure.geocore.world.RecipeTables.init();
         fr.geoventure.geocore.world.LootCounts.init();
         fr.geoventure.geocore.data.DataFiles.init();

@@ -25,6 +25,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import io.netty.util.ReferenceCountUtil;
@@ -34,12 +36,13 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 //? if >=1.21 {
 /*import net.minecraft.server.network.CommonListenerCookie;
 *///?}
 
-//? if <26.1 {
+//? if <1.21.11 {
 import net.minecraft.gametest.framework.GameTestAssertException;
 //?}
 
@@ -88,7 +91,7 @@ public final class GameTestHelpers {
      * would report as an error.
      */
     public static <T extends BlockEntity> T blockEntity(GameTestHelper helper, BlockPos pos, Class<T> type) {
-        //? if >=26.1 {
+        //? if >=1.21.11 {
         /*return helper.getBlockEntity(pos, type);
         *///?} else {
         BlockEntity be = helper.getBlockEntity(pos);
@@ -186,7 +189,7 @@ public final class GameTestHelpers {
         io.netty.buffer.ByteBuf buffer = Unpooled.wrappedBuffer(wire);
         try {
             if (readVarInt(buffer) != fr.geoventure.geocore.net.GeoCoreWire.packetId()) return null;
-            //? if >=26.1 {
+            //? if >=1.21.11 {
             /*return new FriendlyByteBuf(buffer).readIdentifier().toString();
             *///?} elif forge {
             var reader = new FriendlyByteBuf(buffer);
@@ -210,7 +213,7 @@ public final class GameTestHelpers {
         io.netty.buffer.ByteBuf buffer = Unpooled.wrappedBuffer(wire);
         readVarInt(buffer);
         FriendlyByteBuf reader = new FriendlyByteBuf(buffer);
-        //? if >=26.1 {
+        //? if >=1.21.11 {
         /*reader.readIdentifier();
         *///?} else {
         reader.readResourceLocation();
@@ -277,6 +280,46 @@ public final class GameTestHelpers {
         return owner.getClassLoader().getResource(resolved) != null;
     }
 
+    /**
+     * Runs {@code body} on a real feature-step {@code WorldGenRegion} around a loaded chunk, holding the chunks a
+     * feature may read (eight out on every node). A read past them throws as it does while chunks generate.
+     */
+    public static void featureRegion(ServerLevel level, int chunkX, int chunkZ, Consumer<WorldGenLevel> body) {
+        //? if >=1.21 {
+        /*net.minecraft.server.level.ChunkMap map = level.getChunkSource().chunkMap;
+        net.minecraft.world.level.chunk.status.ChunkStep step = net.minecraft.world.level.chunk.status.ChunkPyramid
+                .GENERATION_PYRAMID.getStepTo(net.minecraft.world.level.chunk.status.ChunkStatus.FEATURES);
+        List<net.minecraft.server.level.GenerationChunkHolder> held = new ArrayList<>();
+        try {
+            var cache = net.minecraft.util.StaticCache2D.create(chunkX, chunkZ, step.directDependencies().size() - 1,
+                    (x, z) -> {
+                        level.getChunk(x, z);
+                        net.minecraft.server.level.GenerationChunkHolder holder = map.acquireGeneration(chunkKey(x, z));
+                        held.add(holder);
+                        return holder;
+                    });
+            body.accept(new WorldGenRegion(level, cache, step, level.getChunk(chunkX, chunkZ)));
+        } finally {
+            held.forEach(map::releaseGeneration);
+        }
+        *///?} else {
+        int range = net.minecraft.world.level.chunk.ChunkStatus.FEATURES.getRange();
+        List<net.minecraft.world.level.chunk.ChunkAccess> chunks = new ArrayList<>();
+        for (int z = chunkZ - range; z <= chunkZ + range; z++) {
+            for (int x = chunkX - range; x <= chunkX + range; x++) chunks.add(level.getChunk(x, z));
+        }
+        body.accept(new WorldGenRegion(level, chunks, net.minecraft.world.level.chunk.ChunkStatus.FEATURES, 1));
+        //?}
+    }
+
+    private static long chunkKey(int chunkX, int chunkZ) {
+        //? if >=26.1 {
+        /*return net.minecraft.world.level.ChunkPos.pack(chunkX, chunkZ);
+        *///?} else {
+        return net.minecraft.world.level.ChunkPos.asLong(chunkX, chunkZ);
+        //?}
+    }
+
     public static MockServerPlayer mockServerPlayer(GameTestHelper helper) {
         return new MockServerPlayer(helper);
     }
@@ -311,7 +354,7 @@ public final class GameTestHelpers {
     /** Makes {@code player} a server operator, or removes it; ops are saved, so a test removes what it adds. */
     public static void setOp(ServerPlayer player, boolean op) {
         PlayerList players = player.level().getServer().getPlayerList();
-        //? if >=26.1 {
+        //? if >=1.21.11 {
         /*net.minecraft.server.players.NameAndId id = new net.minecraft.server.players.NameAndId(player.getGameProfile());
         *///?} else {
         GameProfile id = player.getGameProfile();
@@ -422,7 +465,11 @@ public final class GameTestHelpers {
         /*if (packet instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket custom
                 && custom.payload() instanceof net.fabricmc.fabric.impl.screenhandler.Networking.OpenScreenPayload<?> opening) {
             if (!(opening.data() instanceof BlockPos position)) return null;
-            MenuType<?> menuType = net.minecraft.core.registries.BuiltInRegistries.MENU.get(opening.identifier());
+            //? if >=1.21.11 {
+            MenuType<?> menuType = net.minecraft.core.registries.BuiltInRegistries.MENU.getValue(opening.identifier());
+            //?} else {
+            /^MenuType<?> menuType = net.minecraft.core.registries.BuiltInRegistries.MENU.get(opening.identifier());
+            ^///?}
             return menuType == null ? null : new MenuOpening(menuType, opening.syncId(), position);
         }
         *///?} elif fabric {

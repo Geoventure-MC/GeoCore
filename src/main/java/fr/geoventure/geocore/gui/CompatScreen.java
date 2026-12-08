@@ -5,8 +5,8 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.network.chat.Component;
 
-//? if >=26.1 {
-/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if >=1.21.11 {
+/*import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -30,16 +30,16 @@ public abstract class CompatScreen extends Screen {
     }
 
     protected void extractBackgroundCompat(
-            //? if >=26.1 {
-            /*GuiGraphicsExtractor graphics,
+            //? if >=1.21.11 {
+            /*GuiGraphics graphics,
             *///?} else {
             GuiGraphics graphics,
             //?}
             int mouseX, int mouseY, float partialTick) {}
 
     protected void extractForegroundCompat(
-            //? if >=26.1 {
-            /*GuiGraphicsExtractor graphics,
+            //? if >=1.21.11 {
+            /*GuiGraphics graphics,
             *///?} else {
             GuiGraphics graphics,
             //?}
@@ -51,6 +51,9 @@ public abstract class CompatScreen extends Screen {
     protected boolean mouseClickedAfterWidgets(MouseInput event, boolean doubleClick) { return false; }
 
     protected boolean mouseReleasedCompat(MouseInput event) { return false; }
+
+    /** A drag with the button held; the deltas are in GUI pixels since the last call. */
+    protected boolean mouseDraggedCompat(MouseInput event, double deltaX, double deltaY) { return false; }
 
     protected boolean keyPressedCompat(KeyInput event) { return false; }
 
@@ -65,18 +68,20 @@ public abstract class CompatScreen extends Screen {
         return true;
     }
 
-    //? if >=26.1 {
-    /*@Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    //? if >=1.21.11 {
+    /*//? if >=26.1 {
+    /^@Override
+    public void extractBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (this.menuBackground()) super.extractBackground(graphics, mouseX, mouseY, partialTick);
         this.extractBackgroundCompat(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         this.extractForegroundCompat(graphics, mouseX, mouseY, partialTick);
     }
+    ^///?}
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
@@ -88,6 +93,11 @@ public abstract class CompatScreen extends Screen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         return this.mouseReleasedCompat(new MouseInput(event)) || super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
+        return this.mouseDraggedCompat(new MouseInput(event), deltaX, deltaY) || super.mouseDragged(event, deltaX, deltaY);
     }
 
     @Override
@@ -122,17 +132,34 @@ public abstract class CompatScreen extends Screen {
                 || super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
     *///?} else {
+    /* The 1.21.11 MouseHandler rule: the same button, on the same screen, under 250 ms after the last handled click. */
+    private long lastClickMillis = Long.MIN_VALUE;
+    private int lastClickButton = -1;
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         MouseInput input = new MouseInput(mouseX, mouseY, button);
-        return this.mouseClickedCompat(input, false) || super.mouseClicked(mouseX, mouseY, button)
-                || this.mouseClickedAfterWidgets(input, false);
+        long now = net.minecraft.Util.getMillis();
+        boolean doubleClick = lastClickButton == button && now - lastClickMillis < 250L;
+        boolean handled = this.mouseClickedCompat(input, doubleClick) || super.mouseClicked(mouseX, mouseY, button)
+                || this.mouseClickedAfterWidgets(input, doubleClick);
+        if (handled) {
+            lastClickMillis = now;
+            lastClickButton = button;
+        }
+        return handled;
     }
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         return this.mouseReleasedCompat(new MouseInput(mouseX, mouseY, button))
                 || super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        return this.mouseDraggedCompat(new MouseInput(mouseX, mouseY, button), deltaX, deltaY)
+                || super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
     }
 
     @Override
@@ -193,7 +220,7 @@ public abstract class CompatScreen extends Screen {
     }
     //?}
 
-    //? if >=1.21 && <26.1 {
+    //? if >=1.21 && <1.21.11 {
     /*@Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         return this.mouseScrolledCompat(mouseX, mouseY, scrollX, scrollY)

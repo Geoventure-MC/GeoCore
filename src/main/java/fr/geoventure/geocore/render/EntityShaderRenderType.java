@@ -3,9 +3,8 @@ package fr.geoventure.geocore.render;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 
-//? if >=26.1 {
-/*import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+//? if >=1.21.11 {
+/*import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -34,14 +33,14 @@ public final class EntityShaderRenderType {
 
     private static final Map<String, RenderType> TYPES = new HashMap<>();
 
-    //? if >=26.1 {
+    //? if >=1.21.11 {
     /*private static final Map<String, RenderPipeline> PIPELINES = new HashMap<>();
 
     public static RenderType cutoutCull(String shaderId, Identifier texture, Identifier extra) {
         return TYPES.computeIfAbsent(shaderId + "\n" + texture + "\n" + extra, key -> {
             RenderPipeline pipeline = PIPELINES.computeIfAbsent(shaderId, id -> {
                 Identifier base = fr.geoventure.geocore.Ids.parse(id);
-                return WorldPipelines.add(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_LIGHT_DIR_SNIPPET)
+                return WorldPipelines.add(PipelineStates.depth(PipelineStates.vertices(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_LIGHT_DIR_SNIPPET)
                         .withLocation(fr.geoventure.geocore.Ids.of(base.getNamespace(), "pipeline/" + base.getPath()))
                         .withVertexShader("core/entity")
                         .withFragmentShader(fr.geoventure.geocore.Ids.of(base.getNamespace(), "core/" + base.getPath()))
@@ -50,8 +49,8 @@ public final class EntityShaderRenderType {
                         .withSampler("Sampler0")
                         .withSampler("Sampler2")
                         .withSampler("Sampler3")
-                        .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
-                        .withDepthStencilState(DepthStencilState.DEFAULT)
+                        , DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS),
+                        PipelineStates.Depth.LESS_OR_EQUAL, true)
                         .withCull(true)
                         .build());
             });

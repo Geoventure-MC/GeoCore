@@ -1,10 +1,10 @@
 package fr.geoventure.geocore.mixin;
 
-//? if fabric && >=26.1 {
+//? if fabric && >=1.21.11 {
 
 /*import fr.geoventure.geocore.client.DebugLines;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,9 +24,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(DebugScreenOverlay.class)
 public class MixinDebugScreenLines {
 
+    //? if >=26.1 {
     @Inject(method = "extractLines", at = @At("TAIL"))
-    private void geocore$appendLines(GuiGraphicsExtractor graphics, List<String> lines, boolean left,
+    //?} else {
+    /^@Inject(method = "renderLines", at = @At("TAIL"))
+    ^///?}
+    //? if >=26.3 {
+    /^private void geocore$appendLines(GuiGraphics graphics, List<String> lines, boolean left, int screenWidth,
                                        CallbackInfo info) {
+    ^///?} else {
+    private void geocore$appendLines(GuiGraphics graphics, List<String> lines, boolean left,
+                                       CallbackInfo info) {
+    //?}
         if (!left) return;
         DebugLines.collectInto(lines::add);
     }

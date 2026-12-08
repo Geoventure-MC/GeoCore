@@ -26,6 +26,11 @@ public abstract class MixinLivingHurtAccess implements LivingHurtAccess {
         return lastHurt;
     }
 
+    @Override
+    public void geocore$setLastHurt(float lastHurt) {
+        this.lastHurt = lastHurt;
+    }
+
     @Shadow
     protected abstract @Nullable SoundEvent getHurtSound(
             DamageSource source);
@@ -36,7 +41,7 @@ public abstract class MixinLivingHurtAccess implements LivingHurtAccess {
         return getHurtSound(source);
     }
 
-    //? if >=26.1 {
+    //? if >=1.21.11 {
     /*@Shadow
     public abstract @Nullable Player getLastHurtByPlayer();
 

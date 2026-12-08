@@ -1,10 +1,16 @@
 package fr.geoventure.geocore.fluid;
 
 import fr.geoventure.geocore.Ids;
+import fr.geoventure.geocore.client.Fogs;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The client half of {@link WorldFluids}: the still and flowing sprites, tint and chunk layer each loader
- * draws a world fluid with. 1.7's render pass 1 is the translucent layer, pass 0 the solid one.
+ * draws a world fluid with, and the fog inside a water fluid. 1.7's render pass 1 is the translucent layer, pass 0 the
+ * solid one.
  *
  * <ul>
  *   <li>26.1 (both loaders): a {@code FluidModel}, whose layer follows its materials' transparency, so a
@@ -61,20 +67,59 @@ final class WorldFluidsClient {
                             Ids.parse(spec.stillSprite()), Ids.parse(spec.flowingSprite()),
                             spec.tint() == UNTINTED ? -1 : spec.tint()));
             if (spec.translucent()) {
-                net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putFluids(
+                //? if >=1.21.11 {
+                net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap.putFluids(
+                        net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT, handle.source(), handle.flowing());
+                //?} else {
+                /^net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putFluids(
                         net.minecraft.client.renderer.RenderType.translucent(), handle.source(), handle.flowing());
+                ^///?}
             }
         }
         *///?}
+        if (!WorldFluids.VANILLA_WATER_TAG) Fogs.addModifier(new WaterFog());
+    }
+
+    /** 1.7's fog inside a {@code Material.water} block, which vanilla draws only for its water tag: EXP density 0.1. */
+    private static final class WaterFog implements Fogs.Modifier {
+        private static final Vec3 COLOR = new Vec3(0.02, 0.02, 0.2);
+        private static final float FAR = (float) (Math.log(20) / 0.1);
+
+        @Override
+        public boolean active(Entity camera) {
+            Vec3 eye = camera.getEyePosition();
+            BlockPos pos = BlockPos.containing(eye);
+            FluidState fluid = camera.level().getFluidState(pos);
+            return fluid.getType() instanceof WorldFluid && WorldFluids.isWater(fluid)
+                    && eye.y < pos.getY() + fluid.getHeight(camera.level(), pos);
+        }
+
+        @Override
+        public Vec3 color(Entity camera, Vec3 rgb) {
+            return COLOR;
+        }
+
+        @Override
+        public float far(Entity camera, float renderDistanceBlocks) {
+            return FAR;
+        }
     }
 
     //? if >=26.1 {
-    /*private static net.minecraft.client.resources.model.sprite.Material material(String sprite, boolean translucent) {
-        return new net.minecraft.client.resources.model.sprite.Material(Ids.parse(sprite), translucent);
+    /*private static net.minecraft.client.resources.model.Material material(String sprite, boolean translucent) {
+        return new net.minecraft.client.resources.model.Material(Ids.parse(sprite), translucent);
     }
     *///?}
 
-    //? if forgelike && <26.1 {
+    //? if forgelike && >=1.21.11 && <26.1 {
+    /*private static void layers() {
+        for (WorldFluids.Handle handle : WorldFluids.declared()) {
+            if (!handle.spec().translucent()) continue;
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(handle.source(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
+            net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(handle.flowing(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
+        }
+    }
+    *///?} elif forgelike && <26.1 {
     private static void layers() {
         for (WorldFluids.Handle handle : WorldFluids.declared()) {
             if (!handle.spec().translucent()) continue;
@@ -84,7 +129,15 @@ final class WorldFluidsClient {
     }
     //?}
 
-    //? if neoforge && <26.1 {
+    //? if neoforge && >=1.21.11 && <26.1 {
+    /*static net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions extensions(java.util.function.Supplier<WorldFluids.Spec> spec) {
+        return new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
+            @Override public net.minecraft.resources.Identifier getStillTexture() { return Ids.parse(spec.get().stillSprite()); }
+            @Override public net.minecraft.resources.Identifier getFlowingTexture() { return Ids.parse(spec.get().flowingSprite()); }
+            @Override public int getTintColor() { return spec.get().tint(); }
+        };
+    }
+    *///?} elif neoforge && <26.1 {
     /*static net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions extensions(java.util.function.Supplier<WorldFluids.Spec> spec) {
         return new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
             @Override public net.minecraft.resources.ResourceLocation getStillTexture() { return Ids.parse(spec.get().stillSprite()); }

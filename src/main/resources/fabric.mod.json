@@ -13,6 +13,7 @@
         "${mod_author}"
     ],
     "license": "${mod_license}",
+    "icon": "assets/${mod_id}/icon.png",
     "environment": "*",
     "entrypoints": {
         "main": [
@@ -34,6 +35,6 @@
         "java": ">=${java_version}"
     },
     "breaks": {
-        "gemrender": "<0.1.21"
+        "gemrender": "<0.1.22"
     }
 }

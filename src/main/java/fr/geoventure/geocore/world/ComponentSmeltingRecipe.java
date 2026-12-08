@@ -38,8 +38,8 @@ public final class ComponentSmeltingRecipe extends SmeltingRecipe {
         return componentIngredient;
     }
 
-    //? if >=26.1 {
-    /*public net.minecraft.world.item.ItemStackTemplate resultTemplate() {
+    //? if >=1.21.11 {
+    /*public fr.geoventure.geocore.world.StackTemplate resultTemplate() {
         return resultSpec.template();
     }
     *///?} else {

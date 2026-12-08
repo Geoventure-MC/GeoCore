@@ -13,8 +13,8 @@ public final class CustomRecipes {
     private CustomRecipes() {}
 
     public static <T extends CompatCustomRecipe> RecipeSerializer<T> serializer(Supplier<T> recipe) {
-        //? if >=26.1 {
-        /*return new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(recipe.get()),
+        //? if >=1.21.11 {
+        /*return serializerOf(com.mojang.serialization.MapCodec.unit(recipe.get()),
                 net.minecraft.network.codec.StreamCodec.unit(recipe.get()));
         *///?} else if >=1.21.1 {
         /*return new RecipeSerializer<>() {
@@ -23,8 +23,8 @@ public final class CustomRecipes {
             @Override public com.mojang.serialization.MapCodec<T> codec() { return codec; }
             @Override public net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, T> streamCodec() { return stream; }
         };
-        */
-        //?} else {
+        
+        *///?} else {
         return new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>((id, category) -> recipe.get());
         //?}
     }
@@ -44,7 +44,7 @@ public final class CustomRecipes {
     public static <T extends ComponentCopyShapelessRecipe> RecipeSerializer<T> componentCopyShapeless(
             ComponentCopyFactory<T> factory) {
         Objects.requireNonNull(factory);
-        //? if >=26.1 {
+        //? if >=1.21.11 {
         /*return componentCopyShapeless26(factory);
         *///?} else if >=1.21.1 {
         /*return componentCopyShapeless21(factory);
@@ -70,12 +70,12 @@ public final class CustomRecipes {
     public static <T extends ComponentShapelessRecipe> RecipeSerializer<T> componentShapeless(
             ComponentShapelessFactory<T> factory) {
         Objects.requireNonNull(factory);
-        //? if >=26.1 {
+        //? if >=1.21.11 {
         /*com.mojang.serialization.MapCodec<T> codec =
                 com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(instance -> instance.group(
                         ComponentIngredient.CODEC.listOf().fieldOf("ingredients")
                                 .forGetter(recipe -> recipe.ingredients()),
-                        net.minecraft.world.item.ItemStackTemplate.CODEC.fieldOf("result")
+                        fr.geoventure.geocore.world.StackTemplate.CODEC.fieldOf("result")
                                 .forGetter(recipe -> recipe.resultTemplate())
                 ).apply(instance, (ingredients, result) ->
                         factory.create("", "", ingredients, ItemStackSpec.fromTemplate(result))));
@@ -83,10 +83,10 @@ public final class CustomRecipes {
                 net.minecraft.network.codec.StreamCodec.composite(
                         ComponentIngredient.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()),
                         recipe -> recipe.ingredients(),
-                        net.minecraft.world.item.ItemStackTemplate.STREAM_CODEC,
+                        fr.geoventure.geocore.world.StackTemplate.STREAM_CODEC,
                         recipe -> recipe.resultTemplate(),
                         (ingredients, result) -> factory.create("", "", ingredients, ItemStackSpec.fromTemplate(result)));
-        return new RecipeSerializer<>(codec, stream);
+        return serializerOf(codec, stream);
         *///?} else if >=1.21.1 {
         /*com.mojang.serialization.MapCodec<T> codec =
                 com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -151,7 +151,7 @@ public final class CustomRecipes {
     public static <T extends ComponentShapedRecipe> RecipeSerializer<T> componentShaped(
             ComponentShapedFactory<T> factory) {
         Objects.requireNonNull(factory);
-        //? if >=26.1 {
+        //? if >=1.21.11 {
         /*return componentShaped26(factory);
         *///?} else if >=1.21.1 {
         /*return componentShaped21(factory);
@@ -164,7 +164,7 @@ public final class CustomRecipes {
     public static <T extends net.minecraft.world.item.crafting.SmeltingRecipe> RecipeSerializer<T> componentSmelting(
             ComponentSmeltingFactory<T> factory) {
         Objects.requireNonNull(factory);
-        //? if >=26.1 {
+        //? if >=1.21.11 {
         /*return componentSmelting26(factory);
         *///?} else if >=1.21.1 {
         /*return componentSmelting21(factory);
@@ -173,7 +173,7 @@ public final class CustomRecipes {
         //?}
     }
 
-    //? if >=26.1 {
+    //? if >=1.21.11 {
     /*private static <T extends ComponentShapedRecipe> RecipeSerializer<T> componentShaped26(
             ComponentShapedFactory<T> factory) {
         com.mojang.serialization.Codec<java.util.Map<String, ComponentIngredient>> keyCodec =
@@ -184,7 +184,7 @@ public final class CustomRecipes {
                         com.mojang.serialization.Codec.STRING.listOf().fieldOf("pattern")
                                 .forGetter(recipe -> recipe.pattern()),
                         keyCodec.fieldOf("key").forGetter(recipe -> recipe.key()),
-                        net.minecraft.world.item.ItemStackTemplate.CODEC.fieldOf("result")
+                        fr.geoventure.geocore.world.StackTemplate.CODEC.fieldOf("result")
                                 .forGetter(recipe -> recipe.resultTemplate()),
                         com.mojang.serialization.Codec.STRING.optionalFieldOf("copy_key", "")
                                 .forGetter(recipe -> recipe.copyFrom())
@@ -199,24 +199,24 @@ public final class CustomRecipes {
                                 net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8,
                                 ComponentIngredient.STREAM_CODEC),
                         recipe -> recipe.key(),
-                        net.minecraft.world.item.ItemStackTemplate.STREAM_CODEC,
+                        fr.geoventure.geocore.world.StackTemplate.STREAM_CODEC,
                         recipe -> recipe.resultTemplate(),
                         net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8,
                         recipe -> recipe.copyFrom(),
                         (pattern, key, result, copyFrom) -> factory.create("", "", pattern, key,
                                 ItemStackSpec.fromTemplate(result), copyFrom));
-        return new RecipeSerializer<>(codec, stream);
+        return serializerOf(codec, stream);
     }
     *///?}
 
-    //? if >=26.1 {
+    //? if >=1.21.11 {
     /*private static <T extends net.minecraft.world.item.crafting.SmeltingRecipe> RecipeSerializer<T> componentSmelting26(
             ComponentSmeltingFactory<T> factory) {
         com.mojang.serialization.MapCodec<T> codec =
                 com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(instance -> instance.group(
                         ComponentIngredient.CODEC.fieldOf("ingredient")
                                 .forGetter(recipe -> ((ComponentSmeltingRecipe) recipe).componentIngredient()),
-                        net.minecraft.world.item.ItemStackTemplate.CODEC.fieldOf("result")
+                        fr.geoventure.geocore.world.StackTemplate.CODEC.fieldOf("result")
                                 .forGetter(recipe -> ((ComponentSmeltingRecipe) recipe).resultTemplate()),
                         com.mojang.serialization.Codec.FLOAT.fieldOf("experience")
                                 .forGetter(recipe -> recipe.experience()),
@@ -228,7 +228,7 @@ public final class CustomRecipes {
                 net.minecraft.network.codec.StreamCodec.composite(
                         ComponentIngredient.STREAM_CODEC,
                         recipe -> ((ComponentSmeltingRecipe) recipe).componentIngredient(),
-                        net.minecraft.world.item.ItemStackTemplate.STREAM_CODEC,
+                        fr.geoventure.geocore.world.StackTemplate.STREAM_CODEC,
                         recipe -> ((ComponentSmeltingRecipe) recipe).resultTemplate(),
                         net.minecraft.network.codec.ByteBufCodecs.FLOAT,
                         recipe -> recipe.experience(),
@@ -236,11 +236,11 @@ public final class CustomRecipes {
                         recipe -> recipe.cookingTime(),
                         (ingredient, result, experience, cookingTime) ->
                                  factory.create("", "", ingredient, ItemStackSpec.fromTemplate(result), experience, cookingTime));
-        return new RecipeSerializer<>(codec, stream);
+        return serializerOf(codec, stream);
     }
     *///?}
 
-    //? if >=1.21.1 && <26.1 {
+    //? if >=1.21.1 && <1.21.11 {
      /*private static <T extends net.minecraft.world.item.crafting.SmeltingRecipe> RecipeSerializer<T> componentSmelting21(
             ComponentSmeltingFactory<T> factory) {
         com.mojang.serialization.MapCodec<T> codec =
@@ -310,7 +310,7 @@ public final class CustomRecipes {
     }
     //?}
 
-    //? if >=1.21.1 && <26.1 {
+    //? if >=1.21.1 && <1.21.11 {
     /*private static <T extends ComponentShapedRecipe> RecipeSerializer<T> componentShaped21(
             ComponentShapedFactory<T> factory) {
         com.mojang.serialization.Codec<java.util.Map<String, ComponentIngredient>> keyCodec =
@@ -403,7 +403,7 @@ public final class CustomRecipes {
     }
     //?}
 
-    //? if >=26.1 {
+    //? if >=1.21.11 {
     /*private static <T extends ComponentCopyShapelessRecipe> RecipeSerializer<T> componentCopyShapeless26(
             ComponentCopyFactory<T> factory) {
         com.mojang.serialization.MapCodec<T> codec =
@@ -412,7 +412,7 @@ public final class CustomRecipes {
                                 .forGetter(recipe -> recipe.ingredients()),
                         Ingredient.CODEC.fieldOf("copy_from")
                                 .forGetter(recipe -> recipe.copyFrom()),
-                        net.minecraft.world.item.ItemStackTemplate.CODEC.fieldOf("result")
+                        fr.geoventure.geocore.world.StackTemplate.CODEC.fieldOf("result")
                                 .forGetter(recipe -> recipe.resultTemplate())
                 ).apply(instance, (ingredients, copyFrom, result) ->
                         factory.create("", "", ingredients, copyFrom, ItemStackSpec.fromTemplate(result))));
@@ -422,15 +422,15 @@ public final class CustomRecipes {
                         recipe -> recipe.ingredients(),
                         Ingredient.CONTENTS_STREAM_CODEC,
                         recipe -> recipe.copyFrom(),
-                        net.minecraft.world.item.ItemStackTemplate.STREAM_CODEC,
+                        fr.geoventure.geocore.world.StackTemplate.STREAM_CODEC,
                         recipe -> recipe.resultTemplate(),
                         (ingredients, copyFrom, result) ->
                                 factory.create("", "", ingredients, copyFrom, ItemStackSpec.fromTemplate(result)));
-        return new RecipeSerializer<>(codec, stream);
+        return serializerOf(codec, stream);
     }
     *///?}
 
-    //? if >=1.21.1 && <26.1 {
+    //? if >=1.21.1 && <1.21.11 {
     /*private static <T extends ComponentCopyShapelessRecipe> RecipeSerializer<T> componentCopyShapeless21(
             ComponentCopyFactory<T> factory) {
         com.mojang.serialization.MapCodec<T> codec =
@@ -476,7 +476,12 @@ public final class CustomRecipes {
                 }
                 com.google.gson.JsonElement copyElement = json.get("copy_from");
                 if (copyElement == null) throw new com.google.gson.JsonSyntaxException("Missing copy_from");
-                Ingredient copyFrom = legacyIngredient(copyElement);
+                // 1.20.1 Ingredient has no equals: hand the recipe the list's own instance
+                Ingredient copyFrom = null;
+                for (int i = 0; i < jsonIngredients.size() && copyFrom == null; i++) {
+                    if (legacyJson(jsonIngredients.get(i)).equals(legacyJson(copyElement))) copyFrom = ingredients.get(i);
+                }
+                if (copyFrom == null) copyFrom = legacyIngredient(copyElement);
                 ItemStack result = legacyResult(
                         net.minecraft.util.GsonHelper.getAsJsonObject(json, "result"));
                 return factory.create(id.getNamespace(), id.getPath(), ingredients, copyFrom, ItemStackSpec.of(result));
@@ -488,6 +493,12 @@ public final class CustomRecipes {
                 List<Ingredient> ingredients = new java.util.ArrayList<>(size);
                 for (int i = 0; i < size; i++) ingredients.add(Ingredient.fromNetwork(buffer));
                 Ingredient copyFrom = Ingredient.fromNetwork(buffer);
+                for (Ingredient ingredient : ingredients) {
+                    if (sameItems(ingredient.getItems(), copyFrom.getItems())) {
+                        copyFrom = ingredient;
+                        break;
+                    }
+                }
                 ItemStack result = buffer.readItem();
                 return factory.create(id.getNamespace(), id.getPath(), ingredients, copyFrom, ItemStackSpec.of(result));
             }
@@ -501,14 +512,22 @@ public final class CustomRecipes {
             }
 
             private Ingredient legacyIngredient(com.google.gson.JsonElement element) {
-                if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
-                    String value = element.getAsString();
-                    com.google.gson.JsonObject object = new com.google.gson.JsonObject();
-                    if (value.startsWith("#")) object.addProperty("tag", value.substring(1));
-                    else object.addProperty("item", value);
-                    element = object;
-                }
-                return Ingredient.fromJson(element);
+                return Ingredient.fromJson(legacyJson(element));
+            }
+
+            private com.google.gson.JsonElement legacyJson(com.google.gson.JsonElement element) {
+                if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive().isString()) return element;
+                String value = element.getAsString();
+                com.google.gson.JsonObject object = new com.google.gson.JsonObject();
+                if (value.startsWith("#")) object.addProperty("tag", value.substring(1));
+                else object.addProperty("item", value);
+                return object;
+            }
+
+            private boolean sameItems(ItemStack[] a, ItemStack[] b) {
+                if (a.length != b.length) return false;
+                for (int i = 0; i < a.length; i++) if (!ItemStack.matches(a[i], b[i])) return false;
+                return true;
             }
         };
     }
@@ -534,4 +553,22 @@ public final class CustomRecipes {
         return stack;
     }
     //?}
+
+    //? if >=1.21.11 {
+    /*/^* A serializer from its two codecs: a record on 26.1, an interface on 1.21.11. ^/
+    public static <T extends net.minecraft.world.item.crafting.Recipe<?>> RecipeSerializer<T> serializerOf(
+            com.mojang.serialization.MapCodec<T> codec,
+            net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, T> stream) {
+        //? if >=26.1 {
+        /^return new RecipeSerializer<>(codec, stream);
+        ^///?} else {
+        return new RecipeSerializer<>() {
+            @Override public com.mojang.serialization.MapCodec<T> codec() { return codec; }
+            @Override public net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, T> streamCodec() {
+                return stream;
+            }
+        };
+        //?}
+    }
+    *///?}
 }

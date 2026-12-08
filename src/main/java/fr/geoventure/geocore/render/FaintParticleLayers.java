@@ -1,9 +1,8 @@
 package fr.geoventure.geocore.render;
 
-//? if >=26.1 {
+import com.mojang.blaze3d.vertex.VertexFormat;
+//? if >=1.21.11 {
 /*import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -28,31 +27,29 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
  * difference here is that test: {@code geocore:particle_faint} is vanilla's particle program with the discard moved to
  * alpha 0, over vanilla's own particle vertex shader. Without the depth write a faint quad cannot hide what is drawn
  * after it, which is why the two go together. {@link #FOGLESS_ADDITIVE} also leaves out the fog, for a 1.7 particle
- * drawn inside {@code glDisable(GL_FOG)}.
+ * drawn inside {@code glDisable(GL_FOG)}. Where these are {@code ShaderInstance}s a shader pack replaces only vanilla's own
+ * programs, so under one they draw with vanilla's particle program, which the pack swaps for its own.
  */
 final class FaintParticleLayers {
 
     private FaintParticleLayers() {}
 
-    //? if >=26.1 {
-    /*private static final RenderPipeline TRANSLUCENT_PIPELINE = WorldPipelines.add(RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
+    //? if >=1.21.11 {
+    /*private static final RenderPipeline TRANSLUCENT_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
             .withLocation("pipeline/geocore_particle_faint")
-            .withFragmentShader(fr.geoventure.geocore.Ids.parse("geocore:core/particle_faint"))
-            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-            .withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
+            .withFragmentShader(fr.geoventure.geocore.Ids.parse("geocore:core/particle_faint")), BlendFunction.TRANSLUCENT),
+            PipelineStates.Depth.LESS_OR_EQUAL, false)
             .build(), RenderPipelines.TRANSLUCENT_PARTICLE);
-    private static final RenderPipeline ADDITIVE_PIPELINE = WorldPipelines.add(RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
+    private static final RenderPipeline ADDITIVE_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
             .withLocation("pipeline/geocore_particle_faint_additive")
-            .withFragmentShader(fr.geoventure.geocore.Ids.parse("geocore:core/particle_faint"))
-            .withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))
-            .withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
+            .withFragmentShader(fr.geoventure.geocore.Ids.parse("geocore:core/particle_faint")), BlendFunction.ADDITIVE),
+            PipelineStates.Depth.LESS_OR_EQUAL, false)
             .build(), RenderPipelines.TRANSLUCENT_PARTICLE);
 
-    private static final RenderPipeline FOGLESS_ADDITIVE_PIPELINE = WorldPipelines.add(RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
+    private static final RenderPipeline FOGLESS_ADDITIVE_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
             .withLocation("pipeline/geocore_particle_fogless_additive")
-            .withFragmentShader(fr.geoventure.geocore.Ids.parse("geocore:core/particle_fogless"))
-            .withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))
-            .withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
+            .withFragmentShader(fr.geoventure.geocore.Ids.parse("geocore:core/particle_fogless")), BlendFunction.ADDITIVE),
+            PipelineStates.Depth.LESS_OR_EQUAL, false)
             .build(), RenderPipelines.TRANSLUCENT_PARTICLE);
 
     static final SingleQuadParticle.Layer TRANSLUCENT =
@@ -113,14 +110,14 @@ final class FaintParticleLayers {
             public com.mojang.blaze3d.vertex.BufferBuilder begin(com.mojang.blaze3d.vertex.Tesselator tesselator,
                     net.minecraft.client.renderer.texture.TextureManager textureManager) {
                 setup();
-                return tesselator.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+                return tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
             }
             *///?} else {
             @Override
             public void begin(com.mojang.blaze3d.vertex.BufferBuilder buffer,
                     net.minecraft.client.renderer.texture.TextureManager textureManager) {
                 setup();
-                buffer.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+                buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
             }
 
             @Override
@@ -133,8 +130,12 @@ final class FaintParticleLayers {
             //?}
 
             private void setup() {
-                ShaderInstance shader = shader(variant);
-                RenderSystem.setShader(() -> shader);
+                if (fr.geoventure.geocore.client.ShaderPacks.inUse()) {
+                    RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getParticleShader);
+                } else {
+                    ShaderInstance shader = shader(variant);
+                    RenderSystem.setShader(() -> shader);
+                }
                 RenderSystem.depthMask(false);
                 RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_PARTICLES);
                 blend(variant > 0);

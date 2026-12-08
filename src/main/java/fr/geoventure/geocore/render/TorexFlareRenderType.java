@@ -3,10 +3,8 @@ package fr.geoventure.geocore.render;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.function.Function;
-//? if >=26.1 {
+//? if >=1.21.11 {
 /*import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -25,17 +23,16 @@ final class TorexFlareRenderType {
 
     private TorexFlareRenderType() {}
 
-    //? if >=26.1 {
-    /*private static final RenderPipeline PIPELINE = WorldPipelines.add(RenderPipeline.builder(
+    //? if >=1.21.11 {
+    /*private static final RenderPipeline PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(PipelineStates.vertices(RenderPipeline.builder(
                     RenderPipelines.MATRICES_PROJECTION_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
             .withLocation(fr.geoventure.geocore.Ids.parse("geocore:pipeline/geocore_torex_flare"))
             .withVertexShader(fr.geoventure.geocore.Ids.parse("geocore:core/geocore_torex_flare"))
             .withFragmentShader(fr.geoventure.geocore.Ids.parse("geocore:core/geocore_torex_flare"))
             .withSampler("Sampler0")
             .withSampler("Sampler2")
-            .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
-            .withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
-            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
+            , DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS), BlendFunction.LIGHTNING),
+            PipelineStates.Depth.LESS_OR_EQUAL, false)
             .withCull(false)
             .build());
 

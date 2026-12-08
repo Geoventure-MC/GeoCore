@@ -19,8 +19,8 @@ final class TokenFluidsClient {
                 (net.neoforged.neoforge.client.event.RegisterFluidModelsEvent event) -> {
                     for (TokenFluids.Registered registered : TokenFluids.registered()) {
                         TokenFluids.Spec spec = registered.spec();
-                        net.minecraft.client.resources.model.sprite.Material material =
-                                new net.minecraft.client.resources.model.sprite.Material(Ids.parse(spec.sprite()));
+                        net.minecraft.client.resources.model.Material material =
+                                new net.minecraft.client.resources.model.Material(Ids.parse(spec.sprite()));
                         net.neoforged.neoforge.client.fluid.FluidTintSource tint =
                                 spec.tint() == UNTINTED ? null : state -> spec.tint();
                         event.register(new net.minecraft.client.renderer.block.FluidModel.Unbaked(
@@ -39,8 +39,8 @@ final class TokenFluidsClient {
         //?} elif fabric && >=26.1 {
         /*for (TokenFluids.Registered registered : TokenFluids.registered()) {
             TokenFluids.Spec spec = registered.spec();
-            net.minecraft.client.resources.model.sprite.Material material =
-                    new net.minecraft.client.resources.model.sprite.Material(Ids.parse(spec.sprite()));
+            net.minecraft.client.resources.model.Material material =
+                    new net.minecraft.client.resources.model.Material(Ids.parse(spec.sprite()));
             net.minecraft.client.color.block.BlockTintSource tint = spec.tint() == UNTINTED ? null : state -> spec.tint();
             net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry.register(registered.fluid().get(),
                     new net.minecraft.client.renderer.block.FluidModel.Unbaked(material, material, null, tint));
@@ -56,7 +56,15 @@ final class TokenFluidsClient {
         *///?}
     }
 
-    //? if neoforge && <26.1 {
+    //? if neoforge && >=1.21.11 && <26.1 {
+    /*static net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions extensions(java.util.function.Supplier<TokenFluids.Spec> spec) {
+        return new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
+            @Override public net.minecraft.resources.Identifier getStillTexture() { return Ids.parse(spec.get().sprite()); }
+            @Override public net.minecraft.resources.Identifier getFlowingTexture() { return Ids.parse(spec.get().sprite()); }
+            @Override public int getTintColor() { return spec.get().tint(); }
+        };
+    }
+    *///?} elif neoforge && <26.1 {
     /*static net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions extensions(java.util.function.Supplier<TokenFluids.Spec> spec) {
         return new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
             @Override public net.minecraft.resources.ResourceLocation getStillTexture() { return Ids.parse(spec.get().sprite()); }

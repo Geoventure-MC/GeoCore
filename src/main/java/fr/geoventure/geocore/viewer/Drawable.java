@@ -1,8 +1,8 @@
 package fr.geoventure.geocore.viewer;
 
 import fr.geoventure.geocore.gui.GuiDraw;
-//? if >=26.1 {
-/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if >=1.21.11 {
+/*import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
 *///?} else {
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,8 +27,8 @@ public interface Drawable {
     int height();
 
     void draw(
-            //? if >=26.1 {
-            /*GuiGraphicsExtractor graphics,
+            //? if >=1.21.11 {
+            /*GuiGraphics graphics,
             *///?} else {
             GuiGraphics graphics,
             //?}
@@ -50,7 +50,7 @@ public interface Drawable {
 
     /** A {@code width x height} region at {@code (u, v)} of a 256x256 texture. */
     static Texture texture(
-            //? if >=26.1 {
+            //? if >=1.21.11 {
             /*Identifier texture,
             *///?} else {
             ResourceLocation texture,
@@ -61,7 +61,7 @@ public interface Drawable {
 
     /** A region of a texture of the given size. */
     static Texture texture(
-            //? if >=26.1 {
+            //? if >=1.21.11 {
             /*Identifier texture,
             *///?} else {
             ResourceLocation texture,
@@ -90,7 +90,7 @@ public interface Drawable {
 
     /** A texture region (JEI's {@code DrawableResource} with no padding). */
     final class Texture implements Drawable {
-        //? if >=26.1 {
+        //? if >=1.21.11 {
         /*private final Identifier texture;
         *///?} else {
         private final ResourceLocation texture;
@@ -98,7 +98,7 @@ public interface Drawable {
         private final int u, v, width, height, textureWidth, textureHeight;
 
         Texture(
-                //? if >=26.1 {
+                //? if >=1.21.11 {
                 /*Identifier texture,
                 *///?} else {
                 ResourceLocation texture,
@@ -125,8 +125,8 @@ public interface Drawable {
 
         @Override
         public void draw(
-                //? if >=26.1 {
-                /*GuiGraphicsExtractor graphics,
+                //? if >=1.21.11 {
+                /*GuiGraphics graphics,
                 *///?} else {
                 GuiGraphics graphics,
                 //?}
@@ -136,8 +136,8 @@ public interface Drawable {
 
         /** Draws the region with the given number of pixels cut from each side. */
         public void draw(
-                //? if >=26.1 {
-                /*GuiGraphicsExtractor graphics,
+                //? if >=1.21.11 {
+                /*GuiGraphics graphics,
                 *///?} else {
                 GuiGraphics graphics,
                 //?}
@@ -186,8 +186,8 @@ public interface Drawable {
 
         @Override
         public void draw(
-                //? if >=26.1 {
-                /*GuiGraphicsExtractor graphics,
+                //? if >=1.21.11 {
+                /*GuiGraphics graphics,
                 *///?} else {
                 GuiGraphics graphics,
                 //?}
@@ -225,8 +225,8 @@ public interface Drawable {
 
         @Override
         public void draw(
-                //? if >=26.1 {
-                /*GuiGraphicsExtractor graphics,
+                //? if >=1.21.11 {
+                /*GuiGraphics graphics,
                 *///?} else {
                 GuiGraphics graphics,
                 //?}
@@ -263,8 +263,8 @@ public interface Drawable {
 
         @Override
         public void draw(
-                //? if >=26.1 {
-                /*GuiGraphicsExtractor graphics,
+                //? if >=1.21.11 {
+                /*GuiGraphics graphics,
                 *///?} else {
                 GuiGraphics graphics,
                 //?}

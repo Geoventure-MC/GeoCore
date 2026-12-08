@@ -6,8 +6,8 @@ import fr.geoventure.geocore.info.Gauge;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import snownee.jade.api.ui.IDisplayHelper;
-//? if >=26.1 {
-/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if >=1.21.11 {
+/*import net.minecraft.client.gui.GuiGraphics;
 import snownee.jade.api.ui.ResizeableElement;
 *///?} else {
 import net.minecraft.client.gui.GuiGraphics;
@@ -17,7 +17,7 @@ import snownee.jade.api.ui.Element;
 
 /** A {@link Gauge} as a Jade bar: a dark box filled from the left with the gauge's colour ramp, its text on top. */
 final class GaugeElement extends
-        //? if >=26.1 {
+        //? if >=1.21.11 {
         /*ResizeableElement {
         *///?} else {
         Element {
@@ -33,7 +33,7 @@ final class GaugeElement extends
         this.gauge = gauge;
         this.text = text;
         minWidth = Math.max(100, Minecraft.getInstance().font.width(text) + 8);
-        //? if >=26.1 {
+        //? if >=1.21.11 {
         /*width = minWidth;
         height = HEIGHT;
         setFlexGrow(1);
@@ -48,7 +48,7 @@ final class GaugeElement extends
                 : Component.translatable(gauge.label()).append(": " + amount);
     }
 
-    //? if >=26.1 {
+    //? if >=1.21.11 {
     /*@Override
     public Component getNarration() {
         return text;
@@ -60,11 +60,15 @@ final class GaugeElement extends
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    //? if >=26.1 {
+    /^public void extractRenderState(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    ^///?} else {
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    //?}
         draw(graphics, getX(), getY(), width);
     }
 
-    private void draw(GuiGraphicsExtractor graphics, int x, int y, int w) {
+    private void draw(GuiGraphics graphics, int x, int y, int w) {
     *///?} else {
     @Override
     public Vec2 getSize() {

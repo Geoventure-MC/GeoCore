@@ -1,6 +1,6 @@
 package fr.geoventure.geocore.mixin;
 
-//? if <26.1 {
+//? if <1.21.11 {
 
 import fr.geoventure.geocore.render.ItemRenderContext;
 import com.mojang.blaze3d.vertex.PoseStack;

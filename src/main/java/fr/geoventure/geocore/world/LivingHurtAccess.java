@@ -15,6 +15,8 @@ public interface LivingHurtAccess {
 
     float geocore$lastHurt();
 
+    void geocore$setLastHurt(float lastHurt);
+
     /** 26.1 {@code getLastHurtByPlayer()}; the protected field before it. */
     @Nullable Player geocore$lastHurtByPlayer();
 

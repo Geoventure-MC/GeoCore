@@ -23,8 +23,8 @@ public abstract class CompatContainerMenu extends AbstractContainerMenu {
 
     @Override
     public final void clicked(int slotId, int button,
-                              //? if >=26.1 {
-                              /*net.minecraft.world.inventory.ContainerInput
+                              //? if >=1.21.11 {
+                              /*net.minecraft.world.inventory.ClickType
                               *///?} else {
                               net.minecraft.world.inventory.ClickType
                               //?}

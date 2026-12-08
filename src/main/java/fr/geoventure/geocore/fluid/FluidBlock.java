@@ -18,12 +18,14 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -48,7 +50,8 @@ import org.jspecify.annotations.Nullable;
  * metadata is {@code level} for a classic fluid and {@code quanta - 1 - level} for a finite one.
  *
  * <p>A {@link LiquidBlock}, so other mods take it for a liquid and not a waterlogged block, with vanilla's fluid
- * ticks and lava mixing overridden away. No shape, no collision, no drops; {@link #properties} gives the rest.
+ * ticks and lava mixing overridden away (a water fluid meets vanilla lava itself). No shape, no collision, no
+ * drops; {@link #properties} gives the rest.
  */
 public class FluidBlock extends LiquidBlock {
 
@@ -82,13 +85,18 @@ public class FluidBlock extends LiquidBlock {
      * {@code quanta - 1}) is brightest. Replaceability is the caller's: it was the fluid material's in 1.7.
      */
     public static BlockBehaviour.Properties properties(BlockBehaviour.Properties p, WorldFluids.Handle fluid) {
-        //? if >=26.1 {
+        //? if >=1.21.11 {
         /*p = p.noCollision();
         *///?} else {
         p = p.noCollission();
         //?}
+        //? if >=26.3 {
+        /*p = p.strength(100.0F).noOcclusion().noLootTable().liquid().pushReaction(PushReaction.POPPED).sound(SoundType.EMPTY)
+                .randomTicks();
+        *///?} else {
         p = p.strength(100.0F).noOcclusion().noLootTable().liquid().pushReaction(PushReaction.DESTROY).sound(SoundType.EMPTY)
                 .randomTicks();
+        //?}
         WorldFluids.Spec spec = fluid.spec();
         if (spec.luminosity() > 0) p = p.lightLevel(state -> light(spec, state.getValue(LEVEL)));
         return p;
@@ -155,12 +163,12 @@ public class FluidBlock extends LiquidBlock {
     //? if >=1.21.1 {
     /*@Override
     protected boolean isPathfindable(BlockState state, PathComputationType type) {
-        return type != PathComputationType.WATER || state.getFluidState().is(FluidTags.WATER);
+        return type != PathComputationType.WATER || WorldFluids.isWater(state.getFluidState());
     }
     *///?} else {
     @Override
     public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
-        return type != PathComputationType.WATER || state.getFluidState().is(FluidTags.WATER);
+        return type != PathComputationType.WATER || WorldFluids.isWater(state.getFluidState());
     }
     //?}
 
@@ -175,7 +183,27 @@ public class FluidBlock extends LiquidBlock {
     /** 1.7 {@code onBlockAdded}: a fluid block arriving schedules its first flow. */
     @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-        if (!level.isClientSide() && !oldState.is(this)) level.scheduleTick(pos, this, tickRate);
+        if (!level.isClientSide() && !oldState.is(this) && !meetLava(level, pos)) level.scheduleTick(pos, this, tickRate);
+    }
+
+    private static final Direction[] LAVA_SIDES = {Direction.DOWN, Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH};
+
+    /** Vanilla lava meeting a water fluid without the water tag; true when this block became stone under lava. */
+    private boolean meetLava(Level level, BlockPos pos) {
+        if (fluid.spec().physics() != WorldFluids.Physics.WATER) return false;
+        if (level.getFluidState(pos.above()).getType().isSame(Fluids.LAVA)) {
+            level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+            level.levelEvent(LevelEvent.LAVA_FIZZ, pos, 0);
+            return true;
+        }
+        for (Direction dir : LAVA_SIDES) {
+            BlockPos at = pos.relative(dir);
+            FluidState lava = level.getFluidState(at);
+            if (!lava.getType().isSame(Fluids.LAVA) || !(level.getBlockState(at).getBlock() instanceof LiquidBlock)) continue;
+            level.setBlockAndUpdate(at, (lava.isSource() ? Blocks.OBSIDIAN : Blocks.COBBLESTONE).defaultBlockState());
+            level.levelEvent(LevelEvent.LAVA_FIZZ, at, 0);
+        }
+        return false;
     }
 
     /** 1.7 {@code onNeighborBlockChange}: any neighbour change schedules a flow. Subclasses call super. */
@@ -185,10 +213,11 @@ public class FluidBlock extends LiquidBlock {
 
     protected void onEntityInside(BlockState state, Level level, BlockPos pos, Entity entity) {}
 
-    //? if >=26.1 {
+    //? if >=1.21.11 {
     /*@Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbourBlock,
                                    net.minecraft.world.level.redstone.@Nullable Orientation orientation, boolean movedByPiston) {
+        if (!level.isClientSide() && meetLava(level, pos)) return;
         onNeighborChanged(state, level, pos, neighbourBlock, movedByPiston);
     }
 
@@ -209,6 +238,7 @@ public class FluidBlock extends LiquidBlock {
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbourBlock, BlockPos fromPos,
                                 boolean movedByPiston) {
+        if (!level.isClientSide() && meetLava(level, pos)) return;
         onNeighborChanged(state, level, pos, neighbourBlock, movedByPiston);
     }
 
@@ -265,7 +295,12 @@ public class FluidBlock extends LiquidBlock {
 
     /** 1.7 {@code Material.blocksMovement() || material == Material.portal}. */
     protected static boolean blocksFluid(BlockState state) {
+        //? if >=26.3 {
+        /*return state.isSolid() && !state.is(Blocks.COBWEB) && !state.is(Blocks.BAMBOO_SAPLING) // 26.2 blocksMotion()
+                || state.is(Blocks.NETHER_PORTAL) || state.is(Blocks.END_PORTAL) || state.is(Blocks.END_GATEWAY);
+        *///?} else {
         return state.blocksMotion() || state.is(Blocks.NETHER_PORTAL) || state.is(Blocks.END_PORTAL) || state.is(Blocks.END_GATEWAY);
+        //?}
     }
 
     /** 1.7 {@code getDensity}: a fluid block's density; anything else counts as infinitely displaceable. */
@@ -345,7 +380,7 @@ public class FluidBlock extends LiquidBlock {
         Boolean fixed = displacement(state);
         if (fixed != null) return fixed;
         FluidState fluidState = state.getFluidState();
-        if (blocksFluid(state) || fluidState.is(FluidTags.WATER) || fluidState.is(FluidTags.LAVA)) return false;
+        if (blocksFluid(state) || WorldFluids.isWater(fluidState) || fluidState.is(FluidTags.LAVA)) return false;
         int other = densityAt(level, pos);
         return other == Integer.MAX_VALUE || density > other;
     }
@@ -585,7 +620,7 @@ public class FluidBlock extends LiquidBlock {
         return new ItemStack(bucket);
     }
 
-    //? if >=26.1 {
+    //? if >=1.21.11 {
     /*@Override
     public ItemStack pickupBlock(net.minecraft.world.entity.@Nullable LivingEntity user, LevelAccessor level, BlockPos pos, BlockState state) {
         return pickup(level, pos, state);

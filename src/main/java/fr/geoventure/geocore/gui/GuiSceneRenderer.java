@@ -1,17 +1,24 @@
 package fr.geoventure.geocore.gui;
 
-//? if >=26.1 {
+//? if >=1.21.11 {
 /*import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import fr.geoventure.geocore.render.VanillaSubmitSink;
+//? if >=26.3 {
+/^import fr.geoventure.geocore.render.Passes;
+^///?}
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
+//? if >=26.2 {
+/^import net.minecraft.client.renderer.SubmitNodeCollector;
+^///?} else {
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
-import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+//?}
+import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import org.jspecify.annotations.Nullable;
 
 /^*
@@ -69,15 +76,21 @@ final class GuiSceneRenderer extends PictureInPictureRenderer<GuiSceneRenderer.S
             java.util.List.of(Slot0.class, Slot1.class, Slot2.class, Slot3.class);
 
     /^* The extractor the last scene was submitted through: a new one means a new frame, so slots restart at 0. ^/
-    private static java.lang.ref.WeakReference<GuiGraphicsExtractor> frame = new java.lang.ref.WeakReference<>(null);
+    private static java.lang.ref.WeakReference<GuiGraphics> frame = new java.lang.ref.WeakReference<>(null);
     private static int nextSlot;
 
     private final Class<? extends State> stateClass;
 
+    //? if >=26.2 {
+    /^GuiSceneRenderer(Class<? extends State> stateClass) {
+        this.stateClass = stateClass;
+    }
+    ^///?} else {
     GuiSceneRenderer(MultiBufferSource.BufferSource bufferSource, Class<? extends State> stateClass) {
         super(bufferSource);
         this.stateClass = stateClass;
     }
+    //?}
 
     /^* Adds the loader registration, one renderer per slot; the renderer list is built once, with the game renderer. ^/
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -86,19 +99,31 @@ final class GuiSceneRenderer extends PictureInPictureRenderer<GuiSceneRenderer.S
         /^fr.geoventure.geocore.platform.NeoForgeEntrypoint.modBus().addListener(
                 (net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent event) -> {
                     for (Class<? extends State> slot : SLOT_CLASSES) {
+                        //? if >=26.2 {
+                        /^¹event.register((Class) slot, () -> new GuiSceneRenderer(slot));
+                        ¹^///?} else {
                         event.register((Class) slot, bufferSource -> new GuiSceneRenderer(bufferSource, slot));
+                        //?}
                     }
                 });
         ^///?} elif fabric {
         /^for (Class<? extends State> slot : SLOT_CLASSES) {
+            //? if >=26.2 {
+            /^¹net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry.register(
+                    context -> new GuiSceneRenderer(slot));
+            ¹^///?} elif >=26.1 {
             net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry.register(
                     context -> new GuiSceneRenderer(context.bufferSource(), slot));
+            //?} else {
+            /^¹net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry.register(
+                    context -> new GuiSceneRenderer(context.vertexConsumers(), slot));
+            ¹^///?}
         }
         ^///?}
     }
 
     /^* Queues one scene for this frame's picture-in-picture pass, in the next free slot of this frame. ^/
-    static void submit(GuiGraphicsExtractor graphics, int x0, int y0, int x1, int y1, GuiScenes.Scene scene) {
+    static void submit(GuiGraphics graphics, int x0, int y0, int x1, int y1, GuiScenes.Scene scene) {
         if (frame.get() != graphics) {
             frame = new java.lang.ref.WeakReference<>(graphics);
             nextSlot = 0;
@@ -115,7 +140,11 @@ final class GuiSceneRenderer extends PictureInPictureRenderer<GuiSceneRenderer.S
         //? if neoforge {
         /^graphics.submitPictureInPictureRenderState(state);
         ^///?} else {
-        graphics.guiRenderState.addPicturesInPictureState(state);
+        //? if >=26.1 {
+        /^graphics.guiRenderState.addPicturesInPictureState(state);
+        ^///?} else {
+        graphics.guiRenderState.submitPicturesInPictureState(state);
+        //?}
         //?}
     }
 
@@ -125,6 +154,23 @@ final class GuiSceneRenderer extends PictureInPictureRenderer<GuiSceneRenderer.S
         return (Class<State>) (Class<?>) stateClass;
     }
 
+    //? if >=26.2 {
+    /^@Override
+    protected void renderToTexture(State state, PoseStack poseStack, SubmitNodeCollector collector) {
+        Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
+        poseStack.scale(1.0F, 1.0F, -1.0F);
+        //? if >=26.3 {
+        /^¹Passes.picture(textureView, depthTextureView);
+        try {
+            state.scene().draw(poseStack, new VanillaSubmitSink(collector, new CameraRenderState()), GuiScenes.CAMERA);
+        } finally {
+            Passes.picture(null, null);
+        }
+        ¹^///?} else {
+        state.scene().draw(poseStack, new VanillaSubmitSink(collector, new CameraRenderState()), GuiScenes.CAMERA);
+        //?}
+    }
+    ^///?} else {
     @Override
     protected void renderToTexture(State state, PoseStack poseStack) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -135,6 +181,7 @@ final class GuiSceneRenderer extends PictureInPictureRenderer<GuiSceneRenderer.S
                 GuiScenes.CAMERA);
         features.renderAllFeatures();
     }
+    //?}
 
     /^* Centred vertically as well as horizontally, like the entity preview. ^/
     @Override

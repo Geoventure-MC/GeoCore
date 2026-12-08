@@ -1,6 +1,6 @@
 package fr.geoventure.geocore.mixin;
 
-//? if >=26.1 {
+//? if >=1.21.11 {
 /*import fr.geoventure.geocore.player.SlotSync;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;

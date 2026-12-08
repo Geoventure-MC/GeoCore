@@ -35,7 +35,12 @@ public class MixinHarnessWindow {
         }
     }
 
-    //? if >=26.1 {
+    //? if >=26.3 {
+    /*@Inject(method = "createWindow", at = @At("HEAD"))
+    private void geocore$harnessWindowHints(CallbackInfoReturnable<Long> callback) {
+        fr.geoventure.geocore.harness.HarnessWindowHints.apply();
+    }
+    *///?} elif >=26.1 {
     /*@Inject(method = "createGlfwWindow", at = @At(value = "INVOKE",
             target = "Lorg/lwjgl/glfw/GLFW;glfwCreateWindow(IILjava/lang/CharSequence;JJ)J"))
     private static void geocore$harnessWindowHints(CallbackInfoReturnable<Long> callback) {

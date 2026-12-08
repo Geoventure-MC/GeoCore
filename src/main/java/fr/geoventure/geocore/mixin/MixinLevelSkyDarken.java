@@ -1,6 +1,6 @@
 package fr.geoventure.geocore.mixin;
 
-//? if <26.1 {
+//? if <1.21.11 {
 import fr.geoventure.geocore.world.Skies;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;

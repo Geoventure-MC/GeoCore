@@ -1,6 +1,6 @@
 package fr.geoventure.geocore.mixin;
 
-//? if >=26.1 {
+//? if >=1.21.11 {
 /*import fr.geoventure.geocore.gametest.TestChunks;
 import net.minecraft.gametest.framework.GameTestInfo;
 import net.minecraft.gametest.framework.GameTestRunner;

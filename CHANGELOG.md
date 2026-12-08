@@ -3,6 +3,85 @@
 Each release has a `## <version>` section; the release workflow uploads only the section matching
 `mod.version` in gradle.properties.
 
+## 1.0.7
+
+GemRender 0.1.22 or newer (older versions are refused). Fabric nodes need Fabric Loader 0.20.1. On 1.20.1 Fabric the
+client needs Indium (with Sodium): without it every chunk model, such as cables, poles and painted blocks, is invisible,
+so Core refuses to start.
+
+### Added
+- Six new nodes: 1.21.11, 26.2 and 26.3, each on NeoForge and Fabric (twelve in all). The stale 26.3 snapshot node is
+  gone. JEI, REI, Jade and CC: Tweaked are wired on all six, AE2 on NeoForge 26.2 and 26.3; EMI, KubeJS, GemRender,
+  Sable and the Mo' Bends port Core adapts have no builds for these versions. 26.2 and 26.3 run on OpenGL and Vulkan.
+- On 26.3 a registered skybox replaces vanilla's sun, moon and stars, `Precipitation` weather also draws under
+  order-independent transparency, and `Fuels` fuels burn half as long in smokers and blast furnaces, as on every
+  earlier node.
+- GameTests on Fabric 1.21.11 (the bridge into Fabric's registry hook now covers it).
+- NeoForge 1.21.11: `Precipitation` weather replaces vanilla's again. NeoForge 21.11 never calls its custom weather
+  renderers, so Core hooks vanilla's weather there as it does on Fabric.
+- `Passes`, `CompatTesselator`, `ImmediateBuffers`, `WorldTargets`: immediate draws, the shared tesselator, a buffer
+  source and the Fabulous targets with one spelling on every node (26.2 removed `MultiBufferSource` and `Tesselator`;
+  26.3 removed output targets and Fabulous).
+- `PipelineStates.vertices`, `sampler`, `uniform`, `blendFunction(Factor...)` and pipeline inspection helpers, for
+  26.2's bind group layouts and split vertex topology.
+- `Poses.rotate(PoseStack, Quaternionfc)`: `PoseStack.mulPose(Quaternion)`, which 26.3 renamed `rotate`.
+- `Sounds.setCategoryGain` (26.1's temporary per-category gain, backported to 1.20.1 and 1.21.1, where vanilla's
+  call re-reads the option and stops a sound at 0) and `Sounds.finalVolume`.
+- `DynamicTextures.update`: rewrites a dynamic texture in place, for textures redrawn every frame.
+- `CompatScreen.mouseDraggedCompat`; `CompatScreen` reports double-clicks on 1.20.1 and 1.21.1 by 1.21.11's rule
+  (same button, same screen, under 250 ms), where it passed `false` before.
+- `gui.Checkboxes` (no `Checkbox.builder` on 1.20.1) and `gui.SliderButton` (a release hook; 1.21.11 changed
+  `onRelease`).
+- `gradle/mod/shaders-26.3.gradle.kts`: a mod's `src/shaders-26.3` copies (explicit locations for SPIR-V) replace
+  its shared shaders on 26.3, as Core's own do.
+- Development checks `-Dgeocore.mixinAudit=true` (applies every mixin at the first client tick) and
+  `-Dgeocore.pipelineAudit=true` (compiles every static Core pipeline once a world is loaded).
+- `FlatWorlds.placeStructures(namespace)`: a mod's structure sets are placed in superflat worlds, which otherwise get
+  only their preset's sets (NTM - Continuum issue 215).
+- `Smelts`: a hook for items taken from any furnace result slot, vanilla's included (NTM - Continuum issue 224).
+- `ComponentIngredient.DISPLAY`: lets a mod add derived data, such as a tint, to an ingredient's display stack.
+- `WorldFluids.isWater` and the `geocore:water_like` fluid tag for code that asks whether a fluid behaves as water.
+- `GameTestHelpers.featureRegion` (a real feature-step world region for tests) and harness `Client.doubleClickSlot`.
+- `BodyAnimations.BENDS`: a body animation mod bends elbows, knees and the waist (`Limb`, `Limb.about`); `gem.Cuts`
+  cuts a mesh in two on a plane so a modelled limb can follow.
+- `CompatRenderTypes.translucentWithoutFog()`: a translucent type that ignores fog, for things drawn in the sky.
+- A mod logo in the mod list.
+
+### Changed
+- A water-like world fluid no longer joins `#minecraft:water`, which other mods (JEI's tag view, Mekanism) read as real
+  water. It joins only on Fabric before 26.1, where nothing else lets entities swim in it; on 26.1 Fabric it registers
+  Fabric's water-like fluid behaviour. Core gives these fluids vanilla's lava contact (obsidian, cobblestone, stone) and
+  1.7's dark-blue fog itself (NTM - Continuum issue 237).
+- JEI droplet slots hold the fluid itself, drawn as the droplet, and REI lists the fluid before the droplet, so AE2
+  patterns encoded from a viewer carry fluids (NTM - Continuum issue 241). Patterns encoded before must be re-encoded.
+- Faint particle layers and, on 1.20.1, the plasma glow type use vanilla's program while a shader pack is on, as Iris
+  and Oculus only replace vanilla programs (NTM - Continuum issue 240).
+- The release workflow raises `mod.version` on main after each release.
+
+### Fixed
+- Invisible particles under Iris and Oculus shader packs before 26.1: cooling tower steam, chimney and crucible smoke
+  (NTM - Continuum issue 240).
+- On 1.20.1, copying shapeless recipes (`component_copy_shapeless`) matched nothing, so recipes such as GEONTM's ZIRNOX
+  rods could not be crafted although viewers showed them (NTM - Continuum issue 243).
+- Viewers showed an ingredient with item data as its plain item, such as an empty tank where a filled one was needed
+  (NTM - Continuum issue 234). On 1.20.1, whole numbers in item data JSON were read as doubles and never matched.
+- Component shapeless recipes showed their unfinished result in viewers.
+- An unbound key mapping made GLFW log "Invalid key -1" on every poll.
+- Faint particles below alpha 0.1 (white-phosphorus haze, radiation fog, the tail of a steam plume) were invisible under
+  a shader pack, whose particle program discards them. Each quad is drawn at alpha 0.4 with matching probability, so the
+  plume keeps its average cover (pull request 3, DerFussek).
+- `chiseledBuild` built 26.2 and 26.3 with the access widener and transformers of whichever node was active; both are
+  now rewritten for the node being built.
+- Harness clicks did nothing on 26.3: scenario buttons count from 0 as GLFW does, and are mapped to SDL's numbering.
+- `gui.MouseInput.button()` was SDL's numbering on 26.3 (left = 1); it counts from 0 on every node.
+- `DynamicTextures.decodePng` ran out of native stack on 1.21.1 and older for PNGs over 64 KB.
+- `GuiCanvas` and `Sky.Shader` draws inside a `GuiScenes` scene went to the main target on 26.3, which has no output
+  override: the scene's picture-in-picture texture is now handed to `Passes.outputColor`/`outputDepth`.
+- IntelliJ could not sync the project or a mod that includes it: two ModDev versions (2.0.141 for 1.20.1 Forge, 2.0.148
+  elsewhere) each installed idea-ext on the root project. Every node now uses ModDev 2.0.148, loaded by the root build.
+- NeoForge: `GeoCoreNetwork.canSendToPlayer` threw for a player whose connection has no network channel (a fake player,
+  a test stub); it answers false, as on Forge (pull request 2, SilentYeti).
+
 ## 1.0.6
 
 GemRender 0.1.21 or newer (older versions are refused). On 26.1, GemRender 0.1.22 needs NeoForge 26.1.2.126 or newer.

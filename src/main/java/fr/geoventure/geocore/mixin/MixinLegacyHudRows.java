@@ -6,7 +6,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 // Armour on 1.20.1 and air on both older versions are inline in Gui.renderPlayerHealth: zero at their individual
 // scalar reads draws no icons. ModifyExpressionValue composes with other consumers without changing entity state.
 // Vanilla has no insertion API; widening anonymous layer fields cannot add a before-chat or camera-overlay callback.
-//? if fabric && <26.1 {
+//? if fabric && <1.21.11 {
 
 /*import fr.geoventure.geocore.client.VanillaHud;
 import fr.geoventure.geocore.client.Hud;

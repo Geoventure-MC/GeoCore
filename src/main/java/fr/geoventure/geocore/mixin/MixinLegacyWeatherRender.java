@@ -1,6 +1,6 @@
 package fr.geoventure.geocore.mixin;
 
-//? if <26.1 {
+//? if <1.21.11 {
 import fr.geoventure.geocore.render.PrecipitationRendering;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;

@@ -1,6 +1,6 @@
 package fr.geoventure.geocore.render.gem;
 
-//? if >=26.1 {
+//? if >=1.21.11 {
 /*import fr.geoventure.geocore.GeoCore;
 import fr.geoventure.geocore.client.ClientTicks;
 import fr.geoventure.geocore.platform.Platform;

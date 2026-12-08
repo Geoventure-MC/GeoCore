@@ -18,13 +18,13 @@ public final class Renderers {
     private Renderers() {}
 
     public static <T extends BlockEntity, S extends CompatRenderState>
-            //? if >=26.1 {
+            //? if >=1.21.11 {
             /*BlockEntityRendererProvider<T, S>
             *///?} else {
             BlockEntityRendererProvider<T>
             //?}
             toVanilla(CompatBERProvider<T, S> provider) {
-        //? if >=26.1 {
+        //? if >=1.21.11 {
         /*return provider::create;
         *///?} else {
         return context -> new LegacyBERAdapter<>(provider.create(context));

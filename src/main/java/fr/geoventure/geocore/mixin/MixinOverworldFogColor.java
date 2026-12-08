@@ -1,6 +1,6 @@
 package fr.geoventure.geocore.mixin;
 
-//? if <26.1 {
+//? if <1.21.11 {
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import fr.geoventure.geocore.world.Skies;
 import net.minecraft.client.Minecraft;

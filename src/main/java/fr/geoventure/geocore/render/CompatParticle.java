@@ -1,16 +1,16 @@
 package fr.geoventure.geocore.render;
 
+import com.mojang.blaze3d.vertex.VertexFormat;
+import fr.geoventure.geocore.client.ShaderPacks;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-//? if <26.1 {
+//? if <1.21.11 {
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 //?}
-//? if >=26.1 {
+//? if >=1.21.11 {
 /*import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -36,7 +36,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
  * <p>Client-only.
  */
 public abstract class CompatParticle extends
-        //? if >=26.1 {
+        //? if >=1.21.11 {
         /*net.minecraft.client.particle.SingleQuadParticle
         *///?} else {
         net.minecraft.client.particle.TextureSheetParticle
@@ -45,6 +45,9 @@ public abstract class CompatParticle extends
 
     /** Full sky+block light, the modern spelling of 1.12's {@code 0xF000F0}. */
     private static final int FULLBRIGHT = 0xF000F0;
+    // Faint quads below this draw at it under a shader pack. A higher floor keeps more of a soft sprite's edge texels
+    // through the pack's alpha test; 0.4 kept haze closest to its look without a pack.
+    private static final float PACK_ALPHA_FLOOR = 0.4F;
 
     private int lightOverride = -1;
     private ParticleLayer geocoreLayer = ParticleLayer.TRANSLUCENT;
@@ -54,17 +57,16 @@ public abstract class CompatParticle extends
     private float planeYaw;
     private float planePitch;
 
-    //? if >=26.1 {
+    //? if >=1.21.11 {
     /*// PARTICLE_SNIPPET keeps the vanilla particle atlas bindings while this replaces only blend/depth.
     // The loader hooks register this pipeline alongside their normal particle pipeline registration.
-    public static final RenderPipeline ADDITIVE_PIPELINE = WorldPipelines.add(RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
-            .withLocation("pipeline/geocore_particle_additive")
-            .withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))
-            .withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false)).build(), RenderPipelines.TRANSLUCENT_PARTICLE);
+    public static final RenderPipeline ADDITIVE_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
+            .withLocation("pipeline/geocore_particle_additive"), BlendFunction.ADDITIVE),
+            PipelineStates.Depth.LESS_OR_EQUAL, false).build(), RenderPipelines.TRANSLUCENT_PARTICLE);
     private static final net.minecraft.client.particle.SingleQuadParticle.Layer ADDITIVE_LAYER =
             new net.minecraft.client.particle.SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, ADDITIVE_PIPELINE);
     *///?}
-    //? if <26.1 {
+    //? if <1.21.11 {
     private static final net.minecraft.client.particle.ParticleRenderType ADDITIVE_LAYER =
             new net.minecraft.client.particle.ParticleRenderType() {
                 //? if >=1.21 {
@@ -76,7 +78,7 @@ public abstract class CompatParticle extends
                     RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_PARTICLES);
                     RenderSystem.enableBlend();
                     RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-                    return tesselator.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS,
+                    return tesselator.begin(VertexFormat.Mode.QUADS,
                             com.mojang.blaze3d.vertex.DefaultVertexFormat.PARTICLE);
                 }
                 *///?} else {
@@ -87,7 +89,7 @@ public abstract class CompatParticle extends
                     RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_PARTICLES);
                     RenderSystem.enableBlend();
                     RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-                    buffer.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS,
+                    buffer.begin(VertexFormat.Mode.QUADS,
                             com.mojang.blaze3d.vertex.DefaultVertexFormat.PARTICLE);
                 }
                 //?}
@@ -109,7 +111,7 @@ public abstract class CompatParticle extends
             };
     //?}
 
-    //? if fabric && <26.1 {
+    //? if fabric && <1.21.11 {
     /*static {
         // Vanilla's ParticleEngine draws only the render types listed in its RENDER_ORDER (NeoForge and Forge patch it
         // to draw every type that holds particles), so on Fabric a particle in one of Core's own layers would be ticked and
@@ -125,7 +127,7 @@ public abstract class CompatParticle extends
     *///?}
 
     protected CompatParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
-        //? if >=26.1 {
+        //? if >=1.21.11 {
         /*super(level, x, y, z, sprite);
         *///?} else {
         super(level, x, y, z);
@@ -135,7 +137,7 @@ public abstract class CompatParticle extends
 
     protected CompatParticle(ClientLevel level, double x, double y, double z,
             double xa, double ya, double za, TextureAtlasSprite sprite) {
-        //? if >=26.1 {
+        //? if >=1.21.11 {
         /*super(level, x, y, z, xa, ya, za, sprite);
         *///?} else {
         super(level, x, y, z, xa, ya, za);
@@ -256,9 +258,9 @@ public abstract class CompatParticle extends
     // The per-frame entry point: 26.1 extracts into a render state, older versions write vertices
     // directly. Both are called once per particle per frame, which is all updateForFrame needs, and
     // both then route the quads through emitQuads so a cluster particle works on either era.
-    //? if >=26.1 {
+    //? if >=1.21.11 {
     /*@Override
-    public void extract(net.minecraft.client.renderer.state.level.QuadParticleRenderState renderState,
+    public void extract(net.minecraft.client.renderer.state.QuadParticleRenderState renderState,
             net.minecraft.client.Camera camera, float partialTick) {
         this.updateForFrame(partialTick);
 
@@ -272,21 +274,27 @@ public abstract class CompatParticle extends
         float baseX = (float) (net.minecraft.util.Mth.lerp(partialTick, this.xo, this.x) - cameraPos.x());
         float baseY = (float) (net.minecraft.util.Mth.lerp(partialTick, this.yo, this.y) - cameraPos.y());
         float baseZ = (float) (net.minecraft.util.Mth.lerp(partialTick, this.zo, this.z) - cameraPos.z());
-        int light = this.getLightCoords(partialTick);
+        //? if >=26.1 {
+        /^int light = this.getLightCoords(partialTick);
+        ^///?} else {
+        int light = this.getLightColor(partialTick);
+        //?}
 
+        int[] quad = {0};
         this.emitQuads((dx, dy, dz, size) -> renderState.add(this.getLayer(),
                 baseX + dx, baseY + dy, baseZ + dz,
                 rotation.x, rotation.y, rotation.z, rotation.w, size,
                 this.getU0(), this.getU1(), this.getV0(), this.getV1(),
-                this.geocoreColor(),
+                this.geocoreColor(quad[0]++),
                 light), partialTick);
         if (!this.planeOriented) return;
+        quad[0] = 0;
         org.joml.Quaternionf back = new org.joml.Quaternionf(rotation).rotateX((float) Math.PI);
         this.emitQuads((dx, dy, dz, size) -> renderState.add(this.getLayer(),
                 baseX + dx, baseY + dy, baseZ + dz,
                 back.x, back.y, back.z, back.w, size,
                 this.getU0(), this.getU1(), this.getV0(), this.getV1(),
-                this.geocoreColor(),
+                this.geocoreColor(quad[0]++),
                 light), partialTick);
     }
     *///?} else {
@@ -324,50 +332,62 @@ public abstract class CompatParticle extends
         *///?} else {
         final float sx = this.planeOriented ? 1F : -1F;
         //?}
+        int[] quad = {0};
         this.emitQuads((dx, dy, dz, size) -> {
+            float alpha = geocoreAlpha(quad[0]++);
             float x = baseX + dx;
             float y = baseY + dy;
             float z = baseZ + dz;
-            geocoreQuadVertex(buffer, rotation, x, y, z,  sx, -1F, size, this.getU1(), this.getV1(), light);
-            geocoreQuadVertex(buffer, rotation, x, y, z,  sx,  1F, size, this.getU1(), this.getV0(), light);
-            geocoreQuadVertex(buffer, rotation, x, y, z, -sx,  1F, size, this.getU0(), this.getV0(), light);
-            geocoreQuadVertex(buffer, rotation, x, y, z, -sx, -1F, size, this.getU0(), this.getV1(), light);
+            geocoreQuadVertex(buffer, rotation, x, y, z,  sx, -1F, size, this.getU1(), this.getV1(), alpha, light);
+            geocoreQuadVertex(buffer, rotation, x, y, z,  sx,  1F, size, this.getU1(), this.getV0(), alpha, light);
+            geocoreQuadVertex(buffer, rotation, x, y, z, -sx,  1F, size, this.getU0(), this.getV0(), alpha, light);
+            geocoreQuadVertex(buffer, rotation, x, y, z, -sx, -1F, size, this.getU0(), this.getV1(), alpha, light);
             if (!this.planeOriented) return;
-            geocoreQuadVertex(buffer, rotation, x, y, z, -sx, -1F, size, this.getU0(), this.getV1(), light);
-            geocoreQuadVertex(buffer, rotation, x, y, z, -sx,  1F, size, this.getU0(), this.getV0(), light);
-            geocoreQuadVertex(buffer, rotation, x, y, z,  sx,  1F, size, this.getU1(), this.getV0(), light);
-            geocoreQuadVertex(buffer, rotation, x, y, z,  sx, -1F, size, this.getU1(), this.getV1(), light);
+            geocoreQuadVertex(buffer, rotation, x, y, z, -sx, -1F, size, this.getU0(), this.getV1(), alpha, light);
+            geocoreQuadVertex(buffer, rotation, x, y, z, -sx,  1F, size, this.getU0(), this.getV0(), alpha, light);
+            geocoreQuadVertex(buffer, rotation, x, y, z,  sx,  1F, size, this.getU1(), this.getV0(), alpha, light);
+            geocoreQuadVertex(buffer, rotation, x, y, z,  sx, -1F, size, this.getU1(), this.getV1(), alpha, light);
         }, partialTick);
     }
 
     /** One corner of a particle quad. The particle vertex format is position/uv/colour/light only. */
     private void geocoreQuadVertex(com.mojang.blaze3d.vertex.VertexConsumer buffer, org.joml.Quaternionf rotation,
-            float x, float y, float z, float cornerX, float cornerY, float size, float u, float v, int light) {
+            float x, float y, float z, float cornerX, float cornerY, float size, float u, float v, float alpha,
+            int light) {
         org.joml.Vector3f corner = new org.joml.Vector3f(cornerX, cornerY, 0.0F)
                 .rotate(rotation).mul(size).add(x, y, z);
         //? if >=1.21 {
         /*buffer.addVertex(corner.x(), corner.y(), corner.z())
                 .setUv(u, v)
                 .setColor(geocoreChannel(this.rCol), geocoreChannel(this.gCol), geocoreChannel(this.bCol),
-                        geocoreChannel(this.alpha))
+                        alpha)
                 .setLight(light);
         *///?} else {
         buffer.vertex(corner.x(), corner.y(), corner.z())
                 .uv(u, v)
                 .color(geocoreChannel(this.rCol), geocoreChannel(this.gCol), geocoreChannel(this.bCol),
-                        geocoreChannel(this.alpha))
+                        alpha)
                 .uv2(light)
                 .endVertex();
         //?}
     }
     //?}
 
-    //? if >=26.1 {
-    /*private int geocoreColor() {
-        return net.minecraft.util.ARGB.colorFromFloat(geocoreChannel(this.alpha), geocoreChannel(this.rCol),
+    //? if >=1.21.11 {
+    /*private int geocoreColor(int quad) {
+        return net.minecraft.util.ARGB.colorFromFloat(geocoreAlpha(quad), geocoreChannel(this.rCol),
                 geocoreChannel(this.gCol), geocoreChannel(this.bCol));
     }
     *///?}
+
+    // A pack's particle program discards fragments whose alpha (texture x vertex) is 0.1 or less, which hides a faint
+    // particle whole. Below the floor each quad is drawn at the floor with probability alpha / floor, fixed per quad.
+    private float geocoreAlpha(int quad) {
+        float alpha = geocoreChannel(this.alpha);
+        if (!this.geocoreFaint || alpha <= 0F || alpha >= PACK_ALPHA_FLOOR || !ShaderPacks.inUse()) return alpha;
+        float keep = ((System.identityHashCode(this) + quad) * 0x9E3779B9 >>> 8 & 0xFFFF) / 65536F;
+        return keep * PACK_ALPHA_FLOOR < alpha ? PACK_ALPHA_FLOOR : 0F;
+    }
 
     /** 1.7's Tessellator clamped each channel; packing a fade below zero wraps it to nearly opaque. */
     private static float geocoreChannel(float value) {
@@ -392,7 +412,7 @@ public abstract class CompatParticle extends
     }
     //?}
 
-    //? if >=26.1 {
+    //? if >=1.21.11 {
     /*@Override
     protected net.minecraft.client.particle.SingleQuadParticle.Layer getLayer() {
         if (this.geocoreFogless) return FaintParticleLayers.FOGLESS_ADDITIVE;
