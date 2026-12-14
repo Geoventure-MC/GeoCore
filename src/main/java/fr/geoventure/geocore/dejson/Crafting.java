@@ -162,7 +162,7 @@ public final class Crafting {
      */
     public static JsonObject componentShaped(String namespace, String id, Stack result,
                                              String[] pattern, Key... key) {
-        return shapedRecipe("hbm:component_shaped", namespace, id, result, pattern, List.of(key));
+        return shapedRecipe("geontm:component_shaped", namespace, id, result, pattern, List.of(key));
     }
 
     /**
@@ -178,7 +178,7 @@ public final class Crafting {
             throw new DejsonException(id + " copies components from '" + copyFrom
                     + "', which is not one of its symbols");
         }
-        JsonObject recipe = shapedRecipe("hbm:component_shaped", namespace, id, result, pattern, List.of(key));
+        JsonObject recipe = shapedRecipe("geontm:component_shaped", namespace, id, result, pattern, List.of(key));
         // not "copy_from": legacy-recipes.gradle.kts rewrites that field as an ingredient (copyShapeless)
         recipe.addProperty("copy_key", copyFrom);
         return recipe;
@@ -204,7 +204,7 @@ public final class Crafting {
             list.add(ingredient.json(id));
         }
         JsonObject recipe = new JsonObject();
-        recipe.addProperty("type", "hbm:component_shapeless");
+        recipe.addProperty("type", "geontm:component_shapeless");
         recipe.addProperty("category", "misc");
         recipe.add("ingredients", list);
         recipe.add("result", result.json(id));
@@ -214,7 +214,7 @@ public final class Crafting {
     /** A furnace recipe matched on components, producing a stack that carries its own. */
     public static JsonObject componentSmelt(String namespace, String id, Ingredient ingredient,
                                             Stack result, double experience) {
-        JsonObject recipe = cooking("hbm:component_smelting", id, experience);
+        JsonObject recipe = cooking("geontm:component_smelting", id, experience);
         recipe.add("ingredient", ingredient.json(id));
         recipe.add("result", result.json(id));
         return declare(namespace, id, recipe);
@@ -240,7 +240,7 @@ public final class Crafting {
         }
 
         JsonObject recipe = new JsonObject();
-        recipe.addProperty("type", "hbm:component_copy_shapeless");
+        recipe.addProperty("type", "geontm:component_copy_shapeless");
         recipe.addProperty("category", "misc");
         recipe.add("ingredients", list);
         recipe.addProperty("copy_from", carried);
