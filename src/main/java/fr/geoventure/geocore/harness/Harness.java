@@ -17,7 +17,7 @@ import net.minecraftforge.event.TickEvent;
 /**
  * Development-only in-game listener for the visual test harness (CLI: {@code GeoCore/harness}, see its README).
  *
- * <p>Active only when {@code -Dgeocore.harness.port=<n>} (or {@code GEOCORE_HARNESS_PORT}) is set on a
+ * <p>Active only when {@code -Dgolem.harness.port=<n>} (or {@code GOLEM_HARNESS_PORT}) is set on a
  * physical client in a development environment. It then accepts JSON-lines commands on a loopback
  * socket and executes them on the client thread: synthetic keyboard and mouse input through the vanilla
  * handlers, structured state queries, screenshots, world open/close, and window policy (never focused,
@@ -34,8 +34,8 @@ public final class Harness {
 
     /** The listener port, or 0 when the harness is not requested. */
     public static int port() {
-        String value = System.getProperty("geocore.harness.port");
-        if (value == null || value.isBlank()) value = System.getenv("GEOCORE_HARNESS_PORT");
+        String value = System.getProperty("golem.harness.port");
+        if (value == null || value.isBlank()) value = System.getenv("GOLEM_HARNESS_PORT");
         if (value == null || value.isBlank()) return 0;
         try {
             return Integer.parseInt(value.trim());
@@ -45,11 +45,11 @@ public final class Harness {
         }
     }
 
-    /** True when {@code -Dgeocore.harness.<key>} or {@code GEOCORE_HARNESS_<KEY>} is unset or not "false". */
+    /** True when {@code -Dgolem.harness.<key>} or {@code GOLEM_HARNESS_<KEY>} is unset or not "false". */
     public static boolean flag(String key, boolean fallback) {
-        String value = System.getProperty("geocore.harness." + key);
+        String value = System.getProperty("golem.harness." + key);
         if (value == null || value.isBlank()) {
-            value = System.getenv("GEOCORE_HARNESS_" + key.toUpperCase(Locale.ROOT));
+            value = System.getenv("GOLEM_HARNESS_" + key.toUpperCase(Locale.ROOT));
         }
         if (value == null || value.isBlank()) return fallback;
         return !value.equalsIgnoreCase("false") && !value.equals("0");
@@ -80,6 +80,7 @@ public final class Harness {
         GeoCore.LOG.info("[harness] starting listener on 127.0.0.1:{}", port);
         HarnessLog.install();
         HarnessCommands.registerDefaults();
+        HarnessParticles.register();
         HarnessHooks.install(HarnessInput::keyHeld, HarnessInput::mouseHeld);
         Lifecycle.onServerStarted(HarnessPacing::serverStarted);
         ClientTicks.onEndTick(Harness::onTick);

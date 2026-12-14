@@ -1,6 +1,6 @@
 #version 150
 
-// GEONTM 1.12 shaders/downsample.frag: four bilinear taps one source texel away on each diagonal.
+// HBM 1.12 shaders/downsample.frag: four bilinear taps one source texel away on each diagonal.
 // The texel size was a uniform of 1/source texture size; textureSize gives the same value.
 uniform sampler2D Sampler0;
 

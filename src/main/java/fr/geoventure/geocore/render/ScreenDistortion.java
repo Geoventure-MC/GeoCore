@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import net.minecraft.client.renderer.RenderPipelines;
 //? if <26.3 {
 import net.minecraft.client.renderer.rendertype.OutputTarget;
@@ -30,7 +31,7 @@ import java.util.Map;
 //?}
 
 /**
- * GEONTM 1.12's screen-space heat distortion ({@code GeoNtmShaderManager2.distort} + {@code heatDistortion()}): geometry
+ * HBM 1.12's screen-space heat distortion ({@code HbmShaderManager2.distort} + {@code heatDistortion()}): geometry
  * accumulates a distortion amount into a full-size layer during the hand pass, and {@link ScreenEffects#afterHand()}
  * then redraws the frame through {@code heat_distortion_post}, offsetting each pixel by animated noise scaled by
  * that amount.
@@ -41,7 +42,7 @@ import java.util.Map;
  */
 public final class ScreenDistortion {
 
-    static final ScreenEffects.Layer LAYER = new ScreenEffects.Layer("geocore_distortion_layer");
+    static final ScreenEffects.Layer LAYER = new ScreenEffects.Layer("golem_distortion_layer");
 
     //? if >=1.21.11 {
     /*private static Identifier noise;
@@ -66,7 +67,7 @@ public final class ScreenDistortion {
     private static final Map<Identifier, RenderType> BY_MASK = new HashMap<>();
 
     //? if <26.3 {
-    private static final OutputTarget OUTPUT = new OutputTarget("geocore_distortion_layer", LAYER::drawTarget);
+    private static final OutputTarget OUTPUT = new OutputTarget("golem_distortion_layer", LAYER::drawTarget);
     //?}
 
     private static final RenderPipeline PIPELINE = PipelineStates.blend(PipelineStates.depth(PipelineStates.vertices(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
@@ -82,9 +83,9 @@ public final class ScreenDistortion {
     private static RenderType create(Identifier mask) {
         RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(PIPELINE).withTexture("Sampler0", mask);
         //? if >=26.3 {
-        /^return LAYER.register(RenderType.create("geocore_distortion_layer", setup.createRenderSetup()));
+        /^return LAYER.register(RenderType.create("golem_distortion_layer", setup.createRenderSetup()));
         ^///?} else {
-        return RenderType.create("geocore_distortion_layer", setup.setOutputTarget(OUTPUT).createRenderSetup());
+        return RenderType.create("golem_distortion_layer", setup.setOutputTarget(OUTPUT).createRenderSetup());
         //?}
     }
 
@@ -96,19 +97,20 @@ public final class ScreenDistortion {
         RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
         if (scene == null || scene.width != main.width || scene.height != main.height) {
             if (scene != null) scene.destroyBuffers();
-            scene = ScreenEffects.newTarget("geocore_distortion_scene", main.width, main.height);
+            scene = ScreenEffects.newTarget("golem_distortion_scene", main.width, main.height);
         }
         // 1.12 read the framebuffer it was writing to; sample a detached copy instead.
         RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(main.getColorTexture(),
                 scene.getColorTexture(), 0, 0, 0, 0, 0, main.width, main.height);
-        var noiseTexture = Minecraft.getInstance().getTextureManager().getTexture(noise);
         RenderTarget layer = LAYER.target();
+        // a texture's first use uploads it, which 26.1 refuses inside an open render pass
+        GpuTextureView noiseView = TextureHandles.view(noise);
         ScreenEffects.fullscreen("Screen distortion", COMPOSITE, main.getColorTextureView(), ScreenEffects.wallClockSeconds(),
                 pass -> {
                     Passes.texture(pass, "Sampler0", layer.getColorTextureView(), ScreenEffects.linearClamp());
                     // noise_2 as 1.12 sampled it: repeat, nearest minification (the *3 lookup minifies along a
                     // 720-pixel axis), linear magnification
-                    Passes.texture(pass, "Sampler1", noiseTexture.getTextureView(), NoiseTextures.sampler());
+                    Passes.texture(pass, "Sampler1", noiseView, NoiseTextures.sampler());
                     // the main framebuffer texture is GL_NEAREST in 1.12
                     Passes.texture(pass, "Sampler2", scene.getColorTextureView(),
                             RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
@@ -152,11 +154,11 @@ public final class ScreenDistortion {
     private static final class Factory extends RenderType {
         private Factory() { super(null, null, null, 0, false, false, null, null); }
 
-        private static final OutputStateShard OUTPUT = new OutputStateShard("geocore_distortion_layer",
+        private static final OutputStateShard OUTPUT = new OutputStateShard("golem_distortion_layer",
                 LAYER::bindForDraw, () -> Minecraft.getInstance().getMainRenderTarget().bindWrite(false));
 
         static RenderType distortion(ResourceLocation mask) {
-            return ScreenEffects.skipEmpty(create("geocore_distortion_layer", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, false,
+            return ScreenEffects.skipEmpty(create("golem_distortion_layer", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, false,
                     CompositeState.builder()
                             .setShaderState(new ShaderStateShard(ScreenDistortion::shader))
                             .setTextureState(new TextureStateShard(mask, false, false))

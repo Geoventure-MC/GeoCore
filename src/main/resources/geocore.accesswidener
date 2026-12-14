@@ -6,20 +6,25 @@ accessible field net/minecraft/server/network/ServerGamePacketListenerImpl await
 # Particles.forEach: the engine exposes no view of its pending or active particles.
 accessible field net/minecraft/client/particle/ParticleEngine particles Ljava/util/Map;
 accessible field net/minecraft/client/particle/ParticleEngine particlesToAdd Ljava/util/Queue;
+accessible field net/minecraft/client/particle/ParticleGroup particles Ljava/util/Queue;
+# 26.2 only: the ArrayVoxelShape constructor OrderedShape calls is package-private there.
 accessible field net/minecraft/client/renderer/item/properties/select/SelectItemModelProperties ID_MAPPER Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
 # Fabric GameTest API exposes this field through its own class tweaker, but that widener is not
 # inherited by Core's compile classpath. The modern Fabric bridge reads the current dynamic registry.
-accessible field net/minecraft/resources/RegistryLoadTask registry Lnet/minecraft/core/WritableRegistry;
-# BlockSetType.register is private in vanilla (NeoForge/Forge widen it in their patches); BlockSets.type registers GEONTM door sets through it.
+accessible class net/minecraft/resources/RegistryDataLoader$Loader
+# BlockSetType.register is private in vanilla (NeoForge/Forge widen it in their patches); BlockSets.type registers HBM door sets through it.
 accessible method net/minecraft/world/level/block/state/properties/BlockSetType register (Lnet/minecraft/world/level/block/state/properties/BlockSetType;)Lnet/minecraft/world/level/block/state/properties/BlockSetType;
-# Mobs.goals: Mob.goalSelector is protected on Fabric (NeoForge/Forge publicize it); GEONTM adds goals to vanilla mobs (1.7 MobUtil.addFireTask).
+# Mobs.goals: Mob.goalSelector is protected on Fabric (NeoForge/Forge publicize it); HBM adds goals to vanilla mobs (1.7 MobUtil.addFireTask).
 accessible field net/minecraft/world/entity/Mob goalSelector Lnet/minecraft/world/entity/ai/goal/GoalSelector;
 # EquipProgress: the first-person hand raise, 1.7 equippedProgress (pinned by the crucible's renderer)
 accessible field net/minecraft/client/renderer/ItemInHandRenderer mainHandHeight F
 accessible field net/minecraft/client/renderer/ItemInHandRenderer oMainHandHeight F
 accessible field net/minecraft/client/renderer/ItemInHandRenderer mainHandItem Lnet/minecraft/world/item/ItemStack;
 # GuiScenes: vanilla keeps the GUI render state private and Fabric API does not widen it; NeoForge adds a submit method.
-accessible field net/minecraft/client/gui/GuiGraphicsExtractor guiRenderState Lnet/minecraft/client/renderer/state/gui/GuiRenderState;
+accessible field net/minecraft/client/gui/GuiGraphics guiRenderState Lnet/minecraft/client/gui/render/state/GuiRenderState;
+# GuiShapes: a custom GUI element is clipped by the scissor in force; NeoForge adds peekScissorStack.
+accessible field net/minecraft/client/gui/GuiGraphics scissorStack Lnet/minecraft/client/gui/GuiGraphics$ScissorStack;
+accessible class net/minecraft/client/gui/GuiGraphics$ScissorStack
 # Spawns.flushFabricPlacements: SpawnPlacements.register is private on Fabric (NeoForge/Forge deliver it through their spawn placement event).
 accessible method net/minecraft/world/entity/SpawnPlacements register (Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/SpawnPlacementType;Lnet/minecraft/world/level/levelgen/Heightmap$Types;Lnet/minecraft/world/entity/SpawnPlacements$SpawnPredicate;)V
 # Attributes.raiseMax: RangedAttribute.maxValue is private final; raising a vanilla cap (1.7 content had no upper bound) needs it writable.
@@ -41,6 +46,9 @@ accessible method net/minecraft/server/level/ServerChunkCache getVisibleChunkIfP
 # Private state exposed to the GameTest and living-travel facades.
 accessible field net/minecraft/gametest/framework/GameTestHelper testInfo Lnet/minecraft/gametest/framework/GameTestInfo;
 accessible field net/minecraft/world/entity/LivingEntity jumping Z
+# WorldFluid on Fabric 26.4: a water-physics world fluid moves entities through vanilla's own water travel.
+accessible method net/minecraft/world/entity/LivingEntity travelInWater (Lnet/minecraft/world/phys/Vec3;DZD)V
+accessible method net/minecraft/world/entity/Entity doWaterSplashEffect ()V
 
 # client.Sounds.source: the OpenAL source of a live channel, for per-source parameters; no getter.
 accessible field com/mojang/blaze3d/audio/Channel source I
@@ -60,7 +68,7 @@ accessible field net/minecraft/client/renderer/SectionOcclusionGraph currentGrap
 accessible field net/minecraft/client/renderer/SectionOcclusionGraph needsFrustumUpdate Ljava/util/concurrent/atomic/AtomicBoolean;
 accessible class net/minecraft/client/renderer/SectionOcclusionGraph$GraphState
 accessible class net/minecraft/client/renderer/SectionOcclusionGraph$GraphEvents
-accessible field net/minecraft/client/renderer/SectionBufferBuilderPool freeBuffers Ljava/util/concurrent/ArrayBlockingQueue;
+accessible field net/minecraft/client/renderer/SectionBufferBuilderPool freeBuffers Ljava/util/Queue;
 
 # Mobs.usedItem: the goal keeps its item private with no getter.
 accessible field net/minecraft/world/entity/ai/goal/UseItemGoal item Lnet/minecraft/world/item/ItemStack;
@@ -86,3 +94,10 @@ accessible field net/minecraft/world/entity/InterpolationHandler$InterpolationDa
 # RenderOps.chatMessages / bossEvents: chat history and boss bars have no public view.
 accessible field net/minecraft/client/gui/components/ChatComponent allMessages Ljava/util/List;
 accessible field net/minecraft/client/gui/components/BossHealthOverlay events Ljava/util/Map;
+# 26.3 only: recipe views, the RecipeMap constructor, interpolation targets and the picture-in-picture target GuiSceneRenderer hands to Passes (a 26.3 rule expands this line).
+# Slots.move: screens that lay their slots out at run time place vanilla's slots where they draw them.
+mutable field net/minecraft/world/inventory/Slot x I
+mutable field net/minecraft/world/inventory/Slot y I
+# CompatContainerScreen.setContainerBox: 26.1 sets the container size once, in the constructor.
+mutable field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageWidth I
+mutable field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageHeight I

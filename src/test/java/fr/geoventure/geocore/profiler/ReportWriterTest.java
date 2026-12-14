@@ -28,7 +28,7 @@ class ReportWriterTest {
 
         assertTrue(html.contains("com.example.Deep383.call"));
         assertTrue(html.contains("Html<\\/script>"));
-        assertFalse(html.contains("/*GEOCORE_PROFILE*/"));
+        assertFalse(html.contains("/*GOLEM_PROFILE*/"));
         assertTrue(html.trim().endsWith("</html>"));
     }
 }

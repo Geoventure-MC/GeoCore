@@ -28,12 +28,12 @@ import java.util.stream.Stream;
  * copy in step.
  *
  * <pre>{@code
- * Advancements.advancement("geontm", "burner_press")
- *         .parent("geontm:root")
- *         .icon("geontm:machine_press")
+ * Advancements.advancement("hbm", "burner_press")
+ *         .parent("hbm:root")
+ *         .icon("hbm:machine_press")
  *         .title("achievement.burnerPress").description("achievement.burnerPress.desc")
- *         .criterion("produced", Advancements.trigger("geontm:item_produced").item("geontm:machine_press"))
- *         .craftedFrom("geontm:machine_press")
+ *         .criterion("produced", Advancements.trigger("hbm:item_produced").item("hbm:machine_press"))
+ *         .craftedFrom("hbm:machine_press")
  *         .register();
  * }</pre>
  *
@@ -97,7 +97,7 @@ public final class Advancements {
 
     /**
      * A player predicate on worn or held equipment; {@code slots} alternates slot name and item id:
-     * {@code equipment("chest", "geontm:jackt", "mainhand", "geontm:shimmer_sledge")}.
+     * {@code equipment("chest", "hbm:jackt", "mainhand", "hbm:shimmer_sledge")}.
      */
     public static JsonObject equipment(String... slots) {
         if (slots.length == 0 || slots.length % 2 != 0) {
@@ -408,7 +408,7 @@ public final class Advancements {
         return List.copyOf(found);
     }
 
-    /** {@code data/geontm/recipe/foo/bar.json} is recipe {@code geontm:foo/bar}; anything else is not a recipe. */
+    /** {@code data/hbm/recipe/foo/bar.json} is recipe {@code hbm:foo/bar}; anything else is not a recipe. */
     private static String recipeId(String path) {
         String[] parts = path.split("/", 4);
         if (parts.length < 4 || !"data".equals(parts[0]) || !"recipe".equals(parts[2]) || !parts[3].endsWith(".json")) {

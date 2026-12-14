@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * The reference files these tests generate against, copied verbatim out of the mod's own
- * {@code assets/geontm} so a table can be checked against what is actually shipped rather than against
+ * {@code assets/hbm} so a table can be checked against what is actually shipped rather than against
  * a restatement of the table being tested.
  */
 final class Fixtures {

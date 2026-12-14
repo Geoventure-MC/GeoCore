@@ -17,7 +17,7 @@ import java.util.List;
  * The {@code custom_model_data} component, which changed shape completely between versions.
  *
  * <p>Pre-26.1 it is a single {@code int}, a model index. 26.1 turned it into four parallel lists (floats,
- * flags, strings, colours). GEONTM uses two axes: a tint colour for fluid icons and a boolean flag that switches
+ * flags, strings, colours). HBM uses two axes: a tint colour for fluid icons and a boolean flag that switches
  * scrap items to their molten appearance.
  *
  * <p>Below 26.1 the single int is spent on the flag (a model {@code overrides} predicate selects on it), so the

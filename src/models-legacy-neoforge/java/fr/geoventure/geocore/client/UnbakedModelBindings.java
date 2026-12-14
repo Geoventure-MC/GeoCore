@@ -32,7 +32,7 @@ final class UnbakedModelBindings {
     private static final class Loader implements IGeometryLoader<GeometryModel> {
         @Override
         public GeometryModel read(JsonObject json, JsonDeserializationContext context) {
-            var id = Ids.parse(json.get("geocore:loader").getAsString());
+            var id = Ids.parse(json.get("golem:loader").getAsString());
             var loader = UnbakedModels.loaders().get(id);
             if (loader == null) throw new IllegalArgumentException("Unregistered model loader: " + id);
             return new GeometryModel(loader.apply(json, context));

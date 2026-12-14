@@ -41,7 +41,7 @@ public final class TexturePixels {
         return height;
     }
 
-    /** Reads {@code texture} (a full path such as {@code geontm:textures/misc/noise_2.png}) from the resource manager. */
+    /** Reads {@code texture} (a full path such as {@code hbm:textures/misc/noise_2.png}) from the resource manager. */
     public static TexturePixels read(
             //? if >=1.21.11 {
             /*Identifier texture

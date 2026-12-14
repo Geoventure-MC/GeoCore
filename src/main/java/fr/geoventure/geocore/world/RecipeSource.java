@@ -77,7 +77,7 @@ public abstract class RecipeSource<R> extends DataSource<R> {
 
     /**
      * A row of this table as the generating server loaded it ({@code <namespace>:<table>/<id>}, e.g.
-     * {@code geontm:press/plate_titanium}), read from the datapack files and before any {@code recipe_removals}: how an
+     * {@code hbm:press/plate_titanium}), read from the datapack files and before any {@code recipe_removals}: how an
      * addon places its rows by its base mod's (an {@code order} taken from the row it follows or replaces, so it stays
      * right when the base mod reorders). Only while the generator runs; fails if the row does not exist.
      */

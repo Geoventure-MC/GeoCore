@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * {@link Scripts}' groups and events as KubeJS event groups and handlers, and the {@link Scripts.Dispatcher} that posts
- * to them. One KubeJS group per {@link Scripts.Group} (its name is the script global, e.g. {@code GEONTMEvents}), one
+ * to them. One KubeJS group per {@link Scripts.Group} (its name is the script global, e.g. {@code HBMEvents}), one
  * handler per {@link ScriptEvent}, for the script types of its side; the event object is a {@link PayloadEvent}.
  *
  * <p>A mod may declare its groups after KubeJS asked plugins for theirs (NeoForge constructs mods in dependency

@@ -25,7 +25,6 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 *///?} else {
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.shaders.Uniform;
@@ -51,7 +50,7 @@ import org.lwjgl.opengl.GL11;
  *
  * <ul>
  *   <li>26.1: one pipeline per shader, blend and cull ({@code MATRICES_PROJECTION_SNIPPET}, no depth state as vanilla's
- *       sky, {@code POSITION_TEX} quads, shader define {@code GEOCORE_SKY_UBO}) drawn as {@code RenderType.draw} draws, with
+ *       sky, {@code POSITION_TEX} quads, shader define {@code GOLEM_SKY_UBO}) drawn as {@code RenderType.draw} draws, with
  *       the extra uniform block {@code GeoCoreSkyShader} (the local matrix and {@link #PARAMS} floats as {@code vec4}s) from
  *       a ring of slices written before each draw.</li>
  *   <li>1.21.1 / 1.20.1: one {@code ShaderInstance} per shader, its program JSON written here (vertex
@@ -147,12 +146,12 @@ final class SkyShaders {
         String key = namespace + ":" + name + "|" + blend + "|" + cull + "|" + picture + "|" + premultiplied;
         return PIPELINES.computeIfAbsent(key, k -> {
             RenderPipeline.Builder builder = PipelineStates.vertices(PipelineStates.blend(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
-                    .withLocation(fr.geoventure.geocore.Ids.of(namespace, "pipeline/geocore_sky/" + name + "_"
+                    .withLocation(fr.geoventure.geocore.Ids.of(namespace, "pipeline/golem_sky/" + name + "_"
                             + blend.name().toLowerCase(Locale.ROOT) + (cull ? "" : "_no_cull") + (picture ? "_gui" : "")
                             + (premultiplied ? "_premultiplied" : "")))
                     .withVertexShader(fr.geoventure.geocore.Ids.of("geocore", "core/sky_shader"))
                     .withFragmentShader(fr.geoventure.geocore.Ids.of(namespace, "core/" + name))
-                    .withShaderDefine("GEOCORE_SKY_UBO")
+                    .withShaderDefine("GOLEM_SKY_UBO")
                     .withUniform("GeoCoreSkyShader", UniformType.UNIFORM_BUFFER), blend(blend, picture, premultiplied))
                     , DefaultVertexFormat.POSITION_TEX, VertexFormat.Mode.QUADS)
                     .withCull(cull);
@@ -194,6 +193,35 @@ final class SkyShaders {
         pass(() -> "GeoCore sky shader " + namespace + ":" + name, pipeline, mesh, textures, samplers, block(local, params));
     }
 
+    //? if >=26.4 {
+    /^/^¹* One sky draw recorded for vanilla's sky pass: everything that writes to the GPU happens here, before it opens. ¹^/
+    static void record(Sky.Recording recording, String namespace, String name, int samplers, Sky.Blend blend, boolean cull,
+                       boolean premultiplied, String[] textures, Matrix4f local, float[] params, float[] v, int quads) {
+        RenderPipeline pipeline = pipeline(namespace, name, samplers, blend, cull, false, premultiplied);
+        GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrix(),
+                new org.joml.Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new org.joml.Vector3f(), new Matrix4f());
+        GpuBufferSlice parameters = block(local, params);
+        GpuSampler sampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST);
+        GpuTextureView[] views = new GpuTextureView[samplers];
+        for (int i = 0; i < samplers; i++) views[i] = TextureHandles.view(fr.geoventure.geocore.Ids.parse(textures[i]));
+        var builder = recording.add(DefaultVertexFormat.POSITION_TEX, VertexFormat.Mode.QUADS, (info, pass) -> {
+            Passes.pipeline(pass, pipeline);
+            RenderSystem.bindDefaultUniforms(pass);
+            pass.setUniform("DynamicTransforms", transforms);
+            pass.setUniform("GeoCoreSkyShader", parameters);
+            Passes.vertices(pass, info.vertexBuffer());
+            for (int i = 0; i < samplers; i++) Passes.texture(pass, "Sampler" + i, views[i], sampler);
+            pass.setIndexBuffer(info.indexBuffer(), info.indexType());
+            pass.drawIndexed(info.indexCount(), 1, info.firstIndex(), info.baseVertex(), 0);
+        });
+        for (int i = 0; i < quads * 4; i++) {
+            int o = i * 5;
+            builder.addVertex(v[o], v[o + 1], v[o + 2]).setUv(v[o + 3], v[o + 4]);
+        }
+        count(DRAWS, namespace, name);
+    }
+    ^///?}
+
     /^*
      * Draws {@code mesh} (closed here) with {@code pipeline} into the current output target - vanilla's main target, or
      * the override a picture-in-picture renderer set - with the frame's default uniforms, an identity-coloured
@@ -216,14 +244,12 @@ final class SkyShaders {
             // the command encoder, which blaze3d refuses while a render pass is open.
             GpuTextureView[] views = new GpuTextureView[samplers];
             for (int i = 0; i < samplers; i++) {
-                AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(fr.geoventure.geocore.Ids.parse(textures[i]));
-                views[i] = texture.getTextureView();
+                views[i] = TextureHandles.view(fr.geoventure.geocore.Ids.parse(textures[i]));
             }
             try (RenderPass pass = Passes.open(
                     label, color, depth)) {
                 Passes.pipeline(pass, pipeline);
-                com.mojang.blaze3d.systems.ScissorState scissor = RenderSystem.getScissorStateForRenderTypeDraws();
-                if (scissor.enabled()) pass.enableScissor(scissor.x(), scissor.y(), scissor.width(), scissor.height());
+                Passes.renderTypeScissor(pass);
                 RenderSystem.bindDefaultUniforms(pass);
                 pass.setUniform("DynamicTransforms", transforms);
                 if (parameters != null) pass.setUniform("GeoCoreSkyShader", parameters);
@@ -262,7 +288,7 @@ final class SkyShaders {
         String key = namespace + ":" + name;
         ShaderInstance program = PROGRAMS.get(key);
         if (program != null) return program;
-        ResourceLocation jsonId = fr.geoventure.geocore.Ids.of(namespace, "shaders/core/geocore_sky/" + name + ".json");
+        ResourceLocation jsonId = fr.geoventure.geocore.Ids.of(namespace, "shaders/core/golem_sky/" + name + ".json");
         byte[] json = programJson(namespace, name).getBytes(java.nio.charset.StandardCharsets.UTF_8);
         ResourceProvider base = Minecraft.getInstance().getResourceManager();
         ResourceProvider provider = location -> location.equals(jsonId)
@@ -272,7 +298,7 @@ final class SkyShaders {
         boolean[] unitsAssigned = {false};
         ShaderInstance[] loaded = new ShaderInstance[1];
         try {
-            program = ShaderLoader.load(provider, namespace + ":geocore_sky/" + name, DefaultVertexFormat.POSITION_TEX, () -> {
+            program = ShaderLoader.load(provider, namespace + ":golem_sky/" + name, DefaultVertexFormat.POSITION_TEX, () -> {
                 applyBlend();
                 if (unitsAssigned[0]) return;
                 unitsAssigned[0] = true;

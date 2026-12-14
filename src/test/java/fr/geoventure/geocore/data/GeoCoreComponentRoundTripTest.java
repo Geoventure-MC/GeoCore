@@ -35,8 +35,8 @@ class GeoCoreComponentRoundTripTest {
     @Test
     void scalarAndCompoundValuesUseNamespacedItemNbt() {
         ItemStack stack = ItemStack.EMPTY.copy();
-        GeoCoreComponent<Integer> count = GeoCoreComponent.integer("geontm", "count");
-        GeoCoreComponent<CompoundTag> data = GeoCoreComponent.compound("geontm", "data");
+        GeoCoreComponent<Integer> count = GeoCoreComponent.integer("hbm", "count");
+        GeoCoreComponent<CompoundTag> data = GeoCoreComponent.compound("hbm", "data");
         CompoundTag value = new CompoundTag();
         value.putString("material", "uranium");
 
@@ -45,7 +45,7 @@ class GeoCoreComponentRoundTripTest {
 
         assertEquals(4, count.getOr(stack, 0));
         assertEquals("uranium", data.get(stack).orElseThrow().getString("material"));
-        assertTrue(stack.getTag().contains("geontm:count"));
+        assertTrue(stack.getTag().contains("hbm:count"));
         assertEquals(5, count.update(stack, 0, old -> old + 1));
         assertTrue(count.remove(stack).isPresent());
         assertFalse(count.has(stack));
@@ -54,7 +54,7 @@ class GeoCoreComponentRoundTripTest {
     @Test
     void itemStackValuesRoundTrip() {
         ItemStack owner = new ItemStack(Items.DIRT);
-        GeoCoreComponent<ItemStack> filter = GeoCoreComponent.itemStack("geontm", "filter");
+        GeoCoreComponent<ItemStack> filter = GeoCoreComponent.itemStack("hbm", "filter");
 
         filter.set(owner, new ItemStack(Items.STONE));
 

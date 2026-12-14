@@ -21,8 +21,8 @@ import org.slf4j.LoggerFactory;
  * <p>Declare at mod construction (a mod's {@code declare()}), like every other GeoCore declaration.
  *
  * <pre>{@code
- * Scripts.binding("GEONTM", () -> GeoNtmScriptApi.INSTANCE);           // scripts: GEONTM.radiation(player)
- * static final Scripts.Group EVENTS = Scripts.group("GEONTMEvents");  // scripts: GEONTMEvents.nuclearBlast(e => ...)
+ * Scripts.binding("HBM", () -> HbmScriptApi.INSTANCE);           // scripts: HBM.radiation(player)
+ * static final Scripts.Group EVENTS = Scripts.group("HBMEvents");  // scripts: HBMEvents.nuclearBlast(e => ...)
  * }</pre>
  */
 public final class Scripts {
@@ -48,7 +48,7 @@ public final class Scripts {
         }
     }
 
-    /** The event group {@code name} (a script global, e.g. {@code GEONTMEvents}); the same group for the same name. */
+    /** The event group {@code name} (a script global, e.g. {@code HBMEvents}); the same group for the same name. */
     public static synchronized Group group(String name) {
         return GROUPS.computeIfAbsent(name, Group::new);
     }

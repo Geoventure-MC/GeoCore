@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
  * frame. Vanilla's rain splashes, rain sounds and lightning are untouched (1.7 drew those outside the weather renderer
  * too). Dimensions nobody registers keep vanilla's weather.
  *
- * <p>The quads are drawn with 1.7's weather state as geontm-space's {@code WeatherProviderCelestial} set it: the texture's
+ * <p>The quads are drawn with 1.7's weather state as hbm-space's {@code WeatherProviderCelestial} set it: the texture's
  * own colour is <b>not</b> used ({@code GL_COMBINE} with {@code GL_REPLACE} from the vertex colour), so a quad's colour is
  * its vertex colour times the light map at its light value, and its alpha is the texture's alpha times the vertex alpha.
  * Fragments at alpha 0.1 or below are discarded; blending is {@code SRC_ALPHA, ONE_MINUS_SRC_ALPHA}, both faces, depth

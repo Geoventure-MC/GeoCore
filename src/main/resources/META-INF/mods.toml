@@ -1,16 +1,16 @@
 modLoader = "javafml"
 loaderVersion = "${forge_loader_range}"
 license = "${mod_license}"
-issueTrackerURL = "@geocore.issues@"
+issueTrackerURL = "@golem.issues@"
 
 [[mods]]
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
-displayURL = "@geocore.homepage@"
+displayURL = "@golem.homepage@"
 logoFile = "assets/${mod_id}/icon.png"
 authors = "${mod_author}"
-description = '''${mod_description}@geocore.credits@'''
+description = '''${mod_description}@golem.credits@'''
 
 [[dependencies.${mod_id}]]
 modId = "forge"
@@ -29,7 +29,7 @@ side = "BOTH"
 # GemRender instances gem-declared machines when installed; without it they draw through their vanilla renderers.
 # GemRender before 0.1.22 is refused (0.1.22 runs upstream Flywheel on 26.1 and is the oldest release tested with Core).
 [[dependencies.${mod_id}]]
-modId = "gemrender"
+modId = "georender"
 mandatory = false
 versionRange = "[0.1.22,)"
 ordering = "NONE"

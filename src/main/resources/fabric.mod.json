@@ -3,11 +3,11 @@
     "id": "${mod_id}",
     "version": "${mod_version}",
     "name": "${mod_name}",
-    "description": "${mod_description}@geocore.credits@",
+    "description": "${mod_description}@golem.credits@",
     "contact": {
-        "homepage": "@geocore.homepage@",
-        "sources": "@geocore.sources@",
-        "issues": "@geocore.issues@"
+        "homepage": "@golem.homepage@",
+        "sources": "@golem.sources@",
+        "issues": "@golem.issues@"
     },
     "authors": [
         "${mod_author}"
@@ -35,6 +35,6 @@
         "java": ">=${java_version}"
     },
     "breaks": {
-        "gemrender": "<0.1.22"
+        "georender": "<0.1.22"
     }
 }

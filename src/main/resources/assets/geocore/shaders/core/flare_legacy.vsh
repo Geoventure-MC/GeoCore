@@ -1,6 +1,6 @@
 #version 150
 
-// geocore_torex_flare.vsh for 1.20.1 and 1.21.1: no fog distance, so no fog. The lightmap texel is read as
+// golem_torex_flare.vsh for 1.20.1 and 1.21.1: no fog distance, so no fog. The lightmap texel is read as
 // light.glsl's minecraft_sample_lightmap does on both.
 
 in vec3 Position;

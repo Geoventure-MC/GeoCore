@@ -59,7 +59,7 @@ final class HarnessServer {
     private HarnessServer() {}
 
     static void start(int port) {
-        Thread thread = new Thread(() -> serve(port), "geocore-harness-server");
+        Thread thread = new Thread(() -> serve(port), "golem-harness-server");
         thread.setDaemon(true);
         thread.start();
     }
@@ -71,7 +71,7 @@ final class HarnessServer {
             GeoCore.LOG.info("[harness] listening on {}", server.getLocalSocketAddress());
             while (running) {
                 Socket socket = server.accept();
-                Thread worker = new Thread(() -> handle(socket), "geocore-harness-connection");
+                Thread worker = new Thread(() -> handle(socket), "golem-harness-connection");
                 worker.setDaemon(true);
                 worker.start();
             }

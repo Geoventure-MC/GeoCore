@@ -2,6 +2,7 @@ package fr.geoventure.geocore.gametest;
 
 //? if <1.21.11 {
 
+import fr.geoventure.geocore.platform.ModEntries;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.TestFunction;
 
@@ -15,14 +16,19 @@ import java.util.Collection;
  * exception: the framework calls it and takes whatever {@code TestFunction}s it returns, so every test
  * {@link GameTests} collected arrives through here.
  *
- * <p>Public and non-final by necessity: the framework reflects over this class.
+ * <p>Public with a public constructor: the framework reflects over this class, and Fabric instantiates a
+ * {@code fabric-gametest} entrypoint, so a mod can name it there after its own suite class.
  */
 public final class GeoCoreTestGenerator {
 
-    private GeoCoreTestGenerator() {}
+    public GeoCoreTestGenerator() {}
 
     @GameTestGenerator
     public static Collection<TestFunction> generate() {
+        // Fabric calls this from its own main entrypoint, which may run before GeoCore's has declared any suite.
+        //? if fabric {
+        /*ModEntries.ensureDeclared();
+        *///?}
         return GameTests.pending();
     }
 }

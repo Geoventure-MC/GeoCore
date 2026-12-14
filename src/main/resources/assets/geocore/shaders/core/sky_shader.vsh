@@ -2,7 +2,7 @@
 
 // GeoCore Sky.shaderQuads, 26.1: the vertex half of a mod's sky shader. Positions arrive as submitted (1.7 gl_Vertex)
 // and are posed by GeoCoreSkyLocal, the sky pose at the time of the call. A mod's fragment shader reads texCoord0
-// (1.7 gl_TexCoord[0].xy) and localPos (the submitted position, geontm-space default.vert's vPosition).
+// (1.7 gl_TexCoord[0].xy) and localPos (the submitted position, hbm-space default.vert's vPosition).
 // The two vanilla blocks are copies of dynamictransforms.glsl and projection.glsl (no #moj_import, so the file stays
 // at GLSL 1.50 like the fragment shaders it is linked with).
 

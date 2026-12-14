@@ -1,6 +1,6 @@
 #version 150
 
-// GEONTM 1.12 shaders/heat_distortion_post.frag. Sampler0 is the accumulated distortion amount (red),
+// HBM 1.12 shaders/heat_distortion_post.frag. Sampler0 is the accumulated distortion amount (red),
 // Sampler1 the noise texture, Sampler2 a detached copy of the frame (1.12 sampled the framebuffer it
 // was writing to). time = (currentTimeMillis % 10000000) / 1000.
 uniform sampler2D Sampler0;

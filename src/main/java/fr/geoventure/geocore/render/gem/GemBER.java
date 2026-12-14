@@ -3,7 +3,7 @@ package fr.geoventure.geocore.render.gem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import fr.geoventure.geocore.render.CameraInfo;
 import fr.geoventure.geocore.render.CompatBER;
-import fr.geoventure.geocore.platform.Platform;
+import fr.geoventure.geocore.client.ShaderPacks;
 import fr.geoventure.geocore.render.CompatRenderState;
 import fr.geoventure.geocore.world.SubLevels;
 import fr.geoventure.geocore.render.Frustums;
@@ -245,30 +245,20 @@ public abstract class GemBER<T extends BlockEntity, S extends CompatRenderState>
     }
 
     private final Map<Long, Reach> reach = new ConcurrentHashMap<>();
-    /** {@code GEOCORE_GEM_CULL=off} (or {@code -Dgeocore.gem.cull=off}) keeps every machine drawn, to compare frame times. */
+    /** {@code GOLEM_GEM_CULL=off} (or {@code -Dgolem.gem.cull=off}) keeps every machine drawn, to compare frame times. */
     private static final boolean CULLING = !"off".equalsIgnoreCase(
-            System.getProperty("geocore.gem.cull", System.getenv().getOrDefault("GEOCORE_GEM_CULL", "on")));
-    private static @Nullable Boolean shaderPack;
+            System.getProperty("golem.gem.cull", System.getenv().getOrDefault("GOLEM_GEM_CULL", "on")));
     /** Whether {@link #submitUndeclared} is overridden; known after the first submit. */
     private @Nullable Boolean undeclared;
     private boolean undeclaredBase;
 
     /**
      * Whether the frustum may drop this machine. Not before the first submit has shown that nothing outside
-     * the declaration is drawn (its extent is unknown), and not with a shader pack mod installed, whose shadow
-     * pass draws what the camera cannot see.
+     * the declaration is drawn (its extent is unknown), and not while a shader pack is in use, whose shadow
+     * pass draws what the camera cannot see. Iris or Oculus without a pack culls like vanilla.
      */
     private boolean cullable() {
-        return CULLING && gem().isOffScreen() && Boolean.FALSE.equals(undeclared) && !shaderPackInstalled();
-    }
-
-    private static boolean shaderPackInstalled() {
-        Boolean known = shaderPack;
-        if (known == null) {
-            known = Platform.isModLoaded("iris") || Platform.isModLoaded("oculus");
-            shaderPack = known;
-        }
-        return known;
+        return CULLING && gem().isOffScreen() && Boolean.FALSE.equals(undeclared) && !ShaderPacks.inUse();
     }
 
     private void learnReach(S state) {

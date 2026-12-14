@@ -1,6 +1,6 @@
 #version 150
 
-// GEONTM 1.12 shaders/heat_distortion_new.frag: amount * smoothstep(0, 1, mask alpha) into red, blended ONE / ONE.
+// HBM 1.12 shaders/heat_distortion_new.frag: amount * smoothstep(0, 1, mask alpha) into red, blended ONE / ONE.
 // The amount (1.12's "amount" uniform) is the vertex colour's red channel; 26.1 has no scalar uniform binding.
 uniform sampler2D Sampler0;
 

@@ -126,6 +126,8 @@ tasks.processResources {
         "glider_client_mixins" to ", \"MixinGliderClientStart\"",
         // SlotSync: from 26.1 the client echoes server slot pushes from the creative screen.
         "creative_echo_mixins" to "",
+        "frame_start_mixins" to "",
+        "offscreen_gui_mixins" to "",
         "world_effect_mixins" to "",
         // Dev-only, listed in the harness mixin config that releaseJar strips.
         "client_gametest_mixins" to "",
@@ -151,8 +153,8 @@ tasks.processResources {
         "fabric.mod.json", "geocore.fabric.mixins.json", "META-INF/neoforge.mods.toml",
         "META-INF/accesstransformer.cfg", "META-INF/geocore.forge.accesstransformer.cfg",
         "META-INF/geocore.neoforge.accesstransformer.cfg",
-        // geocore_* shaders use 26.1's pipeline format; this node draws the same effects with *_legacy shaders.
-        "assets/geocore/shaders/core/geocore_*",
+        // golem_* shaders use 26.1's pipeline format; this node draws the same effects with *_legacy shaders.
+        "assets/geocore/shaders/core/golem_*",
     )
     from(file("../../src/main/resources/META-INF/geocore.forge.accesstransformer.cfg")) {
         into("META-INF")
@@ -274,6 +276,7 @@ publishing {
         }
     }
 }
+apply(from = rootProject.file("gradle/mod/maven.gradle.kts"))
 
 // The uploaded copy of this node's jar, without the test harness.
 apply(from = rootProject.file("gradle/release-jar.gradle.kts"))

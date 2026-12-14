@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 
-/** The client half of {@code /geocore profiler}. Client only. */
+/** The client half of {@code /golem profiler}. Client only. */
 final class ProfilerClient {
 
     private ProfilerClient() {}
@@ -55,11 +55,11 @@ final class ProfilerClient {
             return 0;
         }
         feedback.success(source, Component.literal("[GeoCore] Profiling for " + seconds
-                + " s. Play normally and look at what is slow; /geocore profiler stop ends early."));
+                + " s. Play normally and look at what is slow; /golem profiler stop ends early."));
         return 1;
     }
 
-    /** Sends {@code /geocoreserver profiler}: the loaders run {@code sendCommand} through the client tree first. */
+    /** Sends {@code /golemserver profiler}: the loaders run {@code sendCommand} through the client tree first. */
     static <S> int forward(CommandContext<S> ctx, CompatCommands.ClientFeedback<S> feedback, int seconds) {
         ClientPacketListener connection = Minecraft.getInstance().getConnection();
         if (connection == null) {

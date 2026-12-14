@@ -208,7 +208,7 @@ public final class Lifecycle {
     /**
      * A player has joined the server and stands in its level. {@code firstTime} is true when this player has never
      * played in this world before - vanilla found no saved player data, so its statistics are fresh (no play time, never
-     * left the game); 1.7 mods kept a per-player flag for this (geontm-space's {@code GeoNtmPlayerProps.hasWarped}).
+     * left the game); 1.7 mods kept a per-player flag for this (hbm-space's {@code HbmPlayerProps.hasWarped}).
      * NeoForge/Forge {@code PlayerLoggedInEvent}, Fabric {@code ServerPlayConnectionEvents.JOIN}.
      */
     public static final fr.geoventure.geocore.hook.Hook<PlayerJoin> PLAYER_JOIN = fr.geoventure.geocore.hook.Hook.notifying();

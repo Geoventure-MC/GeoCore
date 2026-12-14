@@ -29,7 +29,7 @@ public class NeoForgeEntrypoint {
     public NeoForgeEntrypoint(IEventBus modBus) {
         NeoForgeEntrypoint.modBus = modBus;
         GeoCore.LOG.info("GeoCore loaded on {} for MC {}", GeoCore.loader(), GeoCore.MC_VERSION);
-        fr.geoventure.geocore.registry.RegistryDump.install(); // dev only: GEOCORE_REGISTRY_DUMP=<file>
+        fr.geoventure.geocore.registry.RegistryDump.install(); // dev only: GOLEM_REGISTRY_DUMP=<file>
         fr.geoventure.geocore.world.Physics.init();
         fr.geoventure.geocore.world.RecipeTables.init();
         fr.geoventure.geocore.world.LootCounts.init();
@@ -52,11 +52,24 @@ public class NeoForgeEntrypoint {
                 event.enqueueWork(ModEntries::runRegistered));
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
     private static void fillRegistry(net.neoforged.neoforge.registries.RegisterEvent event) {
-        fr.geoventure.geocore.registry.DeferredRegister.flushRegistry(event.getRegistryKey(), (registryKey, entryKey, value) ->
+        fr.geoventure.geocore.registry.DeferredRegister.flushRegistry(event.getRegistryKey(),
+                new fr.geoventure.geocore.registry.RegistrationSink() {
+            @Override
+            @SuppressWarnings({"unchecked", "rawtypes"})
+            public void accept(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>> registryKey,
+                    net.minecraft.resources.ResourceKey<?> entryKey, java.util.function.Supplier<?> value) {
                 event.register((net.minecraft.resources.ResourceKey) registryKey, fr.geoventure.geocore.Ids.keyId(entryKey),
-                        (java.util.function.Supplier) value));
+                        (java.util.function.Supplier) value);
+            }
+
+            //? if >=26.4 {
+            /^@Override
+            public void alias(net.minecraft.resources.ResourceKey<?> from, net.minecraft.resources.ResourceKey<?> to) {
+                event.getRegistry().addAlias(fr.geoventure.geocore.Ids.keyId(from), fr.geoventure.geocore.Ids.keyId(to));
+            }
+            ^///?}
+        });
     }
 
     /^* Applies queued {@link ComponentPatches} when the loader builds item components. ^/

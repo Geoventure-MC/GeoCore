@@ -12,7 +12,7 @@ import org.lwjgl.opengl.GL11;
 //?}
 
 /**
- * The sampling state GEONTM 1.12 gave its noise textures ({@code noise_1}, {@code noise_2}): an ordinary texture-manager
+ * The sampling state HBM 1.12 gave its noise textures ({@code noise_1}, {@code noise_2}): an ordinary texture-manager
  * texture (no mipmaps, {@code GL_NEAREST} minification, {@code GL_REPEAT}) whose magnification filter
  * {@code ResourceManager.init} then switched to {@code GL_LINEAR}. So a noise lookup that magnifies is bilinear and one
  * that minifies is nearest; an explicit level-0 lookup in a vertex shader always magnifies.

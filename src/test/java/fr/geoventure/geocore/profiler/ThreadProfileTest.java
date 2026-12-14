@@ -17,7 +17,7 @@ class ThreadProfileTest {
     void foldsStacksIntoTreeAndCountsRecursionOnce() {
         ThreadProfile profile = new ThreadProfile("Render thread");
         StackTraceElement[] recursive = {
-                frame("fr.geoventure.geontm.Render", "part"), frame("fr.geoventure.geontm.Render", "part"), frame("net.minecraft.Main", "run")};
+                frame("com.hbm.Render", "part"), frame("com.hbm.Render", "part"), frame("net.minecraft.Main", "run")};
         StackTraceElement[] other = {frame("java.lang.Object", "wait"), frame("net.minecraft.Main", "run")};
         profile.add(recursive, "RUNNABLE", 4000);
         profile.add(other, "WAITING", 4000);
@@ -25,11 +25,11 @@ class ThreadProfileTest {
         ThreadProfile.Node main = profile.root.find("net.minecraft.Main.run");
         assertNotNull(main);
         assertEquals(8000, main.total);
-        ThreadProfile.Node outer = main.find("fr.geoventure.geontm.Render.part");
-        assertEquals(4000, outer.find("fr.geoventure.geontm.Render.part").self);
+        ThreadProfile.Node outer = main.find("com.hbm.Render.part");
+        assertEquals(4000, outer.find("com.hbm.Render.part").self);
 
         JsonObject json = profile.toJson(10);
-        JsonArray part = row(json.getAsJsonArray("methods"), "fr.geoventure.geontm.Render.part");
+        JsonArray part = row(json.getAsJsonArray("methods"), "com.hbm.Render.part");
         assertEquals(4.0, part.get(1).getAsDouble());
         assertEquals(4.0, part.get(2).getAsDouble(), "a recursive method counts once per sample");
         assertEquals(8.0, row(json.getAsJsonArray("groups"), "Minecraft").get(2).getAsDouble());
@@ -38,7 +38,7 @@ class ThreadProfileTest {
 
     @Test
     void groupsByModAndMixinHandler() {
-        assertEquals("GeoNTM", CodeGroups.of("fr.geoventure.geontm.blocks.Foo", "bar"));
+        assertEquals("HBM", CodeGroups.of("com.hbm.blocks.Foo", "bar"));
         assertEquals("Minecraft", CodeGroups.of("net.minecraft.client.renderer.LevelRenderer", "renderLevel"));
         assertEquals("mixin from sodium",
                 CodeGroups.of("net.minecraft.client.renderer.LevelRenderer", "handler$zzb000$sodium$onRender"));

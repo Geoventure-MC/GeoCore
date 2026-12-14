@@ -70,14 +70,14 @@ public final class GhostBlocks {
     private GhostBlocks() {}
 
     //? if >=1.21.11 {
-    /*private static final RenderPipeline PIPELINE = WorldPipelines.add(PipelineStates.blend(RenderPipeline.builder(RenderPipelines.ENTITY_EMISSIVE_SNIPPET)
-            .withLocation("pipeline/geocore_ghost_block")
+    /*private static final RenderPipeline PIPELINE = WorldPipelines.add(PipelineStates.blend(RenderPipeline.builder(VanillaPipelines.ENTITY_EMISSIVE_SNIPPET)
+            .withLocation("pipeline/golem_ghost_block")
             .withShaderDefine("ALPHA_CUTOUT", 0.1F)
             .withShaderDefine("NO_CARDINAL_LIGHTING")
             .withSampler("Sampler1"), BlendFunction.TRANSLUCENT)
-            .build(), RenderPipelines.ENTITY_TRANSLUCENT_EMISSIVE);
+            .build(), VanillaPipelines.ENTITY_TRANSLUCENT_EMISSIVE);
 
-    private static final RenderType TYPE = RenderType.create("geocore_ghost_block",
+    private static final RenderType TYPE = RenderType.create("golem_ghost_block",
             RenderSetup.builder(PIPELINE)
                     .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
                     .useLightmap()
@@ -91,7 +91,7 @@ public final class GhostBlocks {
         private Factory() { super(null, null, null, 0, false, false, null, null); }
 
         static RenderType ghost() {
-            return create("geocore_ghost_block", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS,
+            return create("golem_ghost_block", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS,
                     256, false, false, CompositeState.builder()
                             // Flat vertex colour, no lightmap, alpha test at 0.1 - the emissive entity shader.
                             .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)

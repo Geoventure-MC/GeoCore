@@ -40,7 +40,7 @@ public final class Data {
     /**
      * Publishes one data file.
      *
-     * @param path the path under the resource root, e.g. {@code data/geontm/loot_table/blocks/foo.json}
+     * @param path the path under the resource root, e.g. {@code data/hbm/loot_table/blocks/foo.json}
      */
     public static JsonObject declare(String path, JsonObject content) {
         if (path == null || !path.startsWith("data/") || !path.endsWith(".json")) {
@@ -60,7 +60,7 @@ public final class Data {
      * asset, an atlas source list. Those three are derived from {@link Dejson}'s declarations; these
      * have no such vocabulary in common, so they are kept here by path like the data files.
      *
-     * @param path the path under the resource root, e.g. {@code assets/geontm/equipment/steel.json}
+     * @param path the path under the resource root, e.g. {@code assets/hbm/equipment/steel.json}
      */
     public static JsonObject declareAsset(String path, JsonObject content) {
         if (path == null || !path.startsWith("assets/") || !path.endsWith(".json")) {

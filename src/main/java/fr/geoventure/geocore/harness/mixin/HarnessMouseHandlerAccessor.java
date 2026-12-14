@@ -26,4 +26,12 @@ public interface HarnessMouseHandlerAccessor {
 
     @Invoker("onScroll")
     void geocore$onScroll(long window, double xOffset, double yOffset);
+
+    //? if >=26.4 {
+    /*@org.spongepowered.asm.mixin.gen.Accessor("xpos")
+    double geocore$xpos();
+
+    @org.spongepowered.asm.mixin.gen.Accessor("ypos")
+    double geocore$ypos();
+    *///?}
 }

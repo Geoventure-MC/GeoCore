@@ -45,7 +45,7 @@ class TagDataRoundTripTest {
         o.putLong("long", 1234567890123L);
         o.putFloat("float", 2.5F);
         o.putDouble("double", -3.25D);
-        o.putString("string", "geontm");
+        o.putString("string", "hbm");
         o.putIntArray("ints", new int[] {1, 2, 3});
 
         DataIn i = in(tag);
@@ -56,7 +56,7 @@ class TagDataRoundTripTest {
         assertEquals(1234567890123L, i.getLongOr("long", 0L));
         assertEquals(2.5F, i.getFloatOr("float", 0F));
         assertEquals(-3.25D, i.getDoubleOr("double", 0D));
-        assertEquals("geontm", i.getStringOr("string", ""));
+        assertEquals("hbm", i.getStringOr("string", ""));
         assertTrue(i.getIntArray("ints").isPresent());
         assertEquals(3, i.getIntArray("ints").get().length);
     }

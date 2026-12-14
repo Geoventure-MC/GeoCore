@@ -16,7 +16,7 @@ import java.util.Map;
  * which is where every era difference in this layer is resolved.
  *
  * <pre>{@code
- * Biomes.biome("geontm", "crater").temperature(0.5).downfall(0.0).precipitation(false)
+ * Biomes.biome("hbm", "crater").temperature(0.5).downfall(0.0).precipitation(false)
  *       .sky(0x525A52).fog(0x525A52).waterFog(0x050533)
  *       .water(0xE0FFAE).grass(0x505050).foliage(0x6A7039)
  *       .spawn(Biomes.MONSTER, "minecraft:zombie", 95, 4, 4)

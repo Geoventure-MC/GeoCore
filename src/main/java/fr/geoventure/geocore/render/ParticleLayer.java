@@ -13,7 +13,7 @@ package fr.geoventure.geocore.render;
  *       {@code begin(...)} sets raw GL state by hand, which is what the 1.12 originals did.
  * </ul>
  *
- * <p>So GEONTM code declares <em>intent</em> and each era resolves it natively. Keep this enum small:
+ * <p>So HBM code declares <em>intent</em> and each era resolves it natively. Keep this enum small:
  * every value costs a branch in {@link CompatParticle} for every supported era.
  */
 public enum ParticleLayer {

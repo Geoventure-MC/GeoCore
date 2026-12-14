@@ -103,7 +103,7 @@ public final class Crafting {
      * A shaped recipe: a pattern, one ingredient per symbol used in it, and a result.
      *
      * <p>The symbols follow the pattern as alternating pairs, the way the file spells them:
-     * {@code rows("SSS", " C ", " C "), "S", "geontm:plate_steel", "C", "#c:ingots/copper"}.
+     * {@code rows("SSS", " C ", " C "), "S", "hbm:plate_steel", "C", "#c:ingots/copper"}.
      */
     public static JsonObject shaped(String namespace, String id, String result,
                                     String[] pattern, String... key) {
@@ -162,7 +162,7 @@ public final class Crafting {
      */
     public static JsonObject componentShaped(String namespace, String id, Stack result,
                                              String[] pattern, Key... key) {
-        return shapedRecipe("geontm:component_shaped", namespace, id, result, pattern, List.of(key));
+        return shapedRecipe("hbm:component_shaped", namespace, id, result, pattern, List.of(key));
     }
 
     /**
@@ -178,7 +178,7 @@ public final class Crafting {
             throw new DejsonException(id + " copies components from '" + copyFrom
                     + "', which is not one of its symbols");
         }
-        JsonObject recipe = shapedRecipe("geontm:component_shaped", namespace, id, result, pattern, List.of(key));
+        JsonObject recipe = shapedRecipe("hbm:component_shaped", namespace, id, result, pattern, List.of(key));
         // not "copy_from": legacy-recipes.gradle.kts rewrites that field as an ingredient (copyShapeless)
         recipe.addProperty("copy_key", copyFrom);
         return recipe;
@@ -204,7 +204,7 @@ public final class Crafting {
             list.add(ingredient.json(id));
         }
         JsonObject recipe = new JsonObject();
-        recipe.addProperty("type", "geontm:component_shapeless");
+        recipe.addProperty("type", "hbm:component_shapeless");
         recipe.addProperty("category", "misc");
         recipe.add("ingredients", list);
         recipe.add("result", result.json(id));
@@ -214,7 +214,7 @@ public final class Crafting {
     /** A furnace recipe matched on components, producing a stack that carries its own. */
     public static JsonObject componentSmelt(String namespace, String id, Ingredient ingredient,
                                             Stack result, double experience) {
-        JsonObject recipe = cooking("geontm:component_smelting", id, experience);
+        JsonObject recipe = cooking("hbm:component_smelting", id, experience);
         recipe.add("ingredient", ingredient.json(id));
         recipe.add("result", result.json(id));
         return declare(namespace, id, recipe);
@@ -240,7 +240,7 @@ public final class Crafting {
         }
 
         JsonObject recipe = new JsonObject();
-        recipe.addProperty("type", "geontm:component_copy_shapeless");
+        recipe.addProperty("type", "hbm:component_copy_shapeless");
         recipe.addProperty("category", "misc");
         recipe.add("ingredients", list);
         recipe.addProperty("copy_from", carried);
@@ -429,7 +429,7 @@ public final class Crafting {
 
         /**
          * The same ingredient, matching only stacks whose component codec writes this string - a registry name
-         * such as {@code geontm:water}. Numeric registry ids are never recipe data: they are not stable.
+         * such as {@code hbm:water}. Numeric registry ids are never recipe data: they are not stable.
          */
         public Ingredient with(String component, String value) {
             if (value == null || value.isEmpty()) {
@@ -699,20 +699,20 @@ public final class Crafting {
     /**
      * Keeps {@code recipe} in the game only while every literal holds: a flag declared with
      * {@code fr.geoventure.geocore.world.RecipeTables.flag}, or {@code !flag} for its negation. Written as the top-level
-     * {@code "geocore:requires"} list, which every loader's recipe parser ignores; GeoCore removes the recipe from the
+     * {@code "golem:requires"} list, which every loader's recipe parser ignores; GeoCore removes the recipe from the
      * server's recipe manager after each datapack load while a literal fails. The two sides of a config branch are two
      * recipes, one with {@code flag} and one with {@code !flag}.
      */
     public static JsonObject requires(JsonObject recipe, String... literals) {
         if (literals.length == 0) throw new DejsonException("a recipe requires no flag");
-        if (recipe.has("geocore:requires")) throw new DejsonException("a recipe already carries geocore:requires");
+        if (recipe.has("golem:requires")) throw new DejsonException("a recipe already carries golem:requires");
         JsonArray list = new JsonArray();
         for (String literal : literals) {
             String name = literal.startsWith("!") ? literal.substring(1) : literal;
             if (name.isEmpty() || name.startsWith("!")) throw new DejsonException("bad recipe flag literal " + literal);
             list.add(literal);
         }
-        recipe.add("geocore:requires", list);
+        recipe.add("golem:requires", list);
         return recipe;
     }
 

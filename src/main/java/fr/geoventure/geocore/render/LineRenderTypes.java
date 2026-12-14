@@ -22,10 +22,10 @@ public final class LineRenderTypes {
 
     //? if >=1.21.11 {
     /*private static final com.mojang.blaze3d.pipeline.RenderPipeline SEE_THROUGH_PIPELINE =
-            WorldPipelines.add(PipelineStates.noDepth(com.mojang.blaze3d.pipeline.RenderPipeline.builder(net.minecraft.client.renderer.RenderPipelines.LINES_SNIPPET)
-                    .withLocation("pipeline/geocore_lines_see_through"))
-                    .build(), net.minecraft.client.renderer.RenderPipelines.LINES);
-    private static final RenderType SEE_THROUGH = RenderType.create("geocore_lines_see_through",
+            WorldPipelines.add(PipelineStates.noDepth(com.mojang.blaze3d.pipeline.RenderPipeline.builder(VanillaPipelines.LINES_SNIPPET)
+                    .withLocation("pipeline/golem_lines_see_through"))
+                    .build(), VanillaPipelines.LINES);
+    private static final RenderType SEE_THROUGH = RenderType.create("golem_lines_see_through",
             net.minecraft.client.renderer.rendertype.RenderSetup.builder(SEE_THROUGH_PIPELINE).createRenderSetup());
 
     public static RenderType lines(float width) {
@@ -60,7 +60,7 @@ public final class LineRenderTypes {
         private static float fogStart;
 
         // A fog start past every vertex is vanilla's own setupNoFog; lines take no texturing, so the shard is free.
-        private static final TexturingStateShard NO_FOG = new TexturingStateShard("geocore_no_fog", () -> {
+        private static final TexturingStateShard NO_FOG = new TexturingStateShard("golem_no_fog", () -> {
             fogStart = com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart();
             com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(Float.MAX_VALUE);
         }, () -> com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(fogStart));
@@ -77,7 +77,7 @@ public final class LineRenderTypes {
                 state.setLayeringState(VIEW_OFFSET_Z_LAYERING).setOutputState(ITEM_ENTITY_TARGET)
                         .setWriteMaskState(COLOR_DEPTH_WRITE);
             }
-            return RenderType.create((seeThrough ? "geocore_lines_see_through_" : "geocore_lines_") + width,
+            return RenderType.create((seeThrough ? "golem_lines_see_through_" : "golem_lines_") + width,
                     com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_NORMAL,
                     VertexFormat.Mode.LINES, 256, false, false,
                     state.createCompositeState(false));

@@ -45,7 +45,7 @@ public final class GlintRenderType {
     //? if >=1.21.11 {
     /*private static final RenderPipeline ADDITIVE = WorldPipelines.add(PipelineStates.depthOf(PipelineStates.vertices(PipelineStates.blend(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET,
                     RenderPipelines.FOG_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
-            .withLocation("pipeline/geocore_glint_additive")
+            .withLocation("pipeline/golem_glint_additive")
             .withVertexShader("core/glint")
             .withFragmentShader("core/glint")
             .withSampler("Sampler0")
@@ -55,11 +55,11 @@ public final class GlintRenderType {
             .build(), RenderPipelines.GLINT);
 
     private static final Function<Identifier, RenderType> GLINT = Util.memoize(texture ->
-            RenderType.create("geocore_glint", RenderSetup.builder(RenderPipelines.GLINT)
+            RenderType.create("golem_glint", RenderSetup.builder(RenderPipelines.GLINT)
                     .withTexture("Sampler0", texture).createRenderSetup()));
 
     private static final Function<Identifier, RenderType> ADDITIVE_GLINT = Util.memoize(texture ->
-            RenderType.create("geocore_glint_additive", RenderSetup.builder(ADDITIVE)
+            RenderType.create("golem_glint_additive", RenderSetup.builder(ADDITIVE)
                     .withTexture("Sampler0", texture).createRenderSetup()));
 
     public static RenderType of(Identifier texture, boolean additive) {
@@ -71,7 +71,7 @@ public final class GlintRenderType {
         private Factory() { super(null, null, null, 0, false, false, null, null); }
 
         static RenderType glint(ResourceLocation texture, boolean additive) {
-            return create(additive ? "geocore_glint_additive" : "geocore_glint", DefaultVertexFormat.POSITION_TEX,
+            return create(additive ? "golem_glint_additive" : "golem_glint", DefaultVertexFormat.POSITION_TEX,
                     VertexFormat.Mode.QUADS, 256, false, false,
                     CompositeState.builder()
                             .setShaderState(RENDERTYPE_GLINT_SHADER)

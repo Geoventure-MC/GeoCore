@@ -13,7 +13,7 @@ import net.minecraft.world.level.dimension.LevelStem;
 
 /**
  * A mod's world type, 1.7's {@code WorldType}: a choice on the create-world screen that the world remembers, so the mod
- * can ask later which one it was made with (geontm-space's "The Martian" starts players on Duna).
+ * can ask later which one it was made with (hbm-space's "The Martian" starts players on Duna).
  *
  * <p>Modern worlds are made from a world preset ({@code worldgen/world_preset}), but the preset's id is not saved: only
  * its dimensions are, and a mod's own dimensions always come from its datapack, never from the preset. So a world type

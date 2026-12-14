@@ -117,7 +117,7 @@ public final class Particles {
      *
      * <p><b>Mind the prefix.</b> That source has {@code "prefix": ""} (where {@code blocks.json} uses
      * {@code "prefix": "block/"}), so the sprite id carries <i>no</i> {@code particle/} segment:
-     * {@code assets/geontm/textures/particle/particle_base.png} is {@code geontm:particle_base}.
+     * {@code assets/hbm/textures/particle/particle_base.png} is {@code hbm:particle_base}.
      *
      * <p>An id that is not on the atlas does <b>not</b> throw; the atlas returns its missing sprite and the
      * particle draws as a checkerboard. Only a wrong <i>atlas</i> id throws.

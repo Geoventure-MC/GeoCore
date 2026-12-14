@@ -54,7 +54,7 @@ public final class PlasmaGlowRenderType {
 
     //? if >=1.21.11 {
     /*private static final RenderPipeline PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.vertices(PipelineStates.blend(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-            .withLocation("pipeline/geocore_plasma_glow")
+            .withLocation("pipeline/golem_plasma_glow")
             .withVertexShader("core/entity")
             .withFragmentShader("core/entity")
             .withShaderDefine("EMISSIVE")
@@ -65,15 +65,15 @@ public final class PlasmaGlowRenderType {
             // Depth test as normal, depth WRITE off.
             PipelineStates.Depth.LESS_OR_EQUAL, false)
             .withCull(false)
-            .build(), RenderPipelines.ENTITY_TRANSLUCENT_EMISSIVE);
+            .build(), VanillaPipelines.ENTITY_TRANSLUCENT_EMISSIVE);
 
     private static final Function<Identifier, RenderType> BY_TEXTURE = Util.memoize(texture ->
-            RenderType.create("geocore_plasma_glow",
+            RenderType.create("golem_plasma_glow",
                     RenderSetup.builder(PIPELINE).withTexture("Sampler0", texture).useLightmap().useOverlay()
                             .createRenderSetup()));
 
     private static final RenderPipeline SEE_THROUGH_PIPELINE = WorldPipelines.add(PipelineStates.noDepth(PipelineStates.vertices(PipelineStates.blend(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-            .withLocation("pipeline/geocore_plasma_glow_see_through")
+            .withLocation("pipeline/golem_plasma_glow_see_through")
             .withVertexShader("core/entity")
             .withFragmentShader("core/entity")
             .withShaderDefine("EMISSIVE")
@@ -82,10 +82,10 @@ public final class PlasmaGlowRenderType {
             .withSampler("Sampler0"), BlendFunction.LIGHTNING)
             , DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS))
             .withCull(false)
-            .build(), RenderPipelines.ENTITY_TRANSLUCENT_EMISSIVE);
+            .build(), VanillaPipelines.ENTITY_TRANSLUCENT_EMISSIVE);
 
     private static final Function<Identifier, RenderType> SEE_THROUGH = Util.memoize(texture ->
-            RenderType.create("geocore_plasma_glow_see_through",
+            RenderType.create("golem_plasma_glow_see_through",
                     RenderSetup.builder(SEE_THROUGH_PIPELINE).withTexture("Sampler0", texture).useLightmap().useOverlay()
                             .createRenderSetup()));
 
@@ -161,7 +161,7 @@ public final class PlasmaGlowRenderType {
         }
 
         static RenderType glow(ResourceLocation texture, boolean seeThrough) {
-            return create(seeThrough ? "geocore_plasma_glow_see_through" : "geocore_plasma_glow",
+            return create(seeThrough ? "golem_plasma_glow_see_through" : "golem_plasma_glow",
                     DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, true,
                     CompositeState.builder()
                             //? if <1.21 {

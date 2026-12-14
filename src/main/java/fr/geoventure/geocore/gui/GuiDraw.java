@@ -1,6 +1,9 @@
 package fr.geoventure.geocore.gui;
 
+import fr.geoventure.geocore.render.VanillaPipelines;
 import fr.geoventure.geocore.render.PipelineStates;
+import net.minecraft.client.gui.Font;
+import net.minecraft.util.FormattedCharSequence;
 //? if >=1.21.11 {
 /*import com.mojang.blaze3d.pipeline.BlendFunction;
 import net.minecraft.client.gui.GuiGraphics;
@@ -25,7 +28,7 @@ public final class GuiDraw {
 
     //? if >=1.21.11 {
     /*private static final com.mojang.blaze3d.pipeline.RenderPipeline GUI_ADDITIVE =
-            PipelineStates.blend(com.mojang.blaze3d.pipeline.RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
+            PipelineStates.blend(com.mojang.blaze3d.pipeline.RenderPipeline.builder(VanillaPipelines.GUI_TEXTURED_SNIPPET)
                     .withLocation(fr.geoventure.geocore.Ids.of("geocore", "pipeline/gui_additive")),
                     BlendFunction.LIGHTNING).build();
     *///?}
@@ -44,7 +47,7 @@ public final class GuiDraw {
             //?}
             int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight) {
         //? if >=1.21.11 {
-        /*graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, textureWidth, textureHeight);
+        /*graphics.blit(GuiPipelines.of(VanillaPipelines.GUI_TEXTURED), texture, x, y, u, v, width, height, textureWidth, textureHeight);
         *///?} else {
         graphics.blit(texture, x, y, u, v, width, height, textureWidth, textureHeight);
         //?}
@@ -86,7 +89,7 @@ public final class GuiDraw {
         int sourceWidth = Math.max(1, Math.round((u1 - u0) * textureWidth));
         int sourceHeight = Math.max(1, Math.round((v1 - v0) * textureHeight));
         //? if >=1.21.11 {
-        /*graphics.blit(additive ? GUI_ADDITIVE : RenderPipelines.GUI_TEXTURED, texture, x, y, u0 * textureWidth, v0 * textureHeight,
+        /*graphics.blit(GuiPipelines.of(additive ? GUI_ADDITIVE : VanillaPipelines.GUI_TEXTURED), texture, x, y, u0 * textureWidth, v0 * textureHeight,
                 width, height, sourceWidth, sourceHeight, textureWidth, textureHeight, color);
         *///?} else {
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
@@ -169,7 +172,7 @@ public final class GuiDraw {
             //?}
             int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight) {
         //? if >=1.21.11 {
-        /*graphics.blit(RenderPipelines.CROSSHAIR, texture, x, y, u, v, width, height, textureWidth, textureHeight);
+        /*graphics.blit(GuiPipelines.of(VanillaPipelines.CROSSHAIR), texture, x, y, u, v, width, height, textureWidth, textureHeight);
         *///?} else {
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         com.mojang.blaze3d.systems.RenderSystem.blendFuncSeparate(
@@ -227,7 +230,7 @@ public final class GuiDraw {
             int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight,
             int color) {
         //? if >=1.21.11 {
-        /*graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, textureWidth, textureHeight, color);
+        /*graphics.blit(GuiPipelines.of(VanillaPipelines.GUI_TEXTURED), texture, x, y, u, v, width, height, textureWidth, textureHeight, color);
         *///?} else {
         float a = ((color >> 24) & 0xFF) / 255F;
         float r = ((color >> 16) & 0xFF) / 255F;
@@ -395,6 +398,22 @@ public final class GuiDraw {
         //?}
     }
 
+    /** Draws one line from {@code Font.split}, keeping its formatting. */
+    public static void text(
+            //? if >=1.21.11 {
+            /*GuiGraphics graphics,
+            *///?} else {
+            GuiGraphics graphics,
+            //?}
+            Font font, FormattedCharSequence value, int x, int y, int color, boolean shadow) {
+        color = textColor(color);
+        //? if >=26.1 {
+        /*graphics.text(font, value, x, y, color, shadow);
+        *///?} else {
+        graphics.drawString(font, value, x, y, color, shadow);
+        //?}
+    }
+
     /** Draws an item stack at GUI scale. 26.1 shortened {@code renderItem} to {@code item}. */
     public static void item(
             //? if >=1.21.11 {
@@ -423,6 +442,46 @@ public final class GuiDraw {
         *///?} else {
         graphics.renderItemDecorations(font, stack, x, y);
         //?}
+    }
+
+    /**
+     * Clips later drawing to a rectangle given in the current transform's space, intersected with the clip in
+     * force, until {@link #popClip}.
+     *
+     * <p>1.21.11 maps the rectangle through the pose itself: it transforms the top-left and bottom-right corners and
+     * floors the position and size. Older versions ignore the pose, so a clip set inside a translated or scaled
+     * panel landed in the wrong place; this does the same mapping for them.
+     */
+    public static void pushClip(
+            //? if >=1.21.11 {
+            /*GuiGraphics graphics,
+            *///?} else {
+            GuiGraphics graphics,
+            //?}
+            int x0, int y0, int x1, int y1) {
+        //? if >=1.21.11 {
+        /*graphics.enableScissor(x0, y0, x1, y1);
+        *///?} else {
+        org.joml.Matrix4f pose = graphics.pose().last().pose();
+        org.joml.Vector3f topLeft = pose.transformPosition(new org.joml.Vector3f(x0, y0, 0F));
+        org.joml.Vector3f bottomRight = pose.transformPosition(new org.joml.Vector3f(x1, y1, 0F));
+        int left = net.minecraft.util.Mth.floor(topLeft.x);
+        int top = net.minecraft.util.Mth.floor(topLeft.y);
+        int width = net.minecraft.util.Mth.floor(bottomRight.x - topLeft.x);
+        int height = net.minecraft.util.Mth.floor(bottomRight.y - topLeft.y);
+        graphics.enableScissor(left, top, left + width, top + height);
+        //?}
+    }
+
+    /** Restores the clip in force before the matching {@link #pushClip}. */
+    public static void popClip(
+            //? if >=1.21.11 {
+            /*GuiGraphics graphics
+            *///?} else {
+            GuiGraphics graphics
+            //?}
+            ) {
+        graphics.disableScissor();
     }
 
     /**

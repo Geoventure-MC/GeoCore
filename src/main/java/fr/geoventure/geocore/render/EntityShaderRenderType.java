@@ -40,7 +40,7 @@ public final class EntityShaderRenderType {
         return TYPES.computeIfAbsent(shaderId + "\n" + texture + "\n" + extra, key -> {
             RenderPipeline pipeline = PIPELINES.computeIfAbsent(shaderId, id -> {
                 Identifier base = fr.geoventure.geocore.Ids.parse(id);
-                return WorldPipelines.add(PipelineStates.depth(PipelineStates.vertices(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_LIGHT_DIR_SNIPPET)
+                return WorldPipelines.add(PipelineStates.depth(PipelineStates.vertices(RenderPipeline.builder(VanillaPipelines.MATRICES_FOG_LIGHT_DIR_SNIPPET)
                         .withLocation(fr.geoventure.geocore.Ids.of(base.getNamespace(), "pipeline/" + base.getPath()))
                         .withVertexShader("core/entity")
                         .withFragmentShader(fr.geoventure.geocore.Ids.of(base.getNamespace(), "core/" + base.getPath()))
@@ -54,7 +54,7 @@ public final class EntityShaderRenderType {
                         .withCull(true)
                         .build());
             });
-            return RenderType.create("geocore_entity_shader", RenderSetup.builder(pipeline)
+            return RenderType.create("golem_entity_shader", RenderSetup.builder(pipeline)
                     .withTexture("Sampler0", texture)
                     .withTexture("Sampler3", extra, NoiseTextures::sampler)
                     .useLightmap()
@@ -116,7 +116,7 @@ public final class EntityShaderRenderType {
                     .setLightmapState(LIGHTMAP)
                     .setOverlayState(OVERLAY)
                     .createCompositeState(true);
-            return RenderType.create("geocore_entity_shader", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256,
+            return RenderType.create("golem_entity_shader", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256,
                     true, false, state);
         }
     }

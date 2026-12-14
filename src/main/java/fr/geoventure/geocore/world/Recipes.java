@@ -177,7 +177,7 @@ public final class Recipes {
      * a {@code List<IRecipe>} for exactly this; the vanilla recipe and holder types stay hidden here.
      */
     public record CraftingMatch(Object recipe, String id) {
-        /** The recipe's registry id ({@code geontm:foo}): what a block entity saves to remember its choice - never a list index. */
+        /** The recipe's registry id ({@code hbm:foo}): what a block entity saves to remember its choice - never a list index. */
         @Override public String id() { return id; }
     }
 

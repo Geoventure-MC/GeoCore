@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Instancing {
 
-    public static final String MOD_ID = "gemrender";
+    public static final String MOD_ID = "georender";
 
     private static @Nullable Boolean available;
 

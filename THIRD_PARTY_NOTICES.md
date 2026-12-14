@@ -8,9 +8,9 @@ original copyright notices and permission notices are reproduced below.
 
 ## GemRender and Flywheel
 
-Golem Core draws gem-declared machines through **GemRender** by MrNorwood / Warfactory
+GeoCore draws gem-declared machines through **GemRender** by MrNorwood / Warfactory
 (https://github.com/Warfactory-Official/GemRender, GPL-3.0) when it is installed. It is not part of
-Golem Core's source or jars: on every node it is a separate mod from CurseForge.
+GeoCore's source or jars: on every node it is a separate mod from CurseForge.
 
 GemRender carries **Flywheel** by Jozufozu (https://github.com/Engine-Room/Flywheel), licensed under
 the MIT License:

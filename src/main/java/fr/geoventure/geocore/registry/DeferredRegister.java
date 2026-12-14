@@ -1,5 +1,7 @@
 package fr.geoventure.geocore.registry;
 
+import fr.geoventure.geocore.GeoCore;
+import fr.geoventure.geocore.Ids;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -75,6 +77,7 @@ public class DeferredRegister<T> {
     protected final String namespace;
     private final Map<String, Function<ResourceKey<T>, ? extends T>> entries = new LinkedHashMap<>();
     private final Map<String, Supplier<ResourceKey<T>>> keys = new LinkedHashMap<>();
+    private final Map<String, String> aliases = new LinkedHashMap<>();
     private volatile boolean flushed;
 
     protected DeferredRegister(ResourceKey<? extends Registry<T>> registryKey, String namespace) {
@@ -95,7 +98,7 @@ public class DeferredRegister<T> {
     }
 
     /**
-     * A register whose registry key is named lazily, e.g. {@code create(() -> Registries.MENU, "geontm")}:
+     * A register whose registry key is named lazily, e.g. {@code create(() -> Registries.MENU, "hbm")}:
      * the form a registration class that must initialise in a plain JVM uses (see {@link RegistryObject}).
      */
     public static <T> DeferredRegister<T> create(Supplier<? extends ResourceKey<? extends Registry<T>>> registryKey,
@@ -167,13 +170,19 @@ public class DeferredRegister<T> {
         if (entries.putIfAbsent(name, factory) != null) {
             throw new IllegalArgumentException("Duplicate registration: " + namespace + ":" + name);
         }
-        Supplier<ResourceKey<T>> key = lazy(() -> ResourceKey.create(getRegistryKey(), fr.geoventure.geocore.Ids.of(namespace, name)));
+        Supplier<ResourceKey<T>> key = lazy(() -> ResourceKey.create(getRegistryKey(), Ids.of(namespace, name)));
         keys.put(name, key);
         return new RegistryObject<>(registryKey, key);
     }
 
     public <I extends T> RegistryObject<I> register(String name, Supplier<? extends I> supplier) {
         return register(name, key -> supplier.get());
+    }
+
+    /** {@code <ns>:from} resolves to {@code <ns>:to}; only before the flush. */
+    public void alias(String from, String to) {
+        if (flushed) throw new IllegalStateException(namespace + ":" + from + " aliased after its register was flushed");
+        aliases.put(from, to);
     }
 
     public ResourceKey<? extends Registry<T>> getRegistryKey() {
@@ -188,19 +197,23 @@ public class DeferredRegister<T> {
     /** Push every entry of this register into the given sink; a second flush of the same register does nothing. */
     public void flushTo(RegistrationSink sink) {
         if (flushed) {
-            fr.geoventure.geocore.GeoCore.LOG.warn("A {} register for {} was flushed twice; the second flush was ignored",
-                    fr.geoventure.geocore.Ids.keyId(getRegistryKey()), namespace);
+            GeoCore.LOG.warn("A {} register for {} was flushed twice; the second flush was ignored",
+                    Ids.keyId(getRegistryKey()), namespace);
             return;
         }
         flushed = true;
         ResourceKey<? extends Registry<T>> registry = getRegistryKey();
-        String registryPath = fr.geoventure.geocore.Ids.keyId(registry).getPath();
+        String registryPath = Ids.keyId(registry).getPath();
         entries.forEach((name, original) -> {
             ResourceKey<T> key = keys.get(name).get();
             Function<ResourceKey<T>, ? extends T> factory =
                     Substitutions.resolve(Substitutions.ENTRY + registryPath, namespace + ":" + name, original);
             sink.accept(registry, key, () -> factory.apply(key));
         });
+        // After the entries, so every alias target exists.
+        aliases.forEach((from, to) -> sink.alias(
+                ResourceKey.create(registry, Ids.of(namespace, from)), ResourceKey.create(registry, Ids.of(namespace, to))));
+        if (!aliases.isEmpty()) GeoCore.LOG.info("{} {}: {} alias(es)", namespace, registryPath, aliases.size());
     }
 
     // --- static flush helpers used by the loader bootstraps ---
@@ -230,18 +243,31 @@ public class DeferredRegister<T> {
      * <p>The root-registry lookup differs by version: 26.1 looks up by {@code ResourceKey} and throws when absent,
      * older versions look up by location and return the value. That stays here, not in consumers.
      */
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    @SuppressWarnings("unchecked")
     public static void flushAllToVanilla() {
-        flushAll((registryKey, entryKey, value) -> {
-            //? if >=1.21.11 {
-            /*Registry<Object> registry = (Registry<Object>) (Registry<?>)
-                    BuiltInRegistries.REGISTRY.getValueOrThrow((ResourceKey) registryKey);
-            *///?} else {
-            Registry<Object> registry = (Registry<Object>) (Registry<?>)
-                    BuiltInRegistries.REGISTRY.get(registryKey.location());
-            //?}
-            Registry.register(registry, (ResourceKey<Object>) (ResourceKey<?>) entryKey, value.get());
+        flushAll(new RegistrationSink() {
+            @Override
+            public void accept(ResourceKey<? extends Registry<?>> registryKey, ResourceKey<?> entryKey, Supplier<?> value) {
+                Registry.register(registryOf(registryKey), (ResourceKey<Object>) (ResourceKey<?>) entryKey, value.get());
+            }
+
+            //? if fabric && >=26.4 {
+            /*@Override
+            public void alias(ResourceKey<?> from, ResourceKey<?> to) {
+                ((net.fabricmc.fabric.api.event.registry.FabricRegistry) registryOf(from.registryKey()))
+                        .addAlias(Ids.keyId(from), Ids.keyId(to));
+            }
+            *///?}
         });
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Registry<Object> registryOf(ResourceKey<? extends Registry<?>> registryKey) {
+        //? if >=1.21.11 {
+        /*return (Registry<Object>) (Registry<?>) BuiltInRegistries.REGISTRY.getValueOrThrow((ResourceKey) registryKey);
+        *///?} else {
+        return (Registry<Object>) (Registry<?>) BuiltInRegistries.REGISTRY.get(registryKey.location());
+        //?}
     }
 
     /** Pushes every register into {@code sink}, in {@link #flushOrder()} first and then declaration order. */

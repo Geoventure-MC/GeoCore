@@ -5,6 +5,7 @@ package fr.geoventure.geocore.mixin;
 //? if fabric {
 
 /*import fr.geoventure.geocore.client.MouseInput;
+import fr.geoventure.geocore.client.ScrollInput;
 import net.minecraft.client.MouseHandler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,5 +30,10 @@ public class MixinMouseInput {
     }
     ^/
     //?}
+
+    @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
+    private void geocore$beforeScroll(long window, double xOffset, double yOffset, CallbackInfo callback) {
+        if (ScrollInput.scrolled(yOffset)) callback.cancel();
+    }
 }
 *///?}

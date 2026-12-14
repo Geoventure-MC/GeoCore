@@ -271,7 +271,7 @@ public class CompatBlock extends Block {
     *///?} elif forge {
     /**
      * Forge's pre-removal hook carries the state; vanilla's {@code wasExploded} runs after the block is
-     * already air, which is why the GEONTM hook is routed from here on Forge 1.20.1.
+     * already air, which is why the HBM hook is routed from here on Forge 1.20.1.
      */
     @Override
     public void onBlockExploded(BlockState state, Level level, BlockPos pos, Explosion explosion) {

@@ -17,7 +17,7 @@ import java.util.Map;
 public final class Main {
 
     private static final String USAGE = """
-            geocore-harness — in-game visual test harness for GeoCore mods (two dev clients at a time by default, never focused)
+            golem-harness — in-game visual test harness for GeoCore mods (two dev clients at a time by default, never focused)
             Reads harness.json from the working directory or its parents (or --config <file> / HARNESS_CONFIG).
 
             Lifecycle
@@ -89,7 +89,7 @@ public final class Main {
         if (args.command.equals("config")) {
             System.out.println("config: " + config.dir.resolve("harness.json"));
             System.out.println("mod: " + config.mod);
-            System.out.println("geocoreCore: " + (config.geocoreCore == null ? "none (released jars)" : config.geocoreCore));
+            System.out.println("golemCore: " + (config.golemCore == null ? "none (released jars)" : config.golemCore));
             System.out.println("scenarios: " + config.scenarios);
             System.out.println("fixtures: " + config.fixtures);
             System.out.println("out: " + config.out);

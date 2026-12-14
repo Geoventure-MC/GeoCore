@@ -12,10 +12,8 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
-import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -205,7 +203,7 @@ public final class HeatDistortionRenderType {
                     .build();
 
             installSceneTexture();
-            return RenderType.create("geocore_heat_distortion", RenderSetup.builder(pipeline)
+            return RenderType.create("golem_heat_distortion", RenderSetup.builder(pipeline)
                     .withTexture("Sampler0", SceneTexture.ID,
                             () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR))
                     .withTexture("Sampler1", mask,
@@ -240,13 +238,13 @@ public final class HeatDistortionRenderType {
     }
 
     /^* An identifier-backed texture whose view is a detached copy of the current main target. ^/
-    private static final class SceneTexture extends AbstractTexture {
+    private static final class SceneTexture {
         private static final Identifier ID = fr.geoventure.geocore.Ids.of("geocore", "main_render_target");
-        private static final SceneTexture INSTANCE = new SceneTexture();
         private static RenderTarget copy;
 
         private static void ensureRegistered() {
-            Minecraft.getInstance().getTextureManager().register(ID, INSTANCE);
+            TextureHandles.register(ID, SceneTexture::view,
+                    () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
         }
 
         private static void reset() {
@@ -258,7 +256,7 @@ public final class HeatDistortionRenderType {
             if (main == null || main.width <= 0 || main.height <= 0) return;
             if (copy == null || copy.width != main.width || copy.height != main.height) {
                 if (copy != null) copy.destroyBuffers();
-                copy = Passes.target("geocore_heat_scene", main.width, main.height, false);
+                copy = Passes.target("golem_heat_scene", main.width, main.height, false);
             }
         }
 
@@ -271,16 +269,10 @@ public final class HeatDistortionRenderType {
                     main.getColorTexture(), copy.getColorTexture(), 0, 0, 0, 0, 0, main.width, main.height);
         }
 
-        @Override
-        public com.mojang.blaze3d.textures.GpuTextureView getTextureView() {
+        private static com.mojang.blaze3d.textures.GpuTextureView view() {
             RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
             ensureCopy(main);
             return copy == null ? null : copy.getColorTextureView();
-        }
-
-        @Override
-        public GpuSampler getSampler() {
-            return RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
         }
     }
     *///?} else {
@@ -424,7 +416,7 @@ public final class HeatDistortionRenderType {
         }
 
         private static RenderType create(ResourceLocation mask, ResourceLocation noise) {
-            return RenderType.create("geocore_heat_distortion", DefaultVertexFormat.POSITION_TEX_COLOR,
+            return RenderType.create("golem_heat_distortion", DefaultVertexFormat.POSITION_TEX_COLOR,
                     VertexFormat.Mode.QUADS, 256, false, true,
                     CompositeState.builder()
                             .setShaderState(new ShaderStateShard(HeatDistortionRenderType::shader))

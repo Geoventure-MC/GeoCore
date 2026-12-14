@@ -34,7 +34,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
  * <pre>{@code
  * {
  *   "type": "geocore:interpolated_remap",
- *   "textures": ["geontm:items/plate_cast"],
+ *   "textures": ["hbm:items/plate_cast"],
  *   "band": { "light": "#FFFFFF", "dark": "#505050" },
  *   "permutations": { "iron": { "light": "#FFFFFF", "dark": "#353535" } }
  * }

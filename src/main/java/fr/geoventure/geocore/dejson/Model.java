@@ -17,7 +17,7 @@ import java.util.Set;
  *
  * <pre>{@code
  * Model.parent("minecraft:block/block")
- *     .textures(Slots.of("all", "geontm:blocks/pipe_anchor", "particle", "geontm:blocks/pipe_anchor"))
+ *     .textures(Slots.of("all", "hbm:blocks/pipe_anchor", "particle", "hbm:blocks/pipe_anchor"))
  *     .elements(Element.box(6, 0, 6, 10, 16, 10)
  *             .face(Face.of("north", "#all").uv(6, 0, 10, 16))
  *             .face(Face.of("up", "#all").cullface("up")))

@@ -33,12 +33,12 @@ import net.minecraft.tags.TagKey;
  * <pre>
  * {
  *   "replace": false,                         true drops what lower-priority packs gave the map
- *   "values": {"geontm:ingot_uranium": {...}, "#c:ingots/plutonium": {...}},   an entry id or a #tag, and the value
- *   "remove": ["geontm:ingot_u235"]              entries (or #tags) lower packs gave that this pack takes away
+ *   "values": {"hbm:ingot_uranium": {...}, "#c:ingots/plutonium": {...}},   an entry id or a #tag, and the value
+ *   "remove": ["hbm:ingot_u235"]              entries (or #tags) lower packs gave that this pack takes away
  * }
  * </pre>
  *
- * Every pack's copy of the file merges, lowest priority first (as tags do), so GEONTM, two addons and a server datapack
+ * Every pack's copy of the file merges, lowest priority first (as tags do), so HBM, two addons and a server datapack
  * can all add to one map without one file replacing another. An entry's own id beats a tag; among tags, the last one
  * given wins. The owning mod's file is also read from its jar when the map is declared ({@link #map}), so the values
  * exist before any world (menus, tooltips); every datapack load replaces them with the merged datapack values, and

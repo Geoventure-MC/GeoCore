@@ -5,7 +5,7 @@
 // class still names one. Apply before publish.gradle.kts.
 //
 // Parameters (gradle.properties):
-//   geocore.build.releaseJar.testPackages   Class folders to drop, comma-separated (e.g. fr/geoventure/geontm/gametest/).
+//   geocore.build.releaseJar.testPackages   Class folders to drop, comma-separated (e.g. com/hbm/gametest/).
 //   geocore.build.releaseJar.testResources  Resource folders to drop, comma-separated (optional).
 //   geocore.build.releaseJar.testAssets     Asset file-name prefixes registered only by a GameTest (optional).
 // Classes named *GameTest* or *HarnessQueries* are dropped wherever they are.
@@ -40,6 +40,8 @@ fun withoutDev(path: String, bytes: ByteArray, droppedClasses: Set<String>): Byt
     if (path != "fabric.mod.json") return bytes
     val json = JsonSlurper().parseText(bytes.toString(Charsets.UTF_8)) as MutableMap<String, Any?>
     val entrypoints = json["entrypoints"] as MutableMap<String, MutableList<Any?>>?
+    // Fabric API's GameTest entrypoints are for test runs alone, whichever jar their class is in.
+    entrypoints?.remove("fabric-gametest")
     entrypoints?.values?.forEach { list ->
         list.removeIf { entry ->
             val value = if (entry is Map<*, *>) entry["value"] as String else entry as String
@@ -117,6 +119,6 @@ tasks.register("releaseDevJar") {
 }
 
 tasks.named("assemble") { dependsOn(releaseJar) }
-extra["geocore.releaseJar"] = releaseJar.flatMap { layout.file(releaseFile.map { it.asFile }) }
+extra["golem.releaseJar"] = releaseJar.flatMap { layout.file(releaseFile.map { it.asFile }) }
 // The upload reads the stripped copy, so it must be built first.
 tasks.matching { it.name in setOf("publishMods", "publishModrinth", "publishCurseforge") }.configureEach { dependsOn(releaseJar) }

@@ -10,15 +10,15 @@ import com.google.gson.JsonPrimitive;
  * The item-definition model tree, node by node.
  *
  * <pre>{@code
- * Dejson.item("geontm", "blueprints")
- *         .definition(ItemModels.select("geontm:item_variant")
- *                 .when("0", ItemModels.model("geontm:item/blueprints"))
- *                 .when("1", ItemModels.model("geontm:item/blueprints_1"))
- *                 .fallback(ItemModels.model("geontm:item/blueprints")))
+ * Dejson.item("hbm", "blueprints")
+ *         .definition(ItemModels.select("hbm:item_variant")
+ *                 .when("0", ItemModels.model("hbm:item/blueprints"))
+ *                 .when("1", ItemModels.model("hbm:item/blueprints_1"))
+ *                 .fallback(ItemModels.model("hbm:item/blueprints")))
  *         .register();
  * }</pre>
  *
- * <p>The vanilla node types are spelled out. A consumer's own node type ({@code geontm:machine_obj}, a
+ * <p>The vanilla node types are spelled out. A consumer's own node type ({@code hbm:machine_obj}, a
  * gun renderer) is a {@link #custom} node, which the consumer wraps in a vocabulary of its own: the
  * layer here does not know what fields another mod's renderer reads, only that they are plain values.
  */

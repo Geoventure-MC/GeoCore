@@ -26,9 +26,9 @@ final class TorexFlareRenderType {
     //? if >=1.21.11 {
     /*private static final RenderPipeline PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(PipelineStates.vertices(RenderPipeline.builder(
                     RenderPipelines.MATRICES_PROJECTION_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
-            .withLocation(fr.geoventure.geocore.Ids.parse("geocore:pipeline/geocore_torex_flare"))
-            .withVertexShader(fr.geoventure.geocore.Ids.parse("geocore:core/geocore_torex_flare"))
-            .withFragmentShader(fr.geoventure.geocore.Ids.parse("geocore:core/geocore_torex_flare"))
+            .withLocation(fr.geoventure.geocore.Ids.parse("geocore:pipeline/golem_torex_flare"))
+            .withVertexShader(fr.geoventure.geocore.Ids.parse("geocore:core/golem_torex_flare"))
+            .withFragmentShader(fr.geoventure.geocore.Ids.parse("geocore:core/golem_torex_flare"))
             .withSampler("Sampler0")
             .withSampler("Sampler2")
             , DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS), BlendFunction.LIGHTNING),
@@ -37,7 +37,7 @@ final class TorexFlareRenderType {
             .build());
 
     private static final Function<Identifier, RenderType> BY_TEXTURE = Util.memoize(texture ->
-            RenderType.create("geocore_torex_flare", RenderSetup.builder(PIPELINE)
+            RenderType.create("golem_torex_flare", RenderSetup.builder(PIPELINE)
                     .withTexture("Sampler0", texture)
                     .useLightmap()
                     .createRenderSetup()));
@@ -95,7 +95,7 @@ final class TorexFlareRenderType {
         private static final ShaderStateShard SHADER = new ShaderStateShard(TorexFlareRenderType::shader);
 
         static RenderType fogless(ResourceLocation texture) {
-            return RenderType.create("geocore_flare", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256,
+            return RenderType.create("golem_flare", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256,
                     false, true, CompositeState.builder()
                             .setShaderState(SHADER)
                             .setTextureState(new TextureStateShard(texture, false, false))

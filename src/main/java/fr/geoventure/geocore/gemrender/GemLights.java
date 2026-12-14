@@ -1,8 +1,8 @@
 package fr.geoventure.geocore.gemrender;
 
-import com.wf.gemrender.light.LightCookie;
-import com.wf.gemrender.light.LightSink;
-import com.wf.gemrender.light.Lights;
+import fr.geoventure.georender.light.LightCookie;
+import fr.geoventure.georender.light.LightSink;
+import fr.geoventure.georender.light.Lights;
 import fr.geoventure.geocore.Ids;
 import fr.geoventure.geocore.client.DynamicLights;
 import java.util.HashMap;

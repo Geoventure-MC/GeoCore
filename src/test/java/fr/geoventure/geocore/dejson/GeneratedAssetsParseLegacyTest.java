@@ -34,8 +34,8 @@ class GeneratedAssetsParseLegacyTest {
 
     @Test
     void parentedModelsKeepTheirParentAndSlots() {
-        BlockModel model = parse(Models.cubeBottomTop("geontm:blocks/c4_bottom",
-                "geontm:blocks/c4_side", "geontm:blocks/c4_top").models("geontm:block/c4").get("geontm:block/c4"));
+        BlockModel model = parse(Models.cubeBottomTop("hbm:blocks/c4_bottom",
+                "hbm:blocks/c4_side", "hbm:blocks/c4_top").models("hbm:block/c4").get("hbm:block/c4"));
 
         assertTrue(model.getDependencies().contains(
                 Ids.parse("minecraft:block/cube_bottom_top")));
@@ -47,29 +47,29 @@ class GeneratedAssetsParseLegacyTest {
     @Test
     void aSlotNothingReferencesSurvivesTheParse() {
         BlockModel model = parse(Models.parented(Models.CUBE_ALL,
-                Slots.of("all", "geontm:blocks/deco_steel").and("ct", "geontm:blocks/deco_steel_ctm"))
-                .models("geontm:block/deco_steel").get("geontm:block/deco_steel"));
+                Slots.of("all", "hbm:blocks/deco_steel").and("ct", "hbm:blocks/deco_steel_ctm"))
+                .models("hbm:block/deco_steel").get("hbm:block/deco_steel"));
 
         assertTrue(model.hasTexture("ct"),
                 "a connected-texture slot carrier must survive generation and parsing");
-        assertEquals("geontm:blocks/deco_steel_ctm", model.getMaterial("ct").texture().toString());
+        assertEquals("hbm:blocks/deco_steel_ctm", model.getMaterial("ct").texture().toString());
     }
 
     @Test
     void everyShapeInTheVocabularyParses() {
         for (Shape shape : new Shape[]{
-                Models.cubeAll("geontm:blocks/a"),
-                Models.cubeBottomTop("geontm:blocks/a", "geontm:blocks/b", "geontm:blocks/c"),
-                Models.column("geontm:blocks/a", "geontm:blocks/b"),
-                Models.orientable("geontm:blocks/a", "geontm:blocks/b", "geontm:blocks/c"),
-                Models.cross("geontm:blocks/a"),
-                Models.slabAll("geontm:blocks/a"),
-                Models.slab("geontm:blocks/a", "geontm:blocks/b", "geontm:blocks/c"),
-                Models.stairsAll("geontm:blocks/a"),
-                Models.generated("geontm:items/a", "geontm:items/b"),
-                Models.handheld("geontm:items/a"),
-                Models.blockItem("geontm:block/a")}) {
-            shape.models("geontm:block/example").forEach((id, json) -> assertTrue(
+                Models.cubeAll("hbm:blocks/a"),
+                Models.cubeBottomTop("hbm:blocks/a", "hbm:blocks/b", "hbm:blocks/c"),
+                Models.column("hbm:blocks/a", "hbm:blocks/b"),
+                Models.orientable("hbm:blocks/a", "hbm:blocks/b", "hbm:blocks/c"),
+                Models.cross("hbm:blocks/a"),
+                Models.slabAll("hbm:blocks/a"),
+                Models.slab("hbm:blocks/a", "hbm:blocks/b", "hbm:blocks/c"),
+                Models.stairsAll("hbm:blocks/a"),
+                Models.generated("hbm:items/a", "hbm:items/b"),
+                Models.handheld("hbm:items/a"),
+                Models.blockItem("hbm:block/a")}) {
+            shape.models("hbm:block/example").forEach((id, json) -> assertTrue(
                     parse(json).getDependencies().contains(
                             Ids.parse(json.get("parent").getAsString())),
                     id + " lost its parent"));
@@ -122,7 +122,7 @@ class GeneratedAssetsParseLegacyTest {
         BlockModelDefinition.Context context = new BlockModelDefinition.Context();
         context.setDefinition(states);
         BlockModelDefinition definition = BlockModelDefinition.fromJsonElement(context,
-                dispatch.toJson("geontm:block/example"));
+                dispatch.toJson("hbm:block/example"));
 
         assertEquals(dispatch.placements().keySet(), definition.getVariants().keySet());
         for (String key : definition.getVariants().keySet()) {

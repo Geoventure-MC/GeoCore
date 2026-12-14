@@ -41,7 +41,7 @@ out vec4 lightMapColor;
 out vec4 overlayColor;
 out vec2 texCoord0;
 
-#ifdef GEOCORE_GEMRENDER_LIGHTS
+#ifdef GOLEM_GEMRENDER_LIGHTS
 // GemRender's patch of the vanilla vertex stage, whose fragment stage it also patches to read these
 out vec3 _grl_pos;
 out vec3 _grl_normal;
@@ -51,14 +51,14 @@ out float _grl_sky;
 
 // The CPU arithmetic, operation for operation (JOML without FMA: every product and sum rounded on its own). precise
 // keeps the compiler from fusing a*b+c into one rounding or reordering, so the same floats come out.
-vec3 geocore_transform_position(mat4 m, vec3 p) {
+vec3 golem_transform_position(mat4 m, vec3 p) {
     PRECISE float x = m[0][0] * p.x + (m[1][0] * p.y + (m[2][0] * p.z + m[3][0]));
     PRECISE float y = m[0][1] * p.x + (m[1][1] * p.y + (m[2][1] * p.z + m[3][1]));
     PRECISE float z = m[0][2] * p.x + (m[1][2] * p.y + (m[2][2] * p.z + m[3][2]));
     return vec3(x, y, z);
 }
 
-vec3 geocore_transform_normal(mat3 m, vec3 n, bool normalise) {
+vec3 golem_transform_normal(mat3 m, vec3 n, bool normalise) {
     PRECISE float x = m[0][0] * n.x + (m[1][0] * n.y + m[2][0] * n.z);
     PRECISE float y = m[0][1] * n.x + (m[1][1] * n.y + m[2][1] * n.z);
     PRECISE float z = m[0][2] * n.x + (m[1][2] * n.y + m[2][2] * n.z);
@@ -82,26 +82,26 @@ vec3 geocore_transform_normal(mat3 m, vec3 n, bool normalise) {
 }
 
 void main() {
-#ifdef GEOCORE_GEMRENDER_LIGHTS
+#ifdef GOLEM_GEMRENDER_LIGHTS
     _grl_lmColor = vec4(1.0);
     _grl_sky = 0.0;
 #endif
-    vec3 position = geocore_transform_position(MeshPose, Position);
-    vec3 normal = geocore_transform_normal(MeshNormal, Normal, MeshNormalize != 0);
+    vec3 position = golem_transform_position(MeshPose, Position);
+    vec3 normal = golem_transform_normal(MeshNormal, Normal, MeshNormalize != 0);
 
     gl_Position = ProjMat * ModelViewMat * vec4(position, 1.0);
 
     vertexDistance = fog_distance(position, FogShape);
     vertexColor = minecraft_mix_light(Light0_Direction, Light1_Direction, normal, MeshColor);
     lightMapColor = texelFetch(Sampler2, MeshLight / 16, 0);
-#ifdef GEOCORE_GEMRENDER_LIGHTS
+#ifdef GOLEM_GEMRENDER_LIGHTS
     _grl_lmColor = lightMapColor;
     _grl_sky = clamp(float((MeshLight / 16).y) / 15.0, 0.0, 1.0);
     lightMapColor = max(lightMapColor, vec4(1.0 / 255.0));
 #endif
     overlayColor = texelFetch(Sampler1, MeshOverlay, 0);
     texCoord0 = UV0;
-#ifdef GEOCORE_GEMRENDER_LIGHTS
+#ifdef GOLEM_GEMRENDER_LIGHTS
     _grl_pos = position;
     _grl_normal = normal;
 #endif

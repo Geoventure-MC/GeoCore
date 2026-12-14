@@ -3,7 +3,7 @@
 #moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
 
-// GeoCore Precipitation (26.1): vanilla's particle fragment shader with 1.7's weather texture state (geontm-space
+// GeoCore Precipitation (26.1): vanilla's particle fragment shader with 1.7's weather texture state (hbm-space
 // WeatherProviderCelestial.enableTextureAlphaTint): GL_COMBINE with the RGB replaced by the vertex colour (here already
 // times the light map) and the alpha modulated by the texture's alpha; glAlphaFunc(GL_GREATER, 0.1).
 

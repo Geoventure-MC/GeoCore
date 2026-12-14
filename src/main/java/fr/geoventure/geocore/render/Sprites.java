@@ -19,13 +19,13 @@ import net.minecraft.client.renderer.texture.atlas.SpriteSource;
  *
  * <pre>{@code
  * Sprites.remap(Sprites.Atlas.ITEMS)
- *         .texture("geontm:items/plate_cast")
+ *         .texture("hbm:items/plate_cast")
  *         .permutation("iron", 0xFFFFFF, 0x353535)
  *         .permutation("copper", 0xFDCA88, 0x601E0D)
  *         .declare();
  * }</pre>
  *
- * puts {@code geontm:items/plate_cast_iron} and {@code geontm:items/plate_cast_copper} in the atlas, from one
+ * puts {@code hbm:items/plate_cast_iron} and {@code hbm:items/plate_cast_copper} in the atlas, from one
  * 16×16 file. A model references them by those ids like any other sprite, and {@link #sprite} hands one
  * to a screen that wants to draw it somewhere no model reaches.
  *
@@ -90,7 +90,14 @@ public final class Sprites {
         return InterpolatedRemapSource.TYPE_NAMESPACE + ":" + InterpolatedRemapSource.TYPE_PATH;
     }
 
-    //? if neoforge && >=1.21.11 {
+    //? if neoforge && >=26.4 {
+    /*private static void registerRemapType() {
+        fr.geoventure.geocore.platform.NeoForgeEntrypoint.modBus().addListener(
+                (net.neoforged.neoforge.registries.RegisterEvent event) -> event.register(
+                        net.minecraft.client.core.registries.ClientRegistries.SPRITE_SOURCE_TYPE,
+                        Ids.parse(typeId()), () -> InterpolatedRemapSource.CODEC));
+    }
+    *///?} elif neoforge && >=1.21.11 {
     /*private static void registerRemapType() {
         fr.geoventure.geocore.platform.NeoForgeEntrypoint.modBus().addListener(
                 (net.neoforged.neoforge.client.event.RegisterSpriteSourcesEvent event) ->
@@ -106,7 +113,12 @@ public final class Sprites {
     }
     *///?}
 
-    //? if fabric && >=1.21.11 {
+    //? if fabric && >=26.4 {
+    /*private static void registerRemapType() {
+        net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.SPRITE_SOURCE_TYPE,
+                Ids.parse(typeId()), InterpolatedRemapSource.CODEC);
+    }
+    *///?} elif fabric && >=1.21.11 {
     /*private static void registerRemapType() {
         fr.geoventure.geocore.mixin.SpriteSourceTypesAccess.geocore$idMapper()
                 .put(Ids.parse(typeId()), InterpolatedRemapSource.CODEC);
@@ -189,7 +201,7 @@ public final class Sprites {
             this.atlas = atlas;
         }
 
-        /** A greyscale source texture, by sprite id ({@code "geontm:items/plate_cast"}). */
+        /** A greyscale source texture, by sprite id ({@code "hbm:items/plate_cast"}). */
         public Remap texture(String texture) {
             textures.add(texture);
             return this;

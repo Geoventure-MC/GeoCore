@@ -21,9 +21,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * of "when these properties hold, add this model", and that is what this says.
  *
  * <pre>{@code
- * States.multipart("geontm", "pipe_anchor")
- *       .part(When.of("facing", "down"), new Variant("geontm:block/pipe_anchor_down"))
- *       .part(When.of("facing", "up"), new Variant("geontm:block/pipe_anchor_up"))
+ * States.multipart("hbm", "pipe_anchor")
+ *       .part(When.of("facing", "down"), new Variant("hbm:block/pipe_anchor_down"))
+ *       .part(When.of("facing", "up"), new Variant("hbm:block/pipe_anchor_up"))
  *       .register();
  * }</pre>
  */

@@ -37,7 +37,7 @@ final class GroupedModels {
         var inherited = json.deepCopy();
         inherited.remove("fabric:type");
         inherited.remove("loader");
-        inherited.remove("geocore:loader");
+        inherited.remove("golem:loader");
         var base = context.<UnbakedModel>deserialize(inherited, UnbakedModel.class);
         var skins = new LinkedHashMap<String, List<String>>();
         for (var entry : json.getAsJsonObject("skins").entrySet()) {

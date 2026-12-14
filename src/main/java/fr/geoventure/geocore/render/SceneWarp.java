@@ -160,7 +160,7 @@ public final class SceneWarp {
                 PipelineStates.Depth.LESS_OR_EQUAL, false), BlendFunction.TRANSLUCENT)
                 .withCull(false)
                 .build();
-        return RenderType.create("geocore_scene_warp", RenderSetup.builder(pipeline)
+        return RenderType.create("golem_scene_warp", RenderSetup.builder(pipeline)
                 .withTexture("Sampler0", HeatDistortionRenderType.sceneTexture(),
                         () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR))
                 .withTexture("Sampler1", texture,
@@ -237,7 +237,7 @@ public final class SceneWarp {
 
         private static RenderType create(ResourceLocation texture) {
             require(shaderId, "shader");
-            return RenderType.create("geocore_scene_warp", DefaultVertexFormat.NEW_ENTITY,
+            return RenderType.create("golem_scene_warp", DefaultVertexFormat.NEW_ENTITY,
                     VertexFormat.Mode.QUADS, 256, false, false,
                     CompositeState.builder()
                             .setShaderState(new ShaderStateShard(SceneWarp::shader))

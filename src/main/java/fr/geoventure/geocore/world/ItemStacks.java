@@ -5,6 +5,7 @@ import fr.geoventure.geocore.data.GeoCoreComponent;
 import fr.geoventure.geocore.data.Tags;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -74,7 +75,7 @@ public final class ItemStacks {
 
     /**
      * A copy of {@code template} carrying the data components named in {@code components}, written in
-     * the 1.20.5+ item-stack JSON spelling ({@code {"geontm:fluid": {...}, "minecraft:damage": 60}}), or
+     * the 1.20.5+ item-stack JSON spelling ({@code {"hbm:fluid": {...}, "minecraft:damage": 60}}), or
      * empty when they do not decode.
      *
      * <p>Below 1.20.5 there are no components: each non-vanilla key becomes the root NBT key that
@@ -313,6 +314,15 @@ public final class ItemStacks {
         return type != null && !stack.has(type);
         *///?} else {
         return !stack.hasTag() || !stack.getTag().contains(key);
+        //?}
+    }
+
+    /** Puts {@code stack} into the player's inventory and drops what does not fit, on the server. */
+    public static void giveOrDrop(Player player, ItemStack stack) {
+        //? if >=26.3 {
+        /*player.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
+        *///?} else {
+        player.getInventory().placeItemBackInInventory(stack);
         //?}
     }
 
@@ -953,7 +963,7 @@ public final class ItemStacks {
     }
 
     /** The tag key {@link #setMaxStackSize} writes below 1.20.5; unused (and never written) from 1.20.5 on. */
-    public static final String LEGACY_MAX_STACK_SIZE = "geocore:max_stack_size";
+    public static final String LEGACY_MAX_STACK_SIZE = "golem:max_stack_size";
 
     /**
      * The per-stack size {@link #setMaxStackSize} gave a pre-1.20.5 stack, or {@code fallback} (the item's own

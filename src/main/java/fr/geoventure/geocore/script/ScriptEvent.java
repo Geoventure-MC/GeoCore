@@ -8,7 +8,7 @@ import java.util.Objects;
  * the moment itself:
  *
  * <pre>{@code
- * public static final ScriptEvent<NuclearBlast> NUCLEAR_BLAST = Scripts.group("GEONTMEvents").server("nuclearBlast", NuclearBlast.class);
+ * public static final ScriptEvent<NuclearBlast> NUCLEAR_BLAST = Scripts.group("HBMEvents").server("nuclearBlast", NuclearBlast.class);
  * if (NUCLEAR_BLAST.active()) NUCLEAR_BLAST.post(new NuclearBlast(level, x, y, z, radius));
  * }</pre>
  *
@@ -49,7 +49,7 @@ public final class ScriptEvent<T> {
         this.payload = Objects.requireNonNull(payload);
     }
 
-    /** The event group's script name, e.g. {@code GEONTMEvents}. */
+    /** The event group's script name, e.g. {@code HBMEvents}. */
     public String group() {
         return group;
     }

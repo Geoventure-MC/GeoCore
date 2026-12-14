@@ -107,8 +107,20 @@ public final class Jei {
     public static void addRecipeClickArea(IGuiHandlerRegistration registration,
                                           Class<? extends AbstractContainerScreen<?>> screenClass,
                                           int x, int y, int width, int height, JeiRecipeType<?> type) {
+        IGuiClickableArea quiet = clickArea(x, y, width, height, type);
+        registration.addGuiContainerHandler(screenClass, new IGuiContainerHandler<AbstractContainerScreen<?>>() {
+            @Override
+            public Collection<IGuiClickableArea> getGuiClickableAreas(AbstractContainerScreen<?> screen, double mouseX,
+                                                                      double mouseY) {
+                return List.of(quiet);
+            }
+        });
+    }
+
+    /** A recipe area relative to the container's left and top, whose tooltip gives way to the screen's own. */
+    public static IGuiClickableArea clickArea(int x, int y, int width, int height, JeiRecipeType<?> type) {
         IGuiClickableArea area = IGuiClickableArea.createBasic(x, y, width, height, type.unwrap());
-        IGuiClickableArea quiet = new IGuiClickableArea() {
+        return new IGuiClickableArea() {
             @Override
             public Rect2i getArea() {
                 return area.getArea();
@@ -125,13 +137,6 @@ public final class Jei {
                 return !GuiDraw.ownTooltipShown();
             }
         };
-        registration.addGuiContainerHandler(screenClass, new IGuiContainerHandler<AbstractContainerScreen<?>>() {
-            @Override
-            public Collection<IGuiClickableArea> getGuiClickableAreas(AbstractContainerScreen<?> screen, double mouseX,
-                                                                      double mouseY) {
-                return List.of(quiet);
-            }
-        });
     }
 
     /** Registers JEI's slot-range transfer handler without exposing its version-specific recipe type. */
@@ -144,7 +149,7 @@ public final class Jei {
     }
 
     /** Registers a transfer handler for non-contiguous machine slots, optionally excluding recipes that
-     * contain display-only ingredients such as GEONTM fluid droplets. */
+     * contain display-only ingredients such as HBM fluid droplets. */
     public static <C extends AbstractContainerMenu, R> void addSelectiveRecipeTransferHandler(
             IRecipeTransferRegistration registration, Class<? extends C> containerClass, MenuType<C> menuType,
             JeiRecipeType<R> type, int[] recipeSlotIndices, int inventorySlotStart, int inventorySlotCount,

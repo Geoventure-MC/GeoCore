@@ -26,23 +26,23 @@ import groovy.json.JsonSlurper
 //                                                    machine_obj_legacy marker. Default: `<ns>:machine_obj`
 //
 // Exported, for a mod's own resource checks applied after this script: the extra property
-// `geocore.legacyAssets.parentModelOf`, a `(File) -> String?` giving the model an item definition resolves
+// `golem.legacyAssets.parentModelOf`, a `(File) -> String?` giving the model an item definition resolves
 // to below 1.21.4 (the same function the conversion uses). It is set on every node.
 //
 // Node facts it also reads, which the loader buildscript sets as extra properties before applying:
 //   mc_version  the node's Minecraft version (required)
 
-fun geocoreBuild(name: String): Any? = findProperty("geocore.build.$name")
-fun geocoreBuildList(name: String): List<String>? = when (val value = geocoreBuild(name)) {
+fun golemBuild(name: String): Any? = findProperty("geocore.build.$name")
+fun golemBuildList(name: String): List<String>? = when (val value = golemBuild(name)) {
     null -> null
     is Collection<*> -> value.map { it.toString() }
     else -> value.toString().split(',').map { it.trim() }.filter { it.isNotEmpty() }
 }
 
-val ns: String = geocoreBuild("legacyAssets.modelNamespace")?.toString() ?: findProperty("mod.id").toString()
-val LEGACY_SELECT_PROPERTIES: Set<String> = geocoreBuildList("legacyAssets.selectProperties").orEmpty().toSet()
+val ns: String = golemBuild("legacyAssets.modelNamespace")?.toString() ?: findProperty("mod.id").toString()
+val LEGACY_SELECT_PROPERTIES: Set<String> = golemBuildList("legacyAssets.selectProperties").orEmpty().toSet()
 val SELF_RENDERED_SPECIAL_TYPES: Set<String> =
-    (geocoreBuildList("legacyAssets.selfRenderedSpecialTypes") ?: listOf("$ns:machine_obj")).toSet()
+    (golemBuildList("legacyAssets.selfRenderedSpecialTypes") ?: listOf("$ns:machine_obj")).toSet()
 
 /**
  * Converts client assets written in the 26.1 layout into the pre-1.21.4 layout.
@@ -395,14 +395,14 @@ if (needsLegacyItemAssets(extra.properties["mc_version"] as String)) {
 }
 
 // Exported for the mod's own resource checks (see the parameter block at the top).
-extra["geocore.legacyAssets.parentModelOf"] = { definition: File -> parentModelOf(definition) }
+extra["golem.legacyAssets.parentModelOf"] = { definition: File -> parentModelOf(definition) }
 
 // Fabric's legacy hook reads the descriptor before baking; native geometry loaders use their loader key.
 fun nativeUnbakedModelDispatch(source: String, mcVersion: String, loader: String): String? {
-    if (!source.contains("\"geocore:loader\"")) return null
+    if (!source.contains("\"golem:loader\"")) return null
     @Suppress("UNCHECKED_CAST")
     val model = JsonSlurper().parseText(source) as MutableMap<String, Any?>
-    val customLoader = model.remove("geocore:loader") ?: error("Missing unbaked model loader")
+    val customLoader = model.remove("golem:loader") ?: error("Missing unbaked model loader")
     require(customLoader is String) { "Unbaked model loader must be a string" }
     require(!model.containsKey("fabric:type") && !model.containsKey("loader")) {
         "Conflicting unbaked model loader keys"
@@ -415,10 +415,10 @@ fun nativeUnbakedModelDispatch(source: String, mcVersion: String, loader: String
         }
         model[dispatch] = customLoader
     } else if (loader == "fabric") {
-        model["geocore:loader"] = customLoader
+        model["golem:loader"] = customLoader
     } else {
         require(loader == "forge" || loader == "neoforge") { "Unsupported unbaked model loader: $loader" }
-        model["geocore:loader"] = customLoader
+        model["golem:loader"] = customLoader
         model["loader"] = "geocore:groups"
     }
     return JsonOutput.prettyPrint(JsonOutput.toJson(model))

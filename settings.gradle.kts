@@ -12,13 +12,6 @@ pluginManagement {
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
     id("dev.kikugie.stonecutter") version "0.9.8"
-    // Picks the right Fabric Loom variant per node. Loom split at the obfuscation boundary:
-    // `net.fabricmc.fabric-loom` builds the unobfuscated era (26.1+) and its officialMojangMappings()
-    // throws outright, while `net.fabricmc.fabric-loom-remap` carries the remapping pipeline for
-    // everything below. Both ship under the same version line, so this selects the plugin id rather
-    // than juggling two Loom versions on one buildscript classpath. Its default selector is exactly
-    // ours — obfuscated below 26 — so no explicit `loomx.obfuscated` is needed.
-    id("dev.kikugie.loom-back-compat") version "0.4.2"
 }
 
 stonecutter {
@@ -30,6 +23,7 @@ stonecutter {
             version("$version-$it", version).buildscript = "build.$it.gradle.kts"
         }
 
+        
         match("1.20.1", "forge")
 
         vcsVersion = "1.20.1-forge"
@@ -37,3 +31,5 @@ stonecutter {
 }
 
 rootProject.name = "GeoCore"
+
+

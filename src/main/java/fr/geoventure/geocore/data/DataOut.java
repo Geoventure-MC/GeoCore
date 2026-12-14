@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
  *       back on older versions, which is easy to get wrong when the child ends up empty.</li>
  * </ul>
  *
- * <p>Only the operations GEONTM uses are exposed, not vanilla's full surface.
+ * <p>Only the operations HBM uses are exposed, not vanilla's full surface.
  */
 public interface DataOut {
 

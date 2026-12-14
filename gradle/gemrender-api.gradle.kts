@@ -91,7 +91,7 @@ fun resolves(api: Map<String, LibClass>, owner: String, member: String, seen: Mu
     return if (unknown) null else false
 }
 
-val apiPackages = listOf("dev/engine_room/", "com/wf/gemrender/")
+val apiPackages = listOf("dev/engine_room/", "fr/geoventure/georender/")
 val mainOutput = (project.extensions.getByName("sourceSets") as SourceSetContainer)["main"].output
 val compileJava = tasks.named("compileJava")
 
@@ -121,7 +121,7 @@ if (modern && gemrenderId != null && upstreamFlywheel != null) {
         doLast {
             val fork = readClasses(forkJar.singleFile) { true }
             val upstream = readClasses(upstreamJar.singleFile) { true } +
-                readClasses(gemJar.singleFile) { it.startsWith("com/wf/gemrender/") }
+                readClasses(gemJar.singleFile) { it.startsWith("fr/geoventure/georender/") }
             val refs = mutableListOf<Pair<String, Ref>>()
             val classRefs = mutableListOf<Pair<String, String>>()
             for (dir in mainOutput.classesDirs.files) {

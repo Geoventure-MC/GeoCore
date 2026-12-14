@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * One profiling capture at a time for the whole JVM: CPU samples of every thread, the flight recorder, heap and GC,
  * plus what each {@link Probe} measures (client frames and GPU time, server ticks, world census). Writes a
- * self-contained HTML report and the raw {@code .jfr} to {@code <game dir>/geocore}.
+ * self-contained HTML report and the raw {@code .jfr} to {@code <game dir>/golem}.
  */
 public final class Profiler {
 
@@ -103,7 +103,7 @@ public final class Profiler {
     }
 
     public static Path directory() {
-        return ConfigFiles.configDir().toAbsolutePath().getParent().resolve("geocore");
+        return ConfigFiles.configDir().toAbsolutePath().getParent().resolve("golem");
     }
 
     private static final class Capture implements Runnable {
@@ -206,7 +206,7 @@ public final class Profiler {
             meta.addProperty("seconds", elapsed);
             meta.addProperty("minecraft", GeoCore.MC_VERSION);
             meta.addProperty("loader", Platform.name());
-            meta.addProperty("geocoreCore", Platform.modVersion(GeoCore.MOD_ID));
+            meta.addProperty("golemCore", Platform.modVersion(GeoCore.MOD_ID));
             report.add("meta", meta);
             report.add("system", SystemInfo.collect());
             report.add("sampler", waitForSampler());

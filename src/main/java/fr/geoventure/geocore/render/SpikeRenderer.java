@@ -18,7 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * Compile-only proof that a renderer written once against the GeoCore shape resolves on every supported
  * version. It mirrors the three things HBM's real renderers actually do — a stateful extract, an
- * ordered submit, and a camera-billboarded submit — without depending on GEONTM.
+ * ordered submit, and a camera-billboarded submit — without depending on HBM.
  *
  * <p>This is not registered or drawn; it exists so a build failure here catches an abstraction leak
  * before the mass migration touches ~100 renderers. Delete it once real renderers cover the surface.
@@ -55,7 +55,7 @@ public final class SpikeRenderer implements CompatBER<BlockEntity, SpikeRenderer
                 //?}
         poseStack.popPose();
 
-        // A later-ordered, camera-facing submission — the pattern GEONTM uses for translucent effects
+        // A later-ordered, camera-facing submission — the pattern HBM uses for translucent effects
         // layered over the base model.
         sink.order(1).submitCustomGeometry(poseStack, layer, (pose, buffer) -> {
             Poses.rotate(pose, Axis.YP.rotationDegrees(-camera.yRot));

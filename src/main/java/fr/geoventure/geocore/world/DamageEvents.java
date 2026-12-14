@@ -10,7 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 /**
  * Server-side living damage hooks with one event shape for every supported loader.
  *
- * <p>The damage context carries the flat threshold and percentage piercing values used by GEONTM. Core
+ * <p>The damage context carries the flat threshold and percentage piercing values used by HBM. Core
  * does not interpret those values; it only exposes them and applies percentage piercing to vanilla's
  * armor reduction where the loader provides that reduction callback.
  */
@@ -33,7 +33,7 @@ public final class DamageEvents {
         HURT.register(handler);
     }
 
-    /** Runs a damage call with GEONTM-style flat-threshold and percentage piercing context. */
+    /** Runs a damage call with HBM-style flat-threshold and percentage piercing context. */
     public static void withPiercing(float threshold, float resistance, Runnable action) {
         Piercing previous = PIERCING.get();
         PIERCING.set(new Piercing(threshold, resistance));
@@ -183,7 +183,7 @@ public final class DamageEvents {
         float apply(LivingEntity entity, float amount, DamageSource source, float armor, float toughness);
     }
 
-    /** Mutable, loader-neutral damage event passed to GEONTM and other Core consumers. */
+    /** Mutable, loader-neutral damage event passed to HBM and other Core consumers. */
     public static final class DamageEvent {
         private final LivingEntity entity;
         private final DamageSource source;

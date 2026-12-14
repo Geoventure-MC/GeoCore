@@ -24,7 +24,7 @@ class AttributesRaiseMaxTest {
     }
 
     private static RangedAttribute fresh() {
-        return new RangedAttribute("attribute.name.geocore_test", 1.0D, 0.0D, 1024.0D);
+        return new RangedAttribute("attribute.name.golem_test", 1.0D, 0.0D, 1024.0D);
     }
 
     @Test
@@ -48,7 +48,7 @@ class AttributesRaiseMaxTest {
 
     @Test
     void rejectsNonRangedAndInvalidBounds() {
-        Attribute plain = new Attribute("attribute.name.geocore_plain", 0.0D) {};
+        Attribute plain = new Attribute("attribute.name.golem_plain", 0.0D) {};
         assertThrows(IllegalArgumentException.class, () -> Attributes.raiseMax(plain, 10.0D));
         assertThrows(IllegalArgumentException.class, () -> Attributes.raiseMax(fresh(), Double.NaN));
         assertThrows(IllegalArgumentException.class, () -> Attributes.raiseMax(fresh(), -1.0D));

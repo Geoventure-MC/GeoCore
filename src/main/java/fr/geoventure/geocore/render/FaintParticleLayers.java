@@ -35,29 +35,29 @@ final class FaintParticleLayers {
     private FaintParticleLayers() {}
 
     //? if >=1.21.11 {
-    /*private static final RenderPipeline TRANSLUCENT_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
-            .withLocation("pipeline/geocore_particle_faint")
+    /*private static final RenderPipeline TRANSLUCENT_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(RenderPipeline.builder(VanillaPipelines.PARTICLE_SNIPPET)
+            .withLocation("pipeline/golem_particle_faint")
             .withFragmentShader(fr.geoventure.geocore.Ids.parse("geocore:core/particle_faint")), BlendFunction.TRANSLUCENT),
             PipelineStates.Depth.LESS_OR_EQUAL, false)
-            .build(), RenderPipelines.TRANSLUCENT_PARTICLE);
-    private static final RenderPipeline ADDITIVE_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
-            .withLocation("pipeline/geocore_particle_faint_additive")
+            .build(), VanillaPipelines.TRANSLUCENT_PARTICLE);
+    private static final RenderPipeline ADDITIVE_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(RenderPipeline.builder(VanillaPipelines.PARTICLE_SNIPPET)
+            .withLocation("pipeline/golem_particle_faint_additive")
             .withFragmentShader(fr.geoventure.geocore.Ids.parse("geocore:core/particle_faint")), BlendFunction.ADDITIVE),
             PipelineStates.Depth.LESS_OR_EQUAL, false)
-            .build(), RenderPipelines.TRANSLUCENT_PARTICLE);
+            .build(), VanillaPipelines.TRANSLUCENT_PARTICLE);
 
-    private static final RenderPipeline FOGLESS_ADDITIVE_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
-            .withLocation("pipeline/geocore_particle_fogless_additive")
+    private static final RenderPipeline FOGLESS_ADDITIVE_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(RenderPipeline.builder(VanillaPipelines.PARTICLE_SNIPPET)
+            .withLocation("pipeline/golem_particle_fogless_additive")
             .withFragmentShader(fr.geoventure.geocore.Ids.parse("geocore:core/particle_fogless")), BlendFunction.ADDITIVE),
             PipelineStates.Depth.LESS_OR_EQUAL, false)
-            .build(), RenderPipelines.TRANSLUCENT_PARTICLE);
+            .build(), VanillaPipelines.TRANSLUCENT_PARTICLE);
 
     static final SingleQuadParticle.Layer TRANSLUCENT =
-            new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, TRANSLUCENT_PIPELINE);
+            CompatParticle.layer(TRANSLUCENT_PIPELINE);
     static final SingleQuadParticle.Layer ADDITIVE =
-            new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, ADDITIVE_PIPELINE);
+            CompatParticle.layer(ADDITIVE_PIPELINE);
     static final SingleQuadParticle.Layer FOGLESS_ADDITIVE =
-            new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, FOGLESS_ADDITIVE_PIPELINE);
+            CompatParticle.layer(FOGLESS_ADDITIVE_PIPELINE);
     *///?} else {
     private static final String[] SHADERS = {"geocore:particle_faint", "geocore:particle_faint",
             "geocore:particle_fogless"};
@@ -99,6 +99,12 @@ final class FaintParticleLayers {
         }
     }
 
+    // Vanilla's item pickup particle (CUSTOM, drawn before every mod layer) draws an item entity whose render type
+    // unbinds the lightmap when it ends, so a later layer would sample black for that frame.
+    static void bindLightmap() {
+        Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
+    }
+
     static final ParticleRenderType TRANSLUCENT = layer(0);
     static final ParticleRenderType ADDITIVE = layer(1);
     static final ParticleRenderType FOGLESS_ADDITIVE = layer(2);
@@ -138,13 +144,14 @@ final class FaintParticleLayers {
                 }
                 RenderSystem.depthMask(false);
                 RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_PARTICLES);
+                bindLightmap();
                 blend(variant > 0);
             }
 
             @Override
             public String toString() {
-                return variant == 2 ? "GEOCORE_PARTICLE_FOGLESS_ADDITIVE"
-                        : variant == 1 ? "GEOCORE_PARTICLE_FAINT_ADDITIVE" : "GEOCORE_PARTICLE_FAINT";
+                return variant == 2 ? "GOLEM_PARTICLE_FOGLESS_ADDITIVE"
+                        : variant == 1 ? "GOLEM_PARTICLE_FAINT_ADDITIVE" : "GOLEM_PARTICLE_FAINT";
             }
         };
     }

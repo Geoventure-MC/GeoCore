@@ -13,7 +13,7 @@ import java.util.Map;
  * was.
  *
  * <pre>{@code
- * DataMaps.furnaceFuels().burnTime("geontm:powder_coal", 1600).register();
+ * DataMaps.furnaceFuels().burnTime("hbm:powder_coal", 1600).register();
  * }</pre>
  */
 public final class DataMaps {

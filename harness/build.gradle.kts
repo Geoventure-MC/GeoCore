@@ -6,7 +6,7 @@ plugins {
     application
 }
 
-group = "fr.geoventure"
+group = "dev.golem"
 version = "0.1.0"
 
 repositories {
@@ -25,9 +25,9 @@ application {
     mainClass.set("fr.geoventure.harness.cli.Main")
 }
 
-// One self-contained jar so the `harness` wrappers need nothing but a JDK: `java -jar build/libs/geocore-harness.jar`.
+// One self-contained jar so the `harness` wrappers need nothing but a JDK: `java -jar build/libs/golem-harness.jar`.
 tasks.jar {
-    archiveFileName.set("geocore-harness.jar")
+    archiveFileName.set("golem-harness.jar")
     manifest { attributes("Main-Class" to "fr.geoventure.harness.cli.Main") }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from(configurations.runtimeClasspath.get().map { if (it.isDirectory) it else zipTree(it) }) {

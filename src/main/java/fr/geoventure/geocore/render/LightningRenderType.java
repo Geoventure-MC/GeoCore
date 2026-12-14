@@ -15,8 +15,8 @@ public final class LightningRenderType {
     private LightningRenderType() {}
 
     //? if >=1.21.11 {
-    /*private static final RenderType TYPE = RenderType.create("geocore_lightning",
-            RenderSetup.builder(RenderPipelines.LIGHTNING).createRenderSetup());
+    /*private static final RenderType TYPE = RenderType.create("golem_lightning",
+            RenderSetup.builder(VanillaPipelines.LIGHTNING).createRenderSetup());
     *///?} else {
     private static final RenderType TYPE = RenderType.lightning();
     //?}

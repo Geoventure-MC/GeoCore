@@ -29,7 +29,7 @@ import net.minecraft.world.level.Level;
  * whichever the node has.
  *
  * <p><b>A level's own clock</b> ({@link #ownClock}): 1.7 mods gave a dimension its own day by overriding
- * {@code WorldProvider.getWorldTime/setWorldTime} with a counter kept per world (geontm-space's
+ * {@code WorldProvider.getWorldTime/setWorldTime} with a counter kept per world (hbm-space's
  * {@code CelestialBodyWorldSavedData}), advanced by one each world tick while {@code doDaylightCycle} is on and sent to
  * the client, which advanced its copy itself between updates. GeoCore keeps the same counter for each registered
  * dimension, on every node alike: saved per level ({@code geocore:time_of_day}), advanced at the end of each server

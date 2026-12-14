@@ -4,6 +4,7 @@ import fr.geoventure.geocore.client.Clouds;
 
 //? if >=1.21.11 {
 /*import fr.geoventure.geocore.world.Skies;
+import net.minecraft.util.Mth;
 import net.minecraft.world.attribute.EnvironmentAttributeSystem;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.Level;
@@ -39,7 +40,7 @@ public abstract class MixinEnvironmentSkyLayers {
     /^/^¹* A colour channel rounded to 8 bits, as the packed colours before 26.3 held it. ¹^/
     @org.spongepowered.asm.mixin.Unique
     private static int geocore$channel(float value) {
-        return net.minecraft.util.Mth.clamp(Math.round(value * 255F), 0, 255);
+        return Mth.clamp(Math.round(value * 255F), 0, 255);
     }
 
     @org.spongepowered.asm.mixin.Unique

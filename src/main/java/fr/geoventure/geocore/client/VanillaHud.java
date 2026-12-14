@@ -1,5 +1,7 @@
 package fr.geoventure.geocore.client;
 
+import fr.geoventure.geocore.gui.GuiPipelines;
+import fr.geoventure.geocore.render.VanillaPipelines;
 //? if fabric && >=1.21.11 {
 /*import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 *///?}
@@ -124,7 +126,7 @@ public final class VanillaHud {
 
     /**
      * Draws one of vanilla's air bubbles (full, or bursting) at a GUI position, 9 by 9: for a mod's own air row, as
-     * geontm-space's oxygen HUD drew {@code icons.png} at u 16 (full) / 25 (bursting), v 18. The bubble is a GUI sprite
+     * hbm-space's oxygen HUD drew {@code icons.png} at u 16 (full) / 25 (bursting), v 18. The bubble is a GUI sprite
      * from 1.20.2 on ({@code hud/air}, {@code hud/air_bursting}) and an {@code icons.png} cell before.
      */
     public static void airBubble(
@@ -135,7 +137,7 @@ public final class VanillaHud {
             //?}
             int x, int y, boolean bursting) {
         //? if >=1.21.11 {
-        /*graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+        /*graphics.blitSprite(GuiPipelines.of(VanillaPipelines.GUI_TEXTURED),
                 net.minecraft.resources.Identifier.withDefaultNamespace(bursting ? "hud/air_bursting" : "hud/air"), x, y, 9, 9);
         *///?} elif >=1.21 {
         /*graphics.blitSprite(net.minecraft.resources.ResourceLocation.withDefaultNamespace(

@@ -8,14 +8,14 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The fields of a {@link RecipeTables.Table}'s row JSON, described for tools that write rows by hand: GeoCore's
- * scripting adapter turns them into a KubeJS recipe schema ({@code event.recipes.geontm.press(output, input, stamp)}), on
+ * scripting adapter turns them into a KubeJS recipe schema ({@code event.recipes.hbm.press(output, input, stamp)}), on
  * every node KubeJS exists for. The table's codec stays the only parser; this is a description of its JSON keys, so
  * whatever a script writes is checked by the same codec as a datapack file.
  *
  * <p>Every table has fields: a table that states none gets one {@link Kind#JSON} field per key of its codec
  * ({@code MapCodec.keys}), so scripts can always write {@code event.recipes.<ns>.<table>({...})}. Stating them gives
  * typed arguments (an item, a tag, {@code '2x minecraft:iron_ingot'}, a fluid) and lets scripts find rows by input and
- * output ({@code event.remove({output: 'geontm:ingot_steel'})}).
+ * output ({@code event.remove({output: 'hbm:ingot_steel'})}).
  *
  * <p>Typed values reach the row through a {@link Shape}: the adapter hands the shape a neutral value ({@link ItemIn},
  * {@link ItemOut}, {@link FluidAmount}, or a plain number/string/boolean) and writes the JSON it returns. A script may
@@ -49,7 +49,7 @@ public final class RecipeFields {
         DOUBLE,
         BOOLEAN,
         STRING,
-        /** A namespaced id ({@code "geontm:iron"}), as a string. */
+        /** A namespaced id ({@code "hbm:iron"}), as a string. */
         ID,
         /** Any JSON, written unchanged. */
         JSON

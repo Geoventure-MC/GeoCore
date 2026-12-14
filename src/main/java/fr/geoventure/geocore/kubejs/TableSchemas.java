@@ -22,7 +22,7 @@ import org.slf4j.LoggerFactory;
  * positional arguments (required ones first, each group in stated order) and one builder method per field and alias
  * ({@code .duration(200)}). Fields with an input or output role take part in {@code event.remove({input/output: ...})}
  * and {@code replaceInput}/{@code replaceOutput}. A single plain object, where no one-argument form exists, is the whole
- * row ({@code event.recipes.geontm.press({...})}); {@code event.custom({...})} always works.
+ * row ({@code event.recipes.hbm.press({...})}); {@code event.custom({...})} always works.
  ^/
 final class TableSchemas {
 

@@ -14,7 +14,20 @@ final class TokenFluidsClient {
     private static final int UNTINTED = 0xFFFFFFFF;
 
     static void install() {
-        //? if neoforge && >=26.1 {
+        //? if neoforge && >=26.4 {
+        /*fr.geoventure.geocore.platform.NeoForgeEntrypoint.modBus().addListener(
+                (net.neoforged.neoforge.client.event.RegisterFluidModelsEvent event) -> {
+                    for (TokenFluids.Registered registered : TokenFluids.registered()) {
+                        TokenFluids.Spec spec = registered.spec();
+                        net.minecraft.client.resources.model.Material material =
+                                new net.minecraft.client.resources.model.Material(Ids.parse(spec.sprite()));
+                        net.neoforged.neoforge.client.fluid.FluidTintSource tint =
+                                spec.tint() == UNTINTED ? null : state -> spec.tint();
+                        event.register(registered.fluid().get(), new net.minecraft.client.renderer.block.FluidModel.Unbaked(
+                                material, material, null, tint));
+                    }
+                });
+        *///?} elif neoforge && >=26.1 {
         /*fr.geoventure.geocore.platform.NeoForgeEntrypoint.modBus().addListener(
                 (net.neoforged.neoforge.client.event.RegisterFluidModelsEvent event) -> {
                     for (TokenFluids.Registered registered : TokenFluids.registered()) {

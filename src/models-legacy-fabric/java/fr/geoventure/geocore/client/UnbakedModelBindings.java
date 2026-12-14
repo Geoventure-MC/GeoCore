@@ -70,7 +70,7 @@ final class UnbakedModelBindings {
                 var definition = definitions.computeIfAbsent(id, this::read);
                 if (definition.json() != null) {
                     return models.computeIfAbsent(id, ignored -> {
-                        var loader = Ids.parse(definition.json().get("geocore:loader").getAsString());
+                        var loader = Ids.parse(definition.json().get("golem:loader").getAsString());
                         var deserializer = UnbakedModels.loaders().get(loader);
                         if (deserializer == null) throw new IllegalArgumentException("Unregistered model loader: " + loader);
                         return deserializer.apply(definition.json(), UnbakedModels.CONTEXT);
@@ -88,7 +88,7 @@ final class UnbakedModelBindings {
             try (var reader = resource.get().openAsReader()) {
                 var json = JsonParser.parseReader(reader).getAsJsonObject();
                 var parent = json.has("parent") ? Ids.parse(json.get("parent").getAsString()) : null;
-                return new Definition(json.has("geocore:loader") ? json : null, parent);
+                return new Definition(json.has("golem:loader") ? json : null, parent);
             } catch (IOException failure) {
                 throw new UncheckedIOException("Reading model descriptor " + path, failure);
             }

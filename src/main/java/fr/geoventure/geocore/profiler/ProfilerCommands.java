@@ -16,13 +16,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 
 /**
- * {@code /geocore profiler [seconds]}, {@code /geocore profiler stop} and {@code /geocore profiler status}. The client
- * command profiles the client and, in singleplayer, its integrated server; {@code /geocore profiler server [seconds]}
- * asks the connected server to run its {@code /geocoreserver profiler}, which writes the report on the server's disk.
+ * {@code /golem profiler [seconds]}, {@code /golem profiler stop} and {@code /golem profiler status}. The client
+ * command profiles the client and, in singleplayer, its integrated server; {@code /golem profiler server [seconds]}
+ * asks the connected server to run its {@code /golemserver profiler}, which writes the report on the server's disk.
  */
 public final class ProfilerCommands {
 
-    static final String SERVER_ROOT = "geocoreserver";
+    static final String SERVER_ROOT = "golemserver";
 
     private ProfilerCommands() {}
 
@@ -32,9 +32,9 @@ public final class ProfilerCommands {
         CompatCommands.server(ProfilerCommands::registerServer);
     }
 
-    /** {@code geocore} on a console; {@code geocoreserver} from a client, whose own {@code /geocore} tree would catch it. */
+    /** {@code golem} on a console; {@code golemserver} from a client, whose own {@code /golem} tree would catch it. */
     private static void registerServer(CommandDispatcher<CommandSourceStack> dispatcher) {
-        for (String root : new String[]{"geocore", SERVER_ROOT}) registerServer(dispatcher, root);
+        for (String root : new String[]{"golem", SERVER_ROOT}) registerServer(dispatcher, root);
     }
 
     private static void registerServer(CommandDispatcher<CommandSourceStack> dispatcher, String root) {
@@ -86,7 +86,7 @@ public final class ProfilerCommands {
         CompatCommands.client(new CompatCommands.ClientTree() {
             @Override
             public <S> void register(CommandDispatcher<S> dispatcher, CompatCommands.ClientFeedback<S> feedback) {
-                dispatcher.register(LiteralArgumentBuilder.<S>literal("geocore")
+                dispatcher.register(LiteralArgumentBuilder.<S>literal("golem")
                         .then(LiteralArgumentBuilder.<S>literal("profiler")
                                 .executes(ctx -> ProfilerClient.start(ctx.getSource(), feedback, Profiler.DEFAULT_SECONDS))
                                 .then(RequiredArgumentBuilder.<S, Integer>argument("seconds",
@@ -137,6 +137,6 @@ public final class ProfilerCommands {
 
     static Component busy() {
         return Component.literal("A profiler capture is already running (" + Profiler.secondsLeft()
-                + " s left); /geocore profiler stop ends it").withStyle(ChatFormatting.RED);
+                + " s left); /golem profiler stop ends it").withStyle(ChatFormatting.RED);
     }
 }

@@ -25,7 +25,7 @@ public class FabricEntrypoint implements ModInitializer {
         if (!INITIALIZED.compareAndSet(false, true)) return;
         if (Platform.isClient()) UnbakedModels.initialize();
         GeoCore.LOG.info("GeoCore loaded on {} for MC {}", GeoCore.loader(), GeoCore.MC_VERSION);
-        fr.geoventure.geocore.registry.RegistryDump.install(); // dev only: GEOCORE_REGISTRY_DUMP=<file>
+        fr.geoventure.geocore.registry.RegistryDump.install(); // dev only: GOLEM_REGISTRY_DUMP=<file>
         fr.geoventure.geocore.world.Physics.init();
         fr.geoventure.geocore.fluid.WorldFluids.installEntityPhysics();
         fr.geoventure.geocore.world.RecipeTables.init();

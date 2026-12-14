@@ -18,8 +18,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * would have said:
  *
  * <pre>{@code
- * Dejson.block("geontm", "crate_steel")
- *       .models(Models.cubeAll("geontm:blocks/crate_steel"))
+ * Dejson.block("hbm", "crate_steel")
+ *       .models(Models.cubeAll("hbm:blocks/crate_steel"))
  *       .states(Variants.facing())
  *       .blockItem()
  *       .register();
@@ -79,7 +79,7 @@ public final class Dejson {
      * <p>A block's or item's own models belong in its {@link #block} or {@link #item} declaration, where the
      * blockstate or definition pointing at them is checked against them.
      *
-     * @param modelId the full model id, e.g. {@code geontm:block/pipe_anchor_down}
+     * @param modelId the full model id, e.g. {@code hbm:block/pipe_anchor_down}
      */
     public static void model(String modelId, Shape shape) {
         Models.requireId(modelId, "model");
@@ -145,7 +145,7 @@ public final class Dejson {
      * <p>The texture existence check would otherwise report each permutation missing. It still requires the
      * greyscale source art to be on disk and reports a permutation of a missing source against the source.
      *
-     * @param source       the sprite id the art is shipped under, e.g. {@code geontm:items/plate_cast}
+     * @param source       the sprite id the art is shipped under, e.g. {@code hbm:items/plate_cast}
      * @param separator    what joins the source id and the permutation name
      * @param permutations the permutation names, e.g. the material names
      * @see fr.geoventure.geocore.render.Sprites
@@ -270,8 +270,8 @@ public final class Dejson {
          * The same block item, with the 26.1 definition naming the <i>block</i> model directly
          * instead of going through the item model.
          *
-         * <p>A definition naming {@code geontm:block/foo} and one naming an item model whose only content is
-         * {@code parent: geontm:block/foo} bake to the same thing. The item model is emitted either way, because
+         * <p>A definition naming {@code hbm:block/foo} and one naming an item model whose only content is
+         * {@code parent: hbm:block/foo} bake to the same thing. The item model is emitted either way, because
          * below 26.1 there is no definition layer and {@code models/item/<path>.json} is all the renderer reads.
          */
         public Declaration blockItemDirect() {
@@ -467,10 +467,10 @@ public final class Dejson {
          * Case zero is the fallback for a stack without the property, and must be the family's own model id,
          * since that is the model other targets load by path.
          *
-         * <pre>{@code Dejson.item("geontm", "ammo_arty")
-         *         .models(Models.group().and("", Models.generated("geontm:items/ammo_arty"))
-         *                               .and("_classic", Models.generated("geontm:items/ammo_arty_classic")))
-         *         .selects("geontm:item_variant")}</pre>
+         * <pre>{@code Dejson.item("hbm", "ammo_arty")
+         *         .models(Models.group().and("", Models.generated("hbm:items/ammo_arty"))
+         *                               .and("_classic", Models.generated("hbm:items/ammo_arty_classic")))
+         *         .selects("hbm:item_variant")}</pre>
          */
         public ItemDeclaration selects(String property) {
             Models.requireId(property, "select property");

@@ -47,7 +47,7 @@ import net.minecraft.world.Container;
  * listing their ids in {@code data/<own namespace>/recipe_removals/<path>.json} ({@code {"recipes": [ids]}}), merged
  * from every pack. The same lists remove recipes of any other type too (crafting, smelting, ...): those are taken out of
  * the server's recipe manager itself before it is synced, on every node. A recipe file of any type may also carry
- * {@code "geocore:requires": [flags]} ({@link #flag}): it is removed the same way while one of them does not hold (a
+ * {@code "golem:requires": [flags]} ({@link #flag}): it is removed the same way while one of them does not hold (a
  * mod's config branches, e.g. a recipe that exists only in an easy mode).
  *
  * <p>The mod states the row format once, as a {@link MapCodec} built from plain codecs (ids, tags, numbers); GeoCore
@@ -216,12 +216,20 @@ public final class RecipeTables {
         }
 
         /** Encodes one value to JSON, as a datapack file would hold it (without "type"). */
+        //? if >=26.4 {
+        /*public JsonElement toJson(T value, net.minecraft.core.HolderGetter.Provider registries) {
+        *///?} else {
         public JsonElement toJson(T value, HolderLookup.Provider registries) {
+        //?}
             return unwrap(codec().codec().encodeStart(RegistryOps.create(JsonOps.INSTANCE, registries), value), id());
         }
 
         /** Decodes one value from JSON. */
+        //? if >=26.4 {
+        /*public T fromJson(JsonElement json, net.minecraft.core.HolderGetter.Provider registries) {
+        *///?} else {
         public T fromJson(JsonElement json, HolderLookup.Provider registries) {
+        //?}
             return unwrap(codec().codec().parse(RegistryOps.create(JsonOps.INSTANCE, registries), json), id());
         }
 
@@ -292,7 +300,7 @@ public final class RecipeTables {
 
     /**
      * Every recipe id listed in any datapack's {@code data/<namespace>/recipe_removals/<path>.json}
-     * ({@code {"recipes": ["geontm:chemical_plant/oxygen", ...]}}), merged: how a mod or datapack removes another mod's table
+     * ({@code {"recipes": ["hbm:chemical_plant/oxygen", ...]}}), merged: how a mod or datapack removes another mod's table
      * rows without depending on which pack wins a file path (Fabric 1.20.1 orders mod packs arbitrarily). A mod keeps
      * its list in its own namespace, so two mods' lists never replace each other.
      */
@@ -306,13 +314,13 @@ public final class RecipeTables {
     }
 
     /** The top-level recipe key naming the {@link #flag flags} a recipe of any type needs (see {@link #REQUIRES}). */
-    public static final String REQUIRES = "geocore:requires";
+    public static final String REQUIRES = "golem:requires";
 
     private static final Map<String, java.util.function.BooleanSupplier> FLAGS = new ConcurrentHashMap<>();
 
     /**
      * Declares the recipe flag {@code name}: a recipe file of any type (crafting, smelting, a machine table, ...) that
-     * lists {@code "geocore:requires": ["name"]} (or {@code "!name"}) is in the game only while every literal holds. Every
+     * lists {@code "golem:requires": ["name"]} (or {@code "!name"}) is in the game only while every literal holds. Every
      * loader's recipe parser ignores the unknown top-level key, so the file loads as usual; GeoCore then takes the
      * recipes whose literals fail out of the server's recipe manager after every load, as it does for {@link #REMOVALS}
      * lists. Values are read at each datapack load, so a config change applies at the next {@code /reload}. A literal
@@ -572,8 +580,15 @@ public final class RecipeTables {
     private static <T> RecipeSerializer<?> serializerFor(Table<T> table) {
         //? if >=1.20.5 {
         /*MapCodec<TableRecipe<T>> codec = table.codec().xmap(value -> new TableRecipe<>(table, value), recipe -> recipe.value);
+        *///?}
         // The row travels as its JSON text: one wire format for every table, decoded with the same codec as the file.
-        StreamCodec<RegistryFriendlyByteBuf, TableRecipe<T>> stream = StreamCodec.of(
+        //? if >=26.4 {
+        /*StreamCodec<RegistryFriendlyByteBuf, TableRecipe<T>> stream = StreamCodec.of(
+                (buffer, recipe) -> buffer.writeUtf(table.toJson(recipe.value, buffer.registries()).toString(), 262144),
+                buffer -> new TableRecipe<>(table,
+                        table.fromJson(JsonParser.parseString(buffer.readUtf(262144)), buffer.registries())));
+        *///?} elif >=1.20.5 {
+        /*StreamCodec<RegistryFriendlyByteBuf, TableRecipe<T>> stream = StreamCodec.of(
                 (buffer, recipe) -> buffer.writeUtf(table.toJson(recipe.value, buffer.registryAccess()).toString(), 262144),
                 buffer -> new TableRecipe<>(table,
                         table.fromJson(JsonParser.parseString(buffer.readUtf(262144)), buffer.registryAccess())));

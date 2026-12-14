@@ -28,10 +28,10 @@ import java.util.function.Function;
 //?}
 
 /**
- * GEONTM 1.12's bloom: geometry drawn into a full-size layer during the hand pass, then blurred through a four-level
+ * HBM 1.12's bloom: geometry drawn into a full-size layer during the hand pass, then blurred through a four-level
  * chain and added over the frame by {@link ScreenEffects#afterHand()}.
  *
- * <p>The chain is {@code GeoNtmShaderManager2.bloom()} pass for pass, with one change: level 0 is half the
+ * <p>The chain is {@code HbmShaderManager2.bloom()} pass for pass, with one change: level 0 is half the
  * screen size (for the GPU cost; 1.12 ran it at full size). Level sizes are {@code W/2},
  * {@code W/4}, {@code W/16}, {@code W/32} (levels 1..3 are 1.12's: it multiplied by 0.25 twice, then 0.5). The layer
  * is box-downsampled into level 0 and each level from the previous one; then from the smallest level up, each level
@@ -47,7 +47,7 @@ import java.util.function.Function;
  */
 public final class Bloom {
 
-    static final ScreenEffects.Layer LAYER = new ScreenEffects.Layer("geocore_bloom_layer");
+    static final ScreenEffects.Layer LAYER = new ScreenEffects.Layer("golem_bloom_layer");
     private static final int LEVELS = 4;
 
     private Bloom() {}
@@ -63,7 +63,7 @@ public final class Bloom {
     }
 
     //? if <26.3 {
-    private static final OutputTarget OUTPUT = new OutputTarget("geocore_bloom_layer", LAYER::drawTarget);
+    private static final OutputTarget OUTPUT = new OutputTarget("golem_bloom_layer", LAYER::drawTarget);
     //?}
 
     private static final RenderPipeline PIPELINE = PipelineStates.blend(PipelineStates.depth(PipelineStates.vertices(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
@@ -79,9 +79,9 @@ public final class Bloom {
     private static final Function<Identifier, RenderType> BY_TEXTURE = Util.memoize(texture -> {
         RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(PIPELINE).withTexture("Sampler0", texture);
         //? if >=26.3 {
-        /^return LAYER.register(RenderType.create("geocore_bloom_layer", setup.createRenderSetup()));
+        /^return LAYER.register(RenderType.create("golem_bloom_layer", setup.createRenderSetup()));
         ^///?} else {
-        return RenderType.create("geocore_bloom_layer", setup.setOutputTarget(OUTPUT).createRenderSetup());
+        return RenderType.create("golem_bloom_layer", setup.setOutputTarget(OUTPUT).createRenderSetup());
         //?}
     });
 
@@ -108,8 +108,8 @@ public final class Bloom {
         }
         int[][] sizes = levelSizes(main.width, main.height);
         for (int level = 0; level < LEVELS; level++) {
-            DATA[level] = ScreenEffects.newTarget("geocore_bloom_" + level + "a", sizes[level][0], sizes[level][1]);
-            SPARE[level] = ScreenEffects.newTarget("geocore_bloom_" + level + "b", sizes[level][0], sizes[level][1]);
+            DATA[level] = ScreenEffects.newTarget("golem_bloom_" + level + "a", sizes[level][0], sizes[level][1]);
+            SPARE[level] = ScreenEffects.newTarget("golem_bloom_" + level + "b", sizes[level][0], sizes[level][1]);
         }
         chainWidth = main.width;
         chainHeight = main.height;
@@ -186,11 +186,11 @@ public final class Bloom {
     private static final class Factory extends RenderType {
         private Factory() { super(null, null, null, 0, false, false, null, null); }
 
-        private static final OutputStateShard OUTPUT = new OutputStateShard("geocore_bloom_layer",
+        private static final OutputStateShard OUTPUT = new OutputStateShard("golem_bloom_layer",
                 LAYER::bindForDraw, () -> Minecraft.getInstance().getMainRenderTarget().bindWrite(false));
 
         static RenderType bloom(ResourceLocation texture) {
-            return ScreenEffects.skipEmpty(create("geocore_bloom_layer", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, false,
+            return ScreenEffects.skipEmpty(create("golem_bloom_layer", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, false,
                     CompositeState.builder()
                             .setShaderState(new ShaderStateShard(Bloom::shader))
                             .setTextureState(new TextureStateShard(texture, false, false))

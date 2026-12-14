@@ -1,11 +1,11 @@
-# Golem harness — in-game test harness for Golem Core mods
+# GeoCore harness — in-game test harness for GeoCore mods
 
-The harness starts real development clients of a Golem Core mod and drives them like a player would: it
+The harness starts real development clients of a GeoCore mod and drives them like a player would: it
 presses keys, clicks slots, places blocks, runs commands, reads blocks and block entities, and takes
 screenshots. Tests are single-file Java **scenarios**. Each run writes a report with a result per node and
 every screenshot.
 
-It works with any mod built on Golem Core. Nothing in this folder knows about a specific mod: each mod
+It works with any mod built on GeoCore. Nothing in this folder knows about a specific mod: each mod
 supplies one `harness.json` plus its own scenarios.
 
 - **Two clients** run at the same time by default, each with a 2 GB heap. `up --all` runs every declared
@@ -13,20 +13,20 @@ supplies one `harness.json` plus its own scenarios.
 - Client windows are **minimized, never focused and never grab the mouse**, so you can keep working.
 - Clients start from `java` directly (a launch captured once from Gradle). No Gradle daemon stays alive.
 - All six nodes are supported: 26.1 NeoForge/Fabric, 1.21.1 NeoForge/Fabric, 1.20.1 Forge/Fabric.
-- Dev builds only. The uploaded Golem Core jars (`releaseJar`, `gradle/release-jar.gradle.kts`) leave the listener,
+- Dev builds only. The uploaded GeoCore jars (`releaseJar`, `gradle/release-jar.gradle.kts`) leave the listener,
   its mixins and its registrations out; `HarnessQueryRegistry` stays, so a mod's query registrations still compile and run.
   Each GitHub release also carries the unstripped jars (`<name>-dev.jar`) and the CLI (`golem-harness.jar`) for mods
-  built from released jars (see "Mods without a Golem Core checkout").
+  built from released jars (see "Mods without a GeoCore checkout").
 
 ## What is where
 
 | Location | What | Owner |
 |---|---|---|
-| `Golem-Core/harness/` (this folder) | The CLI (`cli`), the scenario API (`api`), wrappers, default client options | Golem Core |
-| `Golem-Core/src/main/java/dev/golem/core/harness/` | The in-game listener: commands, input, queries, screenshots, worlds, log buffer; `HarnessSetup` (NeoForge/Forge) and `HarnessFabricClient` start it | Golem Core |
-| `Golem-Core/src/main/java/dev/golem/core/harness/mixin/` + `golemcore.harness.mixins.json` | `MixinHarnessWindow`, `MixinHarnessMouseGrab` and the accessor mixins, in their own config | Golem Core |
-| `Golem-Core/gradle/release-jar.gradle.kts` | `releaseJar`: the uploaded jar, with everything above except `HarnessQueryRegistry` and `HarnessHooks` removed | Golem Core |
-| `Golem-Core/gradle/mod/harness-spec.gradle.kts` | Captures a node's real `runClient` launch as a JSON spec | Golem Core |
+| `GeoCore/harness/` (this folder) | The CLI (`cli`), the scenario API (`api`), wrappers, default client options | GeoCore |
+| `GeoCore/src/main/java/fr/geoventure/geocore/harness/` | The in-game listener: commands, input, queries, screenshots, worlds, log buffer; `HarnessSetup` (NeoForge/Forge) and `HarnessFabricClient` start it | GeoCore |
+| `GeoCore/src/main/java/fr/geoventure/geocore/harness/mixin/` + `geocore.harness.mixins.json` | `MixinHarnessWindow`, `MixinHarnessMouseGrab` and the accessor mixins, in their own config | GeoCore |
+| `GeoCore/gradle/release-jar.gradle.kts` | `releaseJar`: the uploaded jar, with everything above except `HarnessQueryRegistry` and `HarnessHooks` removed | GeoCore |
+| `GeoCore/gradle/mod/harness-spec.gradle.kts` | Captures a node's real `runClient` launch as a JSON spec | GeoCore |
 | `<mod>/harness.json` | The mod's configuration: nodes, ports, paths | the mod |
 | `<mod>/harness/scenarios/*.java` | The mod's scenarios | the mod |
 | `<mod>/harness/fixtures/*.nbt` | Structure templates, published into the world as `harness:<name>` | the mod |
@@ -38,11 +38,11 @@ jars do not contain it (see `releaseJar` above).
 
 ## First-time setup (new developers)
 
-1. **Check out the repositories side by side.** The mod's composite build expects Golem Core next to it:
+1. **Check out the repositories side by side.** The mod's composite build expects GeoCore next to it:
 
    ```
    <workspace>/
-     Golem-Core/       https://github.com/Bruv-Network/Golem-Core
+     GeoCore/       https://github.com/Bruv-Network/GeoCore
      <mod>/            e.g. NTM-Continuum (HBM)
    ```
 
@@ -63,22 +63,22 @@ jars do not contain it (see `releaseJar` above).
 
    ```bash
    cd <workspace>/<mod>
-   ../Golem-Core/harness/harness config        # builds the harness jar on first use, prints harness.json
+   ../GeoCore/harness/harness config        # builds the harness jar on first use, prints harness.json
    ```
 
 5. **Start two clients and run a scenario:**
 
    ```bash
-   ../Golem-Core/harness/harness up --nodes 26.1-neoforge,26.1-fabric
-   ../Golem-Core/harness/harness run BarrelVsChest.java      # bare name = the mod's scenarios folder
-   ../Golem-Core/harness/harness down
+   ../GeoCore/harness/harness up --nodes 26.1-neoforge,26.1-fabric
+   ../GeoCore/harness/harness run BarrelVsChest.java      # bare name = the mod's scenarios folder
+   ../GeoCore/harness/harness down
    ```
 
    The first `up` of a node builds it, captures its launch, creates a superflat creative world named
    `harness`, snapshots it, and joins it. That takes a few minutes. Later starts take about a minute.
    The report is in `<mod>/harness/out/runs/<stamp>-BarrelVsChest/report.md`.
 
-Tip: add an alias, e.g. `alias harness=../Golem-Core/harness/harness`, or put the folder on your `PATH`.
+Tip: add an alias, e.g. `alias harness=../GeoCore/harness/harness`, or put the folder on your `PATH`.
 The CLI finds `harness.json` by walking up from the working directory, so run it anywhere inside the mod.
 
 ## Adding the harness to a mod
@@ -86,7 +86,7 @@ The CLI finds `harness.json` by walking up from the working directory, so run it
 1. In each loader buildscript (`build.neoforge.gradle.kts`, `build.fabric.gradle.kts`, `build.forge.gradle.kts`):
 
    ```kotlin
-   apply(from = rootProject.file("../Golem-Core/gradle/mod/harness-spec.gradle.kts"))
+   apply(from = rootProject.file("../GeoCore/gradle/mod/harness-spec.gradle.kts"))
    ```
 
    It needs the `java_version` extra property that the Stonecutter nodes already set.
@@ -97,7 +97,7 @@ The CLI finds `harness.json` by walking up from the working directory, so run it
    {
      "name": "mymod",
      "mod": ".",
-     "golemCore": "../Golem-Core",
+     "golemCore": "../GeoCore",
      "scenarios": "harness/scenarios",
      "fixtures": "harness/fixtures",
      "out": "harness/out",
@@ -123,26 +123,26 @@ The CLI finds `harness.json` by walking up from the working directory, so run it
    `c.query("<kind>", params)` from a scenario:
 
    ```java
-   dev.golem.core.harness.HarnessQueryRegistry.register("mymod_machine", (mc, params) -> { ... return json; });
+   fr.geoventure.geocore.harness.HarnessQueryRegistry.register("mymod_machine", (mc, params) -> { ... return json; });
    ```
 
    A query runs on the client thread. If it needs server data, read only chunks that are already fully loaded
    and answer `pending` otherwise — a query that waits on chunk generation can freeze the client.
 
-## Mods without a Golem Core checkout
+## Mods without a GeoCore checkout
 
-An addon built from released jars (the wiki's template generator takes Golem Core and NTM - Continuum from their GitHub
-releases) has no checkout to build the listener from. It gets it from the same Golem Core release; the template sets
+An addon built from released jars (the wiki's template generator takes GeoCore and NTM - Continuum from their GitHub
+releases) has no checkout to build the listener from. It gets it from the same GeoCore release; the template sets
 this up:
 
 - `harness.json` has `"golemCore": null`, so the CLI builds and watches only the mod.
-- Each loader buildscript reads Golem Core from an Ivy repository over
-  `https://github.com/Warfactory-Official/Golem-Core/releases/download` (pattern
-  `v[revision]/[module]-[revision]+[classifier].[ext]`, coordinates `github.golem-core:golemcore-<loader>:<version>`
+- Each loader buildscript reads GeoCore from an Ivy repository over
+  `https://github.com/Warfactory-Official/GeoCore/releases/download` (pattern
+  `v[revision]/[module]-[revision]+[classifier].[ext]`, coordinates `github.golem-core:geocore-<loader>:<version>`
   with classifier `<mc>`; a second pattern reads the `<module>-<mc>-<version>+<mc>.jar` names of releases up to 1.0.1) and applies `gradle/mod/harness-spec.gradle.kts` (copied into the project). Only when
   `-Pharness.spec` is set, the run classpath takes classifier `<mc>-dev` instead, the release's `<name>-dev.jar`. Every
   node is configured in that run, so the release must carry all six dev jars.
-- `harness/harness` (and `harness.cmd`) download `golem-harness.jar` from the release named by `deps.golemcore` in
+- `harness/harness` (and `harness.cmd`) download `golem-harness.jar` from the release named by `deps.geocore` in
   `gradle.properties` into `.harness/` and run it.
 
 ## Multiplayer (dedicated server)
@@ -202,7 +202,7 @@ How `up` saves time:
   the Gradle cache, a file outside those folders) needs `--rebuild`.
 - **One Gradle run for all nodes.** When nodes do need building, one invocation captures every one of them
   (`-Pharness.spec=.../{node}/...`), so Gradle starts and configures once rather than once per node. Fabric
-  nodes build Golem Core first, also in one invocation.
+  nodes build GeoCore first, also in one invocation.
 - **Clients boot while Gradle is still working.** Each client launches the moment its own spec is written
   (in whatever order Gradle finishes them), and all clients wait for their world in parallel.
 
@@ -233,7 +233,7 @@ A scenario is one public class that implements `Scenario`. It is compiled in mem
 and needs no mod rebuild.
 
 ```java
-import dev.golem.harness.api.*;
+import fr.geoventure.harness.api.*;
 
 public class OpenCrate implements Scenario {
     public void run(Client c) throws Exception {
@@ -304,8 +304,8 @@ every assertion and were visible only in the PNG.
 | JSON arguments break on Windows | Use `./harness` from Git Bash, not `harness.cmd`. |
 | `up` reused a launch although something changed | The freshness check only looks at timestamps in `src/`, `gradle/`, build files and `versions/<node>/`. Run `up --rebuild`. |
 | `up` hangs at "building and capturing the client launch" | The capture fell through to a real client. Build the node by hand, then `up --no-build` to reuse `versions/<node>/build/harness/spec.json`. |
-| A Fabric node fails with a stale Golem Core jar | Golem Core sources are newer than its remapped jar. `up` builds Golem Core first; if you build by hand run `../Golem-Core/gradlew chiseledBuild`. Uncommitted broken Golem Core sources stop every Fabric node. |
-| A Gradle build fails while clients are up | Configuring a Fabric node re-remaps the Golem Core jar a running client holds open. Use `--configure-on-demand` (the CLI does) or `harness down` first. |
+| A Fabric node fails with a stale GeoCore jar | GeoCore sources are newer than its remapped jar. `up` builds GeoCore first; if you build by hand run `../GeoCore/gradlew chiseledBuild`. Uncommitted broken GeoCore sources stop every Fabric node. |
+| A Gradle build fails while clients are up | Configuring a Fabric node re-remaps the GeoCore jar a running client holds open. Use `--configure-on-demand` (the CLI does) or `harness down` first. |
 | "client thread did not answer in time" | A query or command blocked the client, often on chunk generation after a big `/forceload`. Make the query non-blocking (see "Adding the harness"); restart the clients. |
 | Log checks fail on boot warnings | Scope them with `c.markLog()` and `Expect.logCleanSinceMark`. |
 | 1.21.1 on the wrong Java dies with `ClassNotFoundException: java.lang.Boolean` | Each node must run on its own Java (26.1 → 25, 1.21.1 → 21, 1.20.1 → 17); the captured spec does this. |

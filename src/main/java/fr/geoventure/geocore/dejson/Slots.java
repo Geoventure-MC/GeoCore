@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
  * untextured face, and the report names the model rather than whatever deleted the entry. Anything
  * put here is emitted.
  *
- * <p>A value is either a sprite id ({@code geontm:blocks/steel}, or a bare path resolved against
+ * <p>A value is either a sprite id ({@code hbm:blocks/steel}, or a bare path resolved against
  * {@code minecraft}) or a reference to another slot ({@code #side}). Both are validated here so a
  * typo throws at the registration site.
  */

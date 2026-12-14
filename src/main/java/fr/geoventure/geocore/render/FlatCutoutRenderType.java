@@ -41,7 +41,7 @@ public final class FlatCutoutRenderType {
 
     //? if >=1.21.11 {
     /*private static final RenderPipeline PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.vertices(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-            .withLocation("pipeline/geocore_flat_cutout")
+            .withLocation("pipeline/golem_flat_cutout")
             .withVertexShader("core/entity")
             .withFragmentShader("core/entity")
             .withShaderDefine("ALPHA_CUTOUT", 0.1F)
@@ -55,7 +55,7 @@ public final class FlatCutoutRenderType {
             .build(), VanillaPipelines.ENTITY_CUTOUT_NO_CULL);
 
     private static final Function<Identifier, RenderType> BY_TEXTURE = Util.memoize(texture ->
-            RenderType.create("geocore_flat_cutout", RenderSetup.builder(PIPELINE)
+            RenderType.create("golem_flat_cutout", RenderSetup.builder(PIPELINE)
                     .withTexture("Sampler0", texture)
                     .useLightmap()
                     .useOverlay()
@@ -69,7 +69,7 @@ public final class FlatCutoutRenderType {
     // decal: the same, drawn with a depth bias toward the camera (vanilla's polygon-offset text), for a sheet laid
     // a hair in front of a surface - 1.7 put the RBMK numitron digits a thousandth of a block over the tube glass.
     private static final RenderPipeline DECAL_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.vertices(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-            .withLocation("pipeline/geocore_flat_cutout_decal")
+            .withLocation("pipeline/golem_flat_cutout_decal")
             .withVertexShader("core/entity")
             .withFragmentShader("core/entity")
             .withShaderDefine("ALPHA_CUTOUT", 0.1F)
@@ -83,7 +83,7 @@ public final class FlatCutoutRenderType {
             .build(), VanillaPipelines.ENTITY_CUTOUT_NO_CULL_Z_OFFSET);
 
     private static final Function<Identifier, RenderType> DECAL_BY_TEXTURE = Util.memoize(texture ->
-            RenderType.create("geocore_flat_cutout_decal", RenderSetup.builder(DECAL_PIPELINE)
+            RenderType.create("golem_flat_cutout_decal", RenderSetup.builder(DECAL_PIPELINE)
                     .withTexture("Sampler0", texture)
                     .useLightmap()
                     .useOverlay()
@@ -98,7 +98,7 @@ public final class FlatCutoutRenderType {
     // depth written - 1.12's first-person crucible blade (glColor alpha 0.7 through the vertex colour). The stock
     // translucent entity pipelines all define PER_FACE_LIGHTING or leave culling off.
     private static final RenderPipeline TRANSLUCENT_CULL_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(PipelineStates.vertices(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-            .withLocation("pipeline/geocore_flat_translucent_cull")
+            .withLocation("pipeline/golem_flat_translucent_cull")
             .withVertexShader("core/entity")
             .withFragmentShader("core/entity")
             .withShaderDefine("ALPHA_CUTOUT", 0.1F)
@@ -112,7 +112,7 @@ public final class FlatCutoutRenderType {
             .build(), VanillaPipelines.ENTITY_TRANSLUCENT_CULL);
 
     private static final Function<Identifier, RenderType> TRANSLUCENT_CULL_BY_TEXTURE = Util.memoize(texture ->
-            RenderType.create("geocore_flat_translucent_cull", RenderSetup.builder(TRANSLUCENT_CULL_PIPELINE)
+            RenderType.create("golem_flat_translucent_cull", RenderSetup.builder(TRANSLUCENT_CULL_PIPELINE)
                     .withTexture("Sampler0", texture)
                     .useLightmap()
                     .useOverlay()
@@ -126,7 +126,7 @@ public final class FlatCutoutRenderType {
     // translucent: unlit, lightmapped, blended SRC_ALPHA / ONE_MINUS_SRC_ALPHA, unculled, depth tested but not written -
     // a 1.12 particle or decal drawn with lighting off and depthMask(false) (1.12.2 ParticleBlood, ParticleDecal).
     private static final RenderPipeline TRANSLUCENT_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(PipelineStates.vertices(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-            .withLocation("pipeline/geocore_flat_translucent")
+            .withLocation("pipeline/golem_flat_translucent")
             .withVertexShader("core/entity")
             .withFragmentShader("core/entity")
             .withShaderDefine("NO_OVERLAY")
@@ -136,10 +136,10 @@ public final class FlatCutoutRenderType {
             , DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS), BlendFunction.TRANSLUCENT),
             PipelineStates.Depth.LESS_OR_EQUAL, false)
             .withCull(false)
-            .build(), RenderPipelines.ENTITY_TRANSLUCENT);
+            .build(), VanillaPipelines.ENTITY_TRANSLUCENT);
 
     private static final Function<Identifier, RenderType> TRANSLUCENT_BY_TEXTURE = Util.memoize(texture ->
-            RenderType.create("geocore_flat_translucent", RenderSetup.builder(TRANSLUCENT_PIPELINE)
+            RenderType.create("golem_flat_translucent", RenderSetup.builder(TRANSLUCENT_PIPELINE)
                     .withTexture("Sampler0", texture)
                     .useLightmap()
                     .useOverlay()
@@ -148,6 +148,37 @@ public final class FlatCutoutRenderType {
     /^* {@link #of}, blended translucent, unculled, without writing depth. ^/
     public static RenderType translucent(Identifier texture) {
         return TRANSLUCENT_BY_TEXTURE.apply(texture);
+    }
+
+    /^* {@link #translucent} with its quads drawn in the order written: 26.1 never sorts them. ^/
+    public static RenderType ordered(Identifier texture) {
+        return TRANSLUCENT_BY_TEXTURE.apply(texture);
+    }
+
+    // depthOnly: writes depth and no colour, depth tested, unculled - seals a drawn surface against what is drawn later.
+    private static final RenderPipeline DEPTH_ONLY_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.color(PipelineStates.vertices(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+            .withLocation("pipeline/golem_flat_depth_only")
+            .withVertexShader("core/entity")
+            .withFragmentShader("core/entity")
+            .withShaderDefine("NO_OVERLAY")
+            .withShaderDefine("NO_CARDINAL_LIGHTING")
+            .withSampler("Sampler0")
+            .withSampler("Sampler2")
+            , DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS), null, false, false),
+            PipelineStates.Depth.LESS_OR_EQUAL, true)
+            .withCull(false)
+            .build());
+
+    private static final Function<Identifier, RenderType> DEPTH_ONLY_BY_TEXTURE = Util.memoize(texture ->
+            RenderType.create("golem_flat_depth_only", RenderSetup.builder(DEPTH_ONLY_PIPELINE)
+                    .withTexture("Sampler0", texture)
+                    .useLightmap()
+                    .useOverlay()
+                    .createRenderSetup()));
+
+    /^* Depth without colour: quads that hide whatever is drawn behind them afterwards. ^/
+    public static RenderType depthOnly(Identifier texture) {
+        return DEPTH_ONLY_BY_TEXTURE.apply(texture);
     }
 
     /^* 26.1's pipeline ignores the normal already; nothing to rewrite. ^/
@@ -207,6 +238,30 @@ public final class FlatCutoutRenderType {
         return TRANSLUCENT_BY_TEXTURE.apply(texture);
     }
 
+    private static final java.util.function.Function<ResourceLocation, RenderType> ORDERED_BY_TEXTURE =
+            net.minecraft.Util.memoize(texture -> {
+                RenderType type = Factory.ordered(texture);
+                FLAT.add(type);
+                return type;
+            });
+
+    /** {@link #translucent} with its quads drawn in the order written, not sorted by distance: coplanar layers. */
+    public static RenderType ordered(ResourceLocation texture) {
+        return ORDERED_BY_TEXTURE.apply(texture);
+    }
+
+    private static final java.util.function.Function<ResourceLocation, RenderType> DEPTH_ONLY_BY_TEXTURE =
+            net.minecraft.Util.memoize(texture -> {
+                RenderType type = Factory.depthOnly(texture);
+                FLAT.add(type);
+                return type;
+            });
+
+    /** Depth without colour: quads that hide whatever is drawn behind them afterwards. */
+    public static RenderType depthOnly(ResourceLocation texture) {
+        return DEPTH_ONLY_BY_TEXTURE.apply(texture);
+    }
+
     private static net.minecraft.client.renderer.ShaderInstance faintShader;
     private static boolean reloadRegistered;
 
@@ -256,7 +311,7 @@ public final class FlatCutoutRenderType {
         private Factory() { super(null, null, null, 0, false, false, null, null); }
 
         static RenderType decal(ResourceLocation texture) {
-            return RenderType.create("geocore_flat_cutout_decal", com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY,
+            return RenderType.create("golem_flat_cutout_decal", com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY,
                     VertexFormat.Mode.QUADS, 256, true, false,
                     CompositeState.builder()
                             .setShaderState(RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)
@@ -270,7 +325,7 @@ public final class FlatCutoutRenderType {
         }
 
         static RenderType translucentCull(ResourceLocation texture) {
-            return RenderType.create("geocore_flat_translucent_cull", com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY,
+            return RenderType.create("golem_flat_translucent_cull", com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY,
                     VertexFormat.Mode.QUADS, 256, true, false,
                     CompositeState.builder()
                             .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_CULL_SHADER)
@@ -286,7 +341,7 @@ public final class FlatCutoutRenderType {
         private static final ShaderStateShard FAINT_TRANSLUCENT_SHADER = new ShaderStateShard(FlatCutoutRenderType::faintShader);
 
         static RenderType translucent(ResourceLocation texture) {
-            return RenderType.create("geocore_flat_translucent", com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY,
+            return RenderType.create("golem_flat_translucent", com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY,
                     VertexFormat.Mode.QUADS, 256, true, true,
                     CompositeState.builder()
                             .setShaderState(FAINT_TRANSLUCENT_SHADER)
@@ -299,8 +354,35 @@ public final class FlatCutoutRenderType {
                             .createCompositeState(true));
         }
 
+        static RenderType depthOnly(ResourceLocation texture) {
+            return RenderType.create("golem_flat_depth_only", com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY,
+                    VertexFormat.Mode.QUADS, 256, false, false,
+                    CompositeState.builder()
+                            .setShaderState(FAINT_TRANSLUCENT_SHADER)
+                            .setTextureState(new TextureStateShard(texture, false, false))
+                            .setCullState(NO_CULL)
+                            .setLightmapState(LIGHTMAP)
+                            .setOverlayState(OVERLAY)
+                            .setWriteMaskState(DEPTH_WRITE)
+                            .createCompositeState(false));
+        }
+
+        static RenderType ordered(ResourceLocation texture) {
+            return RenderType.create("golem_flat_ordered", com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY,
+                    VertexFormat.Mode.QUADS, 256, false, false,
+                    CompositeState.builder()
+                            .setShaderState(FAINT_TRANSLUCENT_SHADER)
+                            .setTextureState(new TextureStateShard(texture, false, false))
+                            .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                            .setCullState(NO_CULL)
+                            .setLightmapState(LIGHTMAP)
+                            .setOverlayState(OVERLAY)
+                            .setWriteMaskState(COLOR_WRITE)
+                            .createCompositeState(false));
+        }
+
         static RenderType flat(ResourceLocation texture) {
-            return RenderType.create("geocore_flat_cutout", com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY,
+            return RenderType.create("golem_flat_cutout", com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY,
                     VertexFormat.Mode.QUADS, 256, true, false,
                     CompositeState.builder()
                             .setShaderState(RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)

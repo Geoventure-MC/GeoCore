@@ -46,6 +46,42 @@ public final class PlayerRenderHooks {
         *///?}
     }
 
+    private static final fr.geoventure.geocore.hook.Hook<Predicate<Player>> HIDDEN =
+            fr.geoventure.geocore.hook.Hook.of(listeners -> player -> {
+                for (int index = 0; index < listeners.size(); index++)
+                    if (listeners.get(index).test(player)) return true;
+                return false;
+            });
+    private static boolean hideEventsInstalled;
+
+    /** Skips the whole player render (model, layers, name) while the condition holds, as 1.7's cancelled
+     * {@code RenderPlayerEvent.Pre}. */
+    public static synchronized void hide(Predicate<Player> condition) {
+        HIDDEN.register(condition);
+        if (hideEventsInstalled) return;
+        hideEventsInstalled = true;
+        //? if neoforge && >=1.21.11 {
+        /*NeoForge.EVENT_BUS.addListener((RenderPlayerEvent.Pre<?> event) -> {
+            if (isHidden(playerForState(event.getRenderState()))) event.setCanceled(true);
+        });
+        *///?} elif neoforge {
+        /*net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                (net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre event) -> {
+                    if (isHidden(event.getEntity())) event.setCanceled(true);
+                });
+        *///?} elif forge {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                (net.minecraftforge.client.event.RenderPlayerEvent.Pre event) -> {
+                    if (isHidden(event.getEntity())) event.setCanceled(true);
+                });
+        //?}
+    }
+
+    /** Fabric has no player render event; {@code MixinPlayerRenderHide} asks this. */
+    public static boolean isHidden(Player player) {
+        return player != null && !HIDDEN.isEmpty() && HIDDEN.invoker().test(player);
+    }
+
     //? if >=1.21.11 {
     /*public static void applyFlightState(AvatarRenderState state) {
         var player = playerForState(state);
@@ -69,7 +105,7 @@ public final class PlayerRenderHooks {
 
     /**
      * Every listener that changes the humanoid model's parts after {@code setupAnim}, in phase order, each seeing the
-     * previous one's parts (GEONTM: the glider's flight freeze, then the gun arm pose). A list, not a slot: a second mod's
+     * previous one's parts (HBM: the glider's flight freeze, then the gun arm pose). A list, not a slot: a second mod's
      * listener joins the first's instead of replacing it.
      */
     public static final fr.geoventure.geocore.hook.Hook<Consumer<HumanoidPose>> MODEL =
@@ -93,14 +129,14 @@ public final class PlayerRenderHooks {
         //?}
     }
     // Render states are frame-scoped. Weak keys cover skipped renderer paths without pinning a player or
-    // a frame indefinitely, while allowing every attached GEONTM layer to read the same player binding.
+    // a frame indefinitely, while allowing every attached HBM layer to read the same player binding.
     private static final Map<Object, Player> STATE_PLAYERS = new WeakHashMap<>();
 
     /**
      * Every pose listener, in phase order: each may transform the player's whole model (1.7 {@code RenderPlayerEvent.Pre}
      * with a {@code glRotate}). The pose is the render pose at the player's position, relative to the camera;
      * {@link #renderOffset} gives that offset in world axes. HBM's own pose (the jetpack/glider) is in its phase
-     * {@code geontm:player}, ordered before the default phase.
+     * {@code hbm:player}, ordered before the default phase.
      */
     public static final fr.geoventure.geocore.hook.Hook<Hook> POSE = fr.geoventure.geocore.hook.Hook.notifying();
 

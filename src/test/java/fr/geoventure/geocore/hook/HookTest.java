@@ -34,10 +34,10 @@ class HookTest {
     @Test
     void declaredPhasesRunInOrder() {
         Hook<Consumer<List<String>>> hook = Hook.withPhases(listeners -> log -> listeners.forEach(l -> l.accept(log)),
-                "geontm:early", Hook.DEFAULT_PHASE, "geontm:late");
-        hook.register("geontm:late", log -> log.add("late"));
+                "hbm:early", Hook.DEFAULT_PHASE, "hbm:late");
+        hook.register("hbm:late", log -> log.add("late"));
         hook.register(log -> log.add("default"));
-        hook.register("geontm:early", log -> log.add("early"));
+        hook.register("hbm:early", log -> log.add("early"));
         assertEquals(List.of("early", "default", "late"), run(hook));
     }
 

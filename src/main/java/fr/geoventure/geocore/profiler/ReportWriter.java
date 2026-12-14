@@ -18,7 +18,7 @@ import java.nio.file.Path;
 final class ReportWriter {
 
     private static final String TEMPLATE = "/geocore/profiler/report.html";
-    private static final String SLOT = "/*GEOCORE_PROFILE*/null";
+    private static final String SLOT = "/*GOLEM_PROFILE*/null";
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().serializeSpecialFloatingPointValues().create();
 
     private ReportWriter() {}

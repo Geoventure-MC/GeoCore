@@ -1,0 +1,28 @@
+{
+    "schemaVersion": 1,
+    "id": "golemprobe",
+    "version": "${mod_version}",
+    "name": "GeoCore Probe (dev only)",
+    "description": "Dev-only content that exercises GeoCore without a content mod. Never shipped.",
+    "environment": "*",
+    "entrypoints": {
+        "geocore:entry": [
+            "fr.geoventure.probe.ProbeEntry"
+        ],
+        "client": [
+            "fr.geoventure.probe.platform.fabric.ProbeFabricClient"
+        ],
+        "fabric-gametest": [
+            "fr.geoventure.probe.ProbeFabricGameTests"
+        ],
+        "jei_mod_plugin": [
+            "fr.geoventure.probe.ProbeJeiPlugin"
+        ],
+        "rei_client": [
+            "fr.geoventure.probe.ProbeReiPlugin"
+        ]
+    },
+    "depends": {
+        "geocore": "*"
+    }
+}

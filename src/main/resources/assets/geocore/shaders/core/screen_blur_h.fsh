@@ -1,6 +1,6 @@
 #version 150
 
-// GEONTM 1.12 shaders/bloom_h.frag: 15-tap horizontal gaussian. frag_width was 1/source width.
+// HBM 1.12 shaders/bloom_h.frag: 15-tap horizontal gaussian. frag_width was 1/source width.
 const float gauss[8] = float[](0.197448, 0.174697, 0.120999, 0.065602, 0.02784, 0.009246, 0.002403, 0.000489);
 
 uniform sampler2D Sampler0;

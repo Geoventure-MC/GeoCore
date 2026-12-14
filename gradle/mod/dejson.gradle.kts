@@ -32,14 +32,14 @@
 // generator defers to it. That is what makes adoption and retreat both one-step operations —
 // deleting a JSON file hands it to the declaration, restoring it takes it back.
 
-fun geocoreBuild(name: String): Any? = findProperty("geocore.build.$name")
-fun geocoreBuildList(name: String): List<String> = when (val value = geocoreBuild(name)) {
+fun golemBuild(name: String): Any? = findProperty("geocore.build.$name")
+fun golemBuildList(name: String): List<String> = when (val value = golemBuild(name)) {
     null -> emptyList()
     is Collection<*> -> value.map { it.toString() }
     else -> value.toString().split(',').map { it.trim() }.filter { it.isNotEmpty() }
 }
 
-fun geocoreBuildFile(name: String, default: String): File = when (val value = geocoreBuild(name)) {
+fun golemBuildFile(name: String, default: String): File = when (val value = golemBuild(name)) {
     null -> rootProject.file(default)
     is File -> value
     else -> rootProject.file(value.toString())
@@ -49,9 +49,9 @@ fun geocoreBuildFile(name: String, default: String): File = when (val value = ge
 // declare() if it has one, so nothing any of them touches may need a running game. A registration class
 // with no declare() records its declarations while its statics initialise (registration chains), and
 // Minecraft is on this classpath but never bootstrapped. The order of the list is the initialisation order.
-val DECLARATION_CLASSES: Array<String> = when (val value = geocoreBuild("dejson.classes")) {
+val DECLARATION_CLASSES: Array<String> = when (val value = golemBuild("dejson.classes")) {
     is Collection<*> -> value.map { it.toString() }
-    else -> geocoreBuildFile("dejson.classes", "gradle/dejson-classes.txt").readLines()
+    else -> golemBuildFile("dejson.classes", "gradle/dejson-classes.txt").readLines()
         .map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
 }.toTypedArray()
 
@@ -134,13 +134,13 @@ val DEJSON_OWNED_FOLDERS = listOf(
     "data/*/tags", "data/*/loot_table", "data/*/recipe", "data/*/advancement", "data/*/damage_type",
     "data/*/worldgen", "data/*/data_maps", "data/*/jukebox_song", "data/*/neoforge/biome_modifier",
 )
-val DEJSON_UNOWNED_MODELS: List<String> = geocoreBuildList("dejson.unownedFolders")
+val DEJSON_UNOWNED_MODELS: List<String> = golemBuildList("dejson.unownedFolders")
 // Dejson declares uniform boilerplate only (sprite items, cube_all-style parent+texture blocks, simple
 // blockstates, loot, tags, recipes). Hand-tuned JSON — custom `elements` geometry, display transforms, one-off
 // OBJ item definitions — stays an authored file, listed in the authored manifest: one resource-relative path
 // per line, a trailing `/` exempts a whole folder. A mod's generators can read the same file to keep out of
 // those paths. A listed path that no longer exists fails the check, so the list cannot rot.
-val dejsonAuthoredManifest = geocoreBuildFile("dejson.authored", "gradle/dejson-authored.txt")
+val dejsonAuthoredManifest = golemBuildFile("dejson.authored", "gradle/dejson-authored.txt")
 val dejsonAuthoredName = dejsonAuthoredManifest.relativeTo(rootProject.projectDir).invariantSeparatorsPath
 val DEJSON_AUTHORED_EXCEPTIONS: Set<String> = if (!dejsonAuthoredManifest.isFile) emptySet() else
     dejsonAuthoredManifest.readLines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.toSet()

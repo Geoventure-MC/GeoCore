@@ -19,10 +19,10 @@ import net.minecraft.world.item.ItemStack;
  * <p>Every trigger made here accepts the same JSON conditions, all optional, on every node:
  *
  * <pre>{@code
- * "criteria": { "x": { "trigger": "geontm:detonation", "conditions": {
+ * "criteria": { "x": { "trigger": "hbm:detonation", "conditions": {
  *     "player": { ... entity predicate ... },          // vanilla player predicate
  *     "kinds":  ["nuke", "rbmk"],                       // the event's kind is one of these
- *     "item":   { "items": ["geontm:sat_foeq"] },          // the event's stack matches this item predicate
+ *     "item":   { "items": ["hbm:sat_foeq"] },          // the event's stack matches this item predicate
  *     "value":  { "min": 200.0 }                        // the event's number lies in these bounds
  * } } }
  * }</pre>
@@ -70,7 +70,7 @@ public final class Trigger {
             new ConcurrentHashMap<>();
     *///?}
 
-    /** The trigger's id, e.g. {@code geontm:detonation}. */
+    /** The trigger's id, e.g. {@code hbm:detonation}. */
     public String id() {
         return id;
     }

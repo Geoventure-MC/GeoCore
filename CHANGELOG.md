@@ -3,6 +3,130 @@
 Each release has a `## <version>` section; the release workflow uploads only the section matching
 `mod.version` in gradle.properties.
 
+## 1.0.8
+
+### Added
+- Minecraft 26.4 on Fabric and NeoForge (26.4.0.0-beta). A world fluid is one fluid there; its old
+  `flowing_<name>` id is a registry alias of it.
+  Entities meet world fluids there as on 26.3: no-physics fluids are air, lava-physics fluids count as lava, and
+  water-physics fluids float mobs.
+- `FluidForms`: vanilla water and lava in either form, water sources and a fluid's bucket, spelled once for every node.
+- `TextureHandles`: a texture's view and sampler by id, and textures that show a render target.
+- `GuiPipelines.of`: the pipeline a GUI draw takes on each node.
+- `Biomes.at`: the biome stored at a block of a chunk.
+- `BlockFields`: block entity fields declared once (`fields().add(key, codec, initial).saved().synced()`), saved with
+  the block entity and sent to tracking players at the end of the tick they change and in the chunk's update tag.
+  Call `BlockFields.install()` while the mod constructs.
+- `EntityFields`: fields declared once (`EntityFields.declare(ns, name, codec, initial).saved().synced()`) and kept on
+  every entity, vanilla ones and players included: saved with it, and sent to players tracking it, in full when they
+  start tracking and to a player in full after joining, respawning or changing dimension. Call
+  `EntityFields.install()` while the mod constructs.
+- `FieldValue`: one block entity or entity field's value, to get, set and listen to.
+- `GuiShapes.line` and `arc`, with `worldLine` and `worldArc` for world panels: anti-aliased lines with butt or round
+  ends, and arcs of a ring or disc, from the rounded-rectangle shaders.
+- `GuiShapes.batch`: rounded rectangles, lines, arcs, fills, gradients and text recorded in turn and drawn at `end()` as
+  one GUI element from 1.21.11 (vanilla's GUI state tests one bounds instead of one per shape) and one draw call before.
+  Fills and text come out pixel for pixel as vanilla's `fill`, `fillGradient` and `drawString` on every node: the same
+  corners, vanilla's own text layout and glyph bitmaps, its lightmap factor before 26.2 and its depth steps before
+  1.21.11. Text on a sheet no glyph render type named goes through vanilla. `Batch.texture` is `GuiDraw.blitUv`: before
+  1.21.11 it joins the batch, up to seven textures and font sheets a batch, drawn as vanilla's blit pixel for pixel;
+  from 1.21.11 it ends the batch and is vanilla's, and a batch holds one font sheet. Recording allocates nothing: vertex
+  arrays pass from batch to batch, and before 1.21.11 a batch writes straight into a pooled vertex buffer of its own
+  with vanilla's one-call vertex write. 2000 a frame on 1.21.1: shapes and fills from about 6 ms to 0.2 ms, text from
+  24 ms to 1.2 ms. `GuiShapes.batches()` counts them.
+- `TextQuads.visit`: text's vertices as vanilla writes them, with their sheet and, before 1.21.11, depth. GUI text
+  (`flat`, and every batch) is replayed from a cache of each glyph's quads as vanilla laid it out at the origin and of
+  each colour channel as vanilla tinted it, rather than laid out by vanilla's font each time; text with effects, a
+  shadow colour or coordinates off the 64ths grid, and text on unknown sheets, still goes through vanilla. After each
+  font reload test strings are laid out both ways and any difference turns replay off with a warning.
+  `TextQuads.replayed()` counts replayed texts.
+- `GeoCoreNetwork.sendToTracking(Entity, ...)` and `GameTestHelpers.copyPersistentData(Entity, Entity)`.
+- `Menus.typeWithTag` and `openWithTag`: a menu opened with a `CompoundTag` of opening data on every loader.
+- `Tags.parse`: one SNBT value across 1.21.5's `TagParser` rewrite.
+- `Hud.isHidden`: whether F1 hid the HUD, across 26.2's move of the flag.
+- `UseInput.takeWhile(guard, click)` and `ScrollInput.takeWhile(guard, scroll)`: the use key and the mouse wheel taken
+  from vanilla while a guard holds (no item use, no hotbar change), as `AttackInput` does for attack. Fabric's wheel
+  goes through `MixinMouseInput`.
+- `FrameStart.onFrameStart`: a callback before each frame extracts or draws anything (Fabric through `MixinFrameStart`).
+- World panels: `TextQuads.of` (text as the game's glyph quads with their sheets, recorded by `MixinGlyphRenderTypes`),
+  `PanelQuads` (sprite, glyph and depth-only seal layers that never write depth or sort, and a submit helper that keeps
+  `RenderType` out of mods), `GuiShapes.world` (rounded shapes in the world, cut to a clip rectangle, from the new
+  `golem_ui_rounded_rect` shaders), `FlatCutoutRenderType.ordered` and `depthOnly`.
+- `OffscreenGui.draw`: GUI drawing rendered into a texture at the next frame's start, by vanilla's own GUI renderer from
+  1.21.11 (`MixinOffscreenGui` points its target, and on 1.21.11 its window size, at the texture), by a bound
+  `GuiGraphics` before.
+- `ViewerPlugins.register`: a mod hands Core a `ViewerPlugin` (categories, recipes, catalysts, click areas) and
+  Core's JEI, REI and EMI plugins give it to each viewer, so the mod names no viewer type and ships no plugin class.
+- `GameTests.register(Suite)` exists on every node (it does nothing where the loader registers suites itself), and
+  `GeoCoreTestGenerator` is public, so a mod lists it as its `fabric-gametest` entrypoint below 1.21.11 and keeps no
+  era guard. Release jars drop the `fabric-gametest` entrypoint.
+- `GuiDraw.pushClip`/`popClip`: a GUI clip rectangle in the current transform's space, nested in the clip in force.
+  1.21.11 and newer map the rectangle through the pose; 1.21.1 and 1.20.1 ignored it, so a clip inside a translated
+  or scaled panel landed in the wrong place. They now map it the same way.
+- `GuiDraw.text` for a `FormattedCharSequence` (a line from `Font.split`), keeping its formatting.
+- `KeyInput.hasControlDown`, `hasAltDown`, `isSelectAll`, `isCopy`, `isPaste`, `isCut`: vanilla's own reading on
+  every node, Command on macOS included.
+- `CharInput.text()`: the typed character in full; from 1.21.11 `codePoint()` cuts characters such as emoji.
+- `Slots.move` places a menu slot where a screen laid it out (`Slot.x`/`y` made mutable), and
+  `CompatContainerScreen.setContainerBox` resizes the container box (final from 26.1).
+- `CompatContainerScreen.prepareFrame`: runs before vanilla reads `leftPos` or slot positions in a frame; 1.20.1
+  copies them before the background hook.
+
+- `GuiShapes.roundedRect`: an anti-aliased rounded rectangle for screens (radius per corner, gradient fill, inside
+  stroke) drawn by a signed-distance shader. From 1.21.11 it is a GUI element that batches with vanilla's and keeps
+  its paint order; 1.21.1 and 1.20.1 draw it at once with the same shader.
+- `FluidSprites`: a fluid's still sprite, GUI tint and name on every node (fluid models from 26.1, client fluid
+  extensions on NeoForge and Forge before that, render handlers on Fabric). Water is `0xFF3F76E4` everywhere,
+  including Fabric 26.x, which has no biome-free water tint.
+- `ViewerScreen`: any screen can tell JEI, REI and EMI about exclusion areas, drop targets for dragged items and
+  fluids, recipe areas and its own text focus. Core ships its own plugin for each viewer, so mods need none for
+  this. Screens on `CompatScreen`/`CompatContainerScreen` carry a hidden text box that reports the focus where each
+  viewer looks for one; a viewer that takes focus for its own search field takes it from the screen too.
+  `CompatContainerScreen.containerLeft`/`containerTop`. Harness queries `jei_screens`, `rei_screens` and `emi_screens`
+  report what each viewer computes for the open screen.
+- `BodyAnimations.ANIMATED`: a mod reports that it poses an entity's skeleton; any true answer counts.
+- `BodyAnimations.FRAMES` and `frame(pose, bone)`: the posing mod's frame for a `Bone`, so worn models follow it. The
+  first non-null answer wins; null falls back to the model part.
+- `BlockStorage.inSections`, `minY`, `maxY`: whether a column keeps its blocks in the level's chunk sections, and its
+  real height. Earth Platform's Earth world keeps them in its own cubes (y -16384 to 16383) behind 16-block chunks.
+- `PlayerRenderHooks.hide`: skips the whole player render (model, layers, name) while a condition holds (Fabric through
+  `MixinPlayerRenderHide`).
+- `Chunks.runPending`: runs queued chunk work on the server thread until none is left or a deadline passes, so a mod
+  never waits on one chunk with no time limit.
+- `BlockInfo.ownEnergy`: a mod names block entities whose energy it shows itself, and Jade drops its generic energy bar
+  there.
+- `ClientThread.run` and `ItemStacks.giveOrDrop`.
+- Snapshot builds of every node are published as `<mod.version>-SNAPSHOT` to repo.warfactory.co/snapshots.
+
+### Changed
+- `BodyAnimations.install(Predicate)` is replaced by `BodyAnimations.ANIMATED.register(...)`, so several mods can
+  answer.
+- Dev runs use GemRender 0.2.0.
+
+### Fixed
+- NeoForge 1.21.11: an entity in a world fluid with lava or no physics moved twice per tick.
+- NeoForge: a rider whose eyes are under a water-physics world fluid now dismounts, as under vanilla water.
+- 1.21.11: GameTests registered with padding no longer share their ground with the tests beside them.
+- Fabric 1.20.1 GameTests no longer depend on mod start order: Fabric could ask `GeoCoreTestGenerator` for tests before
+  any suite was declared, and the test server then refused to start ("No test batches were given").
+- GUI scenes (`GuiScenes`) from 1.21.11 are clipped to the clip in force, as 1.21.1 and 1.20.1 already were: a scene
+  in a scrolled panel no longer draws outside it.
+- Forge 1.20.1: client-bound payloads were dropped unless the mod set the client context itself; GeoCore now
+  installs it at client start-up.
+- `HarnessQueryRegistry.registerWidgets`: screens whose controls are not vanilla widgets can list them in the
+  `screen` query, so `clickWidget` finds them.
+- `Harvests.playerDestroy` replaces `afterBreak`: a tool that breaks blocks itself runs the block's own
+  `playerDestroy`, so blocks that drop in `playerWillDestroy` (CC: Tweaked computers and turtles) no longer drop twice.
+- With Iris or Oculus installed but no shader pack on, gem machines and static meshes skipped frustum culling and drew
+  every machine off screen; they now step aside only while a pack is in use.
+- `CompatBlockEntity.remesh` crashed when a network mod (Krypton Hybrid) loaded block entity data off the client thread;
+  the re-mesh now runs on the client thread.
+- Before 26.1, mod particle layers drawn after vanilla's item pickup particle sampled a black lightmap for that frame
+  (faint particles such as radiation fog flashed dark); they bind the lightmap themselves.
+- Before 1.21.11, resident `StaticMeshes` refused no-cull cutout surfaces, so every 3D GUI icon (the slot's flip makes
+  it no-cull) was rebuilt and uploaded on the CPU each frame. An inventory of 36 machine and gun icons went from 82 to
+  about 700 fps on 1.20.1 Forge.
+
 ## 1.0.7
 
 GemRender 0.1.22 or newer (older versions are refused). Fabric nodes need Fabric Loader 0.20.1. On 1.20.1 Fabric the
@@ -34,8 +158,8 @@ so Core refuses to start.
   `onRelease`).
 - `gradle/mod/shaders-26.3.gradle.kts`: a mod's `src/shaders-26.3` copies (explicit locations for SPIR-V) replace
   its shared shaders on 26.3, as Core's own do.
-- Development checks `-Dgeocore.mixinAudit=true` (applies every mixin at the first client tick) and
-  `-Dgeocore.pipelineAudit=true` (compiles every static Core pipeline once a world is loaded).
+- Development checks `-Dgolem.mixinAudit=true` (applies every mixin at the first client tick) and
+  `-Dgolem.pipelineAudit=true` (compiles every static Core pipeline once a world is loaded).
 - `FlatWorlds.placeStructures(namespace)`: a mod's structure sets are placed in superflat worlds, which otherwise get
   only their preset's sets (NTM - Continuum issue 215).
 - `Smelts`: a hook for items taken from any furnace result slot, vanilla's included (NTM - Continuum issue 224).
@@ -61,7 +185,7 @@ so Core refuses to start.
 ### Fixed
 - Invisible particles under Iris and Oculus shader packs before 26.1: cooling tower steam, chimney and crucible smoke
   (NTM - Continuum issue 240).
-- On 1.20.1, copying shapeless recipes (`component_copy_shapeless`) matched nothing, so recipes such as GEONTM's ZIRNOX
+- On 1.20.1, copying shapeless recipes (`component_copy_shapeless`) matched nothing, so recipes such as HBM's ZIRNOX
   rods could not be crafted although viewers showed them (NTM - Continuum issue 243).
 - Viewers showed an ingredient with item data as its plain item, such as an empty tank where a filled one was needed
   (NTM - Continuum issue 234). On 1.20.1, whole numbers in item data JSON were read as doubles and never matched.
@@ -143,7 +267,7 @@ Use GemRender 0.1.20.
 - Additive effects drew as plain alpha blending on 1.20.1.
 - Gun aiming changed the hand's FOV on NeoForge and Forge.
 - Plane particles faced the wrong way and drew one face only.
-- After a respawn, block entities synced through `GolemSync` (casts, battery sockets) showed empty until rejoining.
+- After a respawn, block entities synced through `GeoCoreSync` (casts, battery sockets) showed empty until rejoining.
 - Non-uniformly scaled models were dark on 1.21.1 and 26.1.
 - Old-AI mobs used the new-AI melee reach; `CompatMeleeAttackGoal.inReach` gives them 1.7's.
 - Dynamic lights stood down only for GemRender's own shader-pack check; Oculus and 26.1 Iris now count too.
@@ -202,7 +326,7 @@ Use GemRender 0.1.20.
 - Held weapons left camera space under an Iris shader pack on 26.1.
 - Mirrored Gem parts were culled, so offhand gun models were inside out.
 - Wind charges ran block removal hooks meant for real explosions.
-- Loot `set_count` on 1.20.1 clamped to the stack size (`golemcore:set_count`); integer count ranges keep their counts.
+- Loot `set_count` on 1.20.1 clamped to the stack size (`geocore:set_count`); integer count ranges keep their counts.
 - Chest loot rolls that came out empty were kept on Fabric.
 - GemRender lighting sampled the wrong lightmap texel when instance and embedded light were combined.
 - Loaded-chunk queries blocked while generation was pending.
@@ -221,7 +345,7 @@ Use GemRender 0.1.20.
 ### Added
 - Item data on scripted recipe outputs: `ItemPatch` (components from 1.20.5, NBT on 1.20.1) and
   `RecipeFields.ItemOut.data`, filled by both KubeJS adapters, so a scripted output such as a vehicle crate keeps its data.
-- Facades for configurable data: the `golemcore:looting` loot condition and `LootFunctions`, dynamic data maps
+- Facades for configurable data: the `geocore:looting` loot condition and `LootFunctions`, dynamic data maps
   (`DataMaps.dynamic`), `BlockChanges`, and item use and click hooks (`ItemUses`, `ItemClicks`) that also reach vanilla items.
 - Item automation on faces (`ItemExposure.exposeAutomation`): a face query gets a hopper's access, so Refined Storage
   importers, AE2 buses and item pipes can reach a mod's machines on NeoForge and Forge.
@@ -240,7 +364,7 @@ Use GemRender 0.1.20.
   below 26.1.
 - First-person items under an Iris shader pack below 26.1 were drawn off screen (`HandSpace`).
 - Legacy item models keep a gun's base model below 1.21.4; player skin layers on `HumanoidPose`.
-- GameTest helpers count Golem payloads exactly on Forge 1.20.1.
+- GameTest helpers count GeoCore payloads exactly on Forge 1.20.1.
 
 ### Changed
 - GemRender comes from CurseForge on every node; the 0.1.14 refmap reflection is gone (0.1.14 is refused).
@@ -270,11 +394,11 @@ Use GemRender 0.1.20.
 - Harness: crosshair target in the `player` query, JEI focus counts, a view-bobbing option, and `gradlew` on Linux and macOS.
 
 ### Fixed
-- 1.20.1 Forge dedicated servers dropped every Golem payload (wrong channel name).
+- 1.20.1 Forge dedicated servers dropped every GeoCore payload (wrong channel name).
 - `GemBER` culled machines on Sable sub-levels by their grid position.
 - GemRender 0.1.14 view bobbing and its 1.20.1 refmap; GemRender workarounds are now gated on the GemRender version.
 - `CarriedBlock` drops read the block entity from the loot context (a player break on 1.20.1 removed it first).
-- Dev runs of mods built on Golem Core load the vendored GemRender on 26.1 Fabric with no setup of their own.
+- Dev runs of mods built on GeoCore load the vendored GemRender on 26.1 Fabric with no setup of their own.
 
 ### Changed
 - GemRender 0.1.18 (fixes 0.1.17's 1.20.1 Forge + Embeddium crash).

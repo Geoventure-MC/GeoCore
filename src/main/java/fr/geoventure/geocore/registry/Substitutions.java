@@ -18,8 +18,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
  *
  * <pre>{@code
  * // in the addon's ModEntry.substitute():
- * Substitutions.block("ntmspace", "geontm:machine_chungus", SpaceChungus::new);   // HBM's block properties, new class
- * Substitutions.entry("ntmspace", "block_entity_type", "geontm:machine_chungus",
+ * Substitutions.block("ntmspace", "hbm:machine_chungus", SpaceChungus::new);   // HBM's block properties, new class
+ * Substitutions.entry("ntmspace", "block_entity_type", "hbm:machine_chungus",
  *         key -> BlockEntities.type(SpaceChungusEntity::new, ModBlocks.MACHINE_CHUNGUS));
  * }</pre>
  *

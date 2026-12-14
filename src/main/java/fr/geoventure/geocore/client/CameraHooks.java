@@ -14,7 +14,7 @@ public final class CameraHooks {
     }
 
     /**
-     * Every {@link Hook} listener, in phase order: the third-person camera is lowered when any of them asks for it (GEONTM:
+     * Every {@link Hook} listener, in phase order: the third-person camera is lowered when any of them asks for it (HBM:
      * the active glider). A list, not a slot: a second mod's listener joins the first's instead of replacing it.
      */
     public static final fr.geoventure.geocore.hook.Hook<Hook> LOWER_THIRD_PERSON = fr.geoventure.geocore.hook.Hook.notifying();
@@ -29,7 +29,7 @@ public final class CameraHooks {
      * How far behind (or, mirrored, in front of) the player a detached camera wants to sit: receives vanilla's distance
      * (4 blocks, scaled by the entity's size from 1.21 on, its {@code camera_distance} attribute on 26.1) and returns the
      * one to use. The camera still pulls in where a block is in the way, as vanilla's. 1.7 mods set
-     * {@code EntityRenderer.thirdPersonDistance} for this (geontm-space: 12 blocks while riding a rocket).
+     * {@code EntityRenderer.thirdPersonDistance} for this (hbm-space: 12 blocks while riding a rocket).
      */
     @FunctionalInterface
     public interface Distance {

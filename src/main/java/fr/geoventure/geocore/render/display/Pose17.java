@@ -15,7 +15,7 @@ import java.util.Map;
  * belongs to the item; the frame is shared by every item on the same 1.7 render class, and is what this
  * class holds.
  *
- * <p>The numbers are CE 1.12.2's, from {@code fr/geoventure/geontm/render/item/ItemRenderBase.java} and
+ * <p>The numbers are CE 1.12.2's, from {@code com/hbm/render/item/ItemRenderBase.java} and
  * {@code ItemRenderBaseLegacy.java}, op for op. They are not a derivation and not a fit: CE already did
  * the 1.7-to-modern conversion once, and an independent port (NEXT) composes the same values
  * from the 1.7 call chain.

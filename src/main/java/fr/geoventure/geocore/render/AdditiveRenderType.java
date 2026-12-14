@@ -28,11 +28,11 @@ final class AdditiveRenderType {
     private AdditiveRenderType() {}
 
     //? if >=1.21.11 {
-    /*private static final RenderType QUADS = create("geocore_additive", VertexFormat.Mode.QUADS, false, true);
-    private static final RenderType TRIANGLES = create("geocore_additive_triangles", VertexFormat.Mode.TRIANGLES, false, true);
-    private static final RenderType QUADS_DEPTH = create("geocore_additive_depth", VertexFormat.Mode.QUADS, true, true);
+    /*private static final RenderType QUADS = create("golem_additive", VertexFormat.Mode.QUADS, false, true);
+    private static final RenderType TRIANGLES = create("golem_additive_triangles", VertexFormat.Mode.TRIANGLES, false, true);
+    private static final RenderType QUADS_DEPTH = create("golem_additive_depth", VertexFormat.Mode.QUADS, true, true);
     private static final RenderType TRIANGLES_FOGLESS =
-            create("geocore_additive_triangles_fogless", VertexFormat.Mode.TRIANGLES, false, false);
+            create("golem_additive_triangles_fogless", VertexFormat.Mode.TRIANGLES, false, false);
 
     // position_color is vanilla's untextured program without fog.
     private static RenderType create(String name, VertexFormat.Mode mode, boolean depthWrite, boolean fog) {
@@ -49,11 +49,11 @@ final class AdditiveRenderType {
         return RenderType.create(name, RenderSetup.builder(pipeline).createRenderSetup());
     }
     *///?} else {
-    private static final RenderType QUADS = Factory.additive("geocore_additive", VertexFormat.Mode.QUADS, false, true);
-    private static final RenderType TRIANGLES = Factory.additive("geocore_additive_triangles", VertexFormat.Mode.TRIANGLES, false, true);
-    private static final RenderType QUADS_DEPTH = Factory.additive("geocore_additive_depth", VertexFormat.Mode.QUADS, true, true);
+    private static final RenderType QUADS = Factory.additive("golem_additive", VertexFormat.Mode.QUADS, false, true);
+    private static final RenderType TRIANGLES = Factory.additive("golem_additive_triangles", VertexFormat.Mode.TRIANGLES, false, true);
+    private static final RenderType QUADS_DEPTH = Factory.additive("golem_additive_depth", VertexFormat.Mode.QUADS, true, true);
     private static final RenderType TRIANGLES_FOGLESS =
-            Factory.additive("geocore_additive_triangles_fogless", VertexFormat.Mode.TRIANGLES, false, false);
+            Factory.additive("golem_additive_triangles_fogless", VertexFormat.Mode.TRIANGLES, false, false);
     private static final RenderType DRAGON_RAYS = Factory.legacyDragonRays();
 
     private static final class Factory extends RenderType {
@@ -118,7 +118,7 @@ final class AdditiveRenderType {
 
         /* 26.1's DRAGON_RAYS: triangles, additive, culled, no depth write. Legacy lightning is quads and writes depth. */
         private static RenderType legacyDragonRays() {
-            return create("geocore_dragon_rays", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLES, 1536,
+            return create("golem_dragon_rays", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLES, 1536,
                     false, false, CompositeState.builder()
                             .setShaderState(ADDITIVE_SHADER)
                             .setTransparencyState(LIGHTNING_TRANSPARENCY)

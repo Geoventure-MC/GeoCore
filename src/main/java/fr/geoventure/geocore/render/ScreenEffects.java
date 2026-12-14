@@ -16,7 +16,7 @@ import net.minecraft.client.Minecraft;
  * Screen-space layers that first-person geometry is drawn into while the hand renders, composited over the
  * frame once the hand is finished.
  *
- * <p>This is GEONTM 1.12's {@code GeoNtmShaderManager2}: a renderer bound {@code bloomData} or {@code distortionBuffer}
+ * <p>This is HBM 1.12's {@code HbmShaderManager2}: a renderer bound {@code bloomData} or {@code distortionBuffer}
  * (both full-size, both sharing the main framebuffer's depth attachment), drew into it, and bound the main
  * framebuffer again; {@code postProcess()} ran from the hand event and composited {@link Bloom} and then
  * {@link ScreenDistortion}. Here a layer is the output target of a render type, so geometry reaches it through
@@ -37,7 +37,7 @@ public final class ScreenEffects {
     public static void init() {
         if (initialized) return;
         initialized = true;
-        HarnessQueryRegistry.register("geocore_screen_effects", (mc, params) -> query());
+        HarnessQueryRegistry.register("golem_screen_effects", (mc, params) -> query());
         ClientResourceReloads.register("geocore", "screen_effects", () -> {
             //? if <1.21.11 {
             Programs.reset();
@@ -66,7 +66,7 @@ public final class ScreenEffects {
 
     /**
      * Counts every composite and logs the first of each effect: the positive signal that the layer was drawn and
-     * applied. The log line is once per session; the count, read through the {@code geocore_screen_effects} harness
+     * applied. The log line is once per session; the count, read through the {@code golem_screen_effects} harness
      * query, is valid at any time.
      */
     static void report(String effect, RenderTarget layer) {
@@ -81,7 +81,7 @@ public final class ScreenEffects {
     }
 
     /**
-     * Harness query {@code geocore_screen_effects}: per effect, the composites so far and the last layer size, and the
+     * Harness query {@code golem_screen_effects}: per effect, the composites so far and the last layer size, and the
      * bloom chain's screen and level sizes. Read-only.
      */
     private static com.google.gson.JsonObject query() {

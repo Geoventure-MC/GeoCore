@@ -30,7 +30,7 @@ import java.util.Map;
 /**
  * A mod's own vertex shader that moves each vertex by a noise-texture lookup, drawn {@code SRC_ALPHA / ONE} (alpha
  * weighted additive), depth tested without writing, unculled, coloured by the vertex - into the main target or into
- * the {@link Bloom} layer. GEONTM 1.12's {@code crucible_lightning} is the user: it reads {@code noise} at the vertex's
+ * the {@link Bloom} layer. HBM 1.12's {@code crucible_lightning} is the user: it reads {@code noise} at the vertex's
  * {@code u} plus a per-particle {@code time} and offsets the position by the result <em>in the drawing object's own
  * space</em>.
  *
@@ -53,7 +53,7 @@ import java.util.Map;
  *
  * <p><b>Textured variant</b> ({@link #textured}): the same state with a second texture, {@code Sampler1}, for the
  * fragment stage, and in place of the local matrix a full parameter matrix ({@link #params}) the shader reads as it
- * likes, translation included: on 26.1 {@code TextureMat}, before 26.1 {@code LocalMat}. GEONTM 1.12's gluon beam is the
+ * likes, translation included: on 26.1 {@code TextureMat}, before 26.1 {@code LocalMat}. HBM 1.12's gluon beam is the
  * user: its vertex shaders displace each vertex in the beam's own space by noise and the time, billboard against the
  * camera, and the fragment stage samples the beam texture.
  */
@@ -107,7 +107,7 @@ public final class NoiseDisplacedRenderType {
     static {
         for (int i = 0; i < SLOTS; i++) {
             Matrix4f local = LOCAL[i];
-            LOCAL_TRANSFORMS[i] = new TextureTransform(i == 0 ? "geocore_noise_local" : "geocore_noise_local_" + i,
+            LOCAL_TRANSFORMS[i] = new TextureTransform(i == 0 ? "golem_noise_local" : "golem_noise_local_" + i,
                     () -> new Matrix4f(local));
         }
     }
@@ -116,15 +116,15 @@ public final class NoiseDisplacedRenderType {
     static {
         for (int i = 0; i < SLOTS; i++) {
             Matrix4f params = PARAMS[i];
-            PARAM_TRANSFORMS[i] = new TextureTransform("geocore_noise_params_" + i, () -> new Matrix4f(params));
+            PARAM_TRANSFORMS[i] = new TextureTransform("golem_noise_params_" + i, () -> new Matrix4f(params));
         }
     }
     //? if <26.3 {
-    private static final OutputTarget BLOOM_OUTPUT = new OutputTarget("geocore_bloom_layer", Bloom.LAYER::drawTarget);
+    private static final OutputTarget BLOOM_OUTPUT = new OutputTarget("golem_bloom_layer", Bloom.LAYER::drawTarget);
     //?}
 
     /^*
-     * The render type for {@code shaderId} ({@code namespace:name}) sampling {@code noise} as GEONTM 1.12 sampled its noise
+     * The render type for {@code shaderId} ({@code namespace:name}) sampling {@code noise} as HBM 1.12 sampled its noise
      * textures ({@link NoiseTextures}: repeat, nearest minification, linear magnification; the shader's
      * {@code texture2DLod(noise, uv, 0)} magnifies, so bilinear); {@code bloom} draws into the bloom layer instead of the
      * main target.
@@ -166,7 +166,7 @@ public final class NoiseDisplacedRenderType {
                 .withTexture("Sampler1", texture, NoiseTextures::sampler)
                 .setTextureTransform(PARAM_TRANSFORMS[slot])
                 .createRenderSetup();
-        return RenderType.create("geocore_noise_displaced_textured", setup);
+        return RenderType.create("golem_noise_displaced_textured", setup);
     }
 
     private static RenderType create(String shaderId, Identifier noise, boolean bloom, int slot) {
@@ -185,12 +185,12 @@ public final class NoiseDisplacedRenderType {
                 .setTextureTransform(LOCAL_TRANSFORMS[slot]);
         //? if >=26.3 {
         /^if (!bloom) WorldPipelines.add(pipeline);
-        RenderType type = RenderType.create("geocore_noise_displaced", setup.createRenderSetup());
+        RenderType type = RenderType.create("golem_noise_displaced", setup.createRenderSetup());
         return bloom ? Bloom.LAYER.register(type) : type;
         ^///?} else {
         if (bloom) setup.setOutputTarget(BLOOM_OUTPUT);
         else WorldPipelines.add(pipeline);
-        return RenderType.create("geocore_noise_displaced", setup.createRenderSetup());
+        return RenderType.create("golem_noise_displaced", setup.createRenderSetup());
         //?}
     }
     *///?} else {
@@ -242,7 +242,7 @@ public final class NoiseDisplacedRenderType {
     private static final class Factory extends RenderType {
         private Factory() { super(null, null, null, 0, false, false, null, null); }
 
-        private static final OutputStateShard BLOOM_OUTPUT = new OutputStateShard("geocore_bloom_layer",
+        private static final OutputStateShard BLOOM_OUTPUT = new OutputStateShard("golem_bloom_layer",
                 Bloom.LAYER::bindForDraw, () -> Minecraft.getInstance().getMainRenderTarget().bindWrite(false));
 
         private static final class NoiseTexture extends TextureStateShard {
@@ -301,7 +301,7 @@ public final class NoiseDisplacedRenderType {
                     .setCullState(NO_CULL)
                     .setWriteMaskState(COLOR_WRITE)
                     .createCompositeState(false);
-            return RenderType.create("geocore_noise_displaced_textured", DefaultVertexFormat.POSITION_TEX_COLOR,
+            return RenderType.create("golem_noise_displaced_textured", DefaultVertexFormat.POSITION_TEX_COLOR,
                     VertexFormat.Mode.QUADS, 256, false, true, state);
         }
 
@@ -314,7 +314,7 @@ public final class NoiseDisplacedRenderType {
                     .setCullState(NO_CULL)
                     .setWriteMaskState(COLOR_WRITE);
             if (bloom) state.setOutputState(BLOOM_OUTPUT);
-            RenderType type = RenderType.create("geocore_noise_displaced", DefaultVertexFormat.POSITION_TEX_COLOR,
+            RenderType type = RenderType.create("golem_noise_displaced", DefaultVertexFormat.POSITION_TEX_COLOR,
                     VertexFormat.Mode.QUADS, 256, false, true, state.createCompositeState(false));
             // the bloom variant binds the bloom layer: an empty batch must not mark it used (ScreenEffects.skipEmpty)
             return bloom ? ScreenEffects.skipEmpty(type, true) : type;

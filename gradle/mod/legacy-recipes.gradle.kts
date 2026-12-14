@@ -24,9 +24,9 @@ import groovy.json.JsonSlurper
 //   convention_namespace         the loader's convention tag namespace; default "c"
 //   loader_cooking_result_count  true where the loader patches the cooking serializer to keep a full stack
 
-fun geocoreBuild(name: String): Any? = findProperty("geocore.build.$name")
+fun golemBuild(name: String): Any? = findProperty("geocore.build.$name")
 
-val componentSmeltingType: String = geocoreBuild("legacyRecipes.componentSmeltingType")?.toString()
+val componentSmeltingType: String = golemBuild("legacyRecipes.componentSmeltingType")?.toString()
     ?: "${findProperty("mod.id")}:component_smelting"
 
 /**
@@ -53,7 +53,7 @@ val componentSmeltingType: String = geocoreBuild("legacyRecipes.componentSmeltin
  */
 fun Project.applyLegacyRecipeCompatibility(mcVersion: String, conventionNamespace: String,
                                             loaderKeepsCookingResultStack: Boolean) {
-    val resourceTasks = (geocoreBuild("resourceTasks")?.toString() ?: "processResources").split(',').map { it.trim() }
+    val resourceTasks = (golemBuild("resourceTasks")?.toString() ?: "processResources").split(',').map { it.trim() }
     tasks.withType<ProcessResources>().matching { it.name in resourceTasks }.configureEach {
         // The rewrite runs in doLast, so a changed parameter must invalidate the task's output itself.
         inputs.property("geocore.build.legacyRecipes.componentSmeltingType", componentSmeltingType)
@@ -75,7 +75,7 @@ fun Project.applyLegacyRecipeCompatibility(mcVersion: String, conventionNamespac
                 .forEach { file ->
                     @Suppress("UNCHECKED_CAST")
                     val json = JsonSlurper().parse(file) as? MutableMap<String, Any?> ?: return@forEach
-                    // A machine-table row (recipe/magic/x.json of type geontm:magic) has its own codec (geontm:magic lists
+                    // A machine-table row (recipe/magic/x.json of type hbm:magic) has its own codec (hbm:magic lists
                     // its ingredients as plain strings) and is left alone; any other recipe in a subfolder (an addon's
                     // recipe/crafting, recipe/smelting) is converted like one in the recipe folder itself.
                     if (isMachineTableRow(file, json["type"] as? String)) return@forEach
@@ -495,7 +495,7 @@ fun recipeFolderDepth(file: File): Int {
 
 /**
  * Whether [file] is a row of a mod's machine recipe table rather than a crafting or cooking recipe: it sits in a
- * subfolder of the recipe folder named like its own non-vanilla type (`recipe/magic/x.json` of type `geontm:magic`).
+ * subfolder of the recipe folder named like its own non-vanilla type (`recipe/magic/x.json` of type `hbm:magic`).
  */
 fun isMachineTableRow(file: File, type: String?): Boolean {
     if (recipeFolderDepth(file) <= 0 || type == null || type.startsWith("minecraft:")) return false

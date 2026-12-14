@@ -36,7 +36,7 @@ public final class Gradle {
                         .redirectErrorStream(true)
                         .redirectOutput(ProcessBuilder.Redirect.appendTo(log.toFile()));
                 // Gradle's own JVM must not inherit a harness port or a client heap setting.
-                builder.environment().remove("GEOCORE_HARNESS_PORT");
+                builder.environment().remove("GOLEM_HARNESS_PORT");
                 Process process = builder.start();
                 return process.waitFor();
             } catch (IOException e) {

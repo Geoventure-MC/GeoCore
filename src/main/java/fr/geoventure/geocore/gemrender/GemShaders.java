@@ -1,6 +1,6 @@
 package fr.geoventure.geocore.gemrender;
 
-import com.wf.gemrender.light.LightShaders;
+import fr.geoventure.georender.light.LightShaders;
 import fr.geoventure.geocore.Ids;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -14,7 +14,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 
 /**
  * Whether GemRender's patch of vanilla's entity cutout stages is the one the static-mesh vertex stage repeats under
- * {@code GEOCORE_GEMRENDER_LIGHTS}. Load only after {@code Instancing.isAvailable}.
+ * {@code GOLEM_GEMRENDER_LIGHTS}. Load only after {@code Instancing.isAvailable}.
  */
 public final class GemShaders {
 

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "geontm:blocks/brick_compound"
+    "all": "hbm:blocks/brick_compound"
   }
 }

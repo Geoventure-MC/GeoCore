@@ -35,7 +35,7 @@ final class GroupedModel implements UnbakedModel {
         var inherited = json.deepCopy();
         inherited.remove("fabric:type");
         inherited.remove("loader");
-        inherited.remove("geocore:loader");
+        inherited.remove("golem:loader");
         base = context.deserialize(inherited, BlockModel.class);
         this.loaderId = loaderId;
         source = Ids.parse(json.get("model").getAsString());

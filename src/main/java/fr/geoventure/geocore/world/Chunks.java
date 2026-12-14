@@ -68,7 +68,7 @@ public final class Chunks {
                     net.minecraft.server.level.TicketType.FLAG_LOADING);
     *///?} else {
     public static final TicketType<ChunkPos> LOAD_ONLY =
-            net.minecraft.server.level.TicketType.create("geocore_load_only",
+            net.minecraft.server.level.TicketType.create("golem_load_only",
                     java.util.Comparator.comparingLong(ChunkPos::toLong));
     //?}
 
@@ -101,7 +101,7 @@ public final class Chunks {
             TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION | TicketType.FLAG_KEEP_DIMENSION_ACTIVE);
     *///?} else {
     private static final TicketType<ChunkPos> TICKING =
-            TicketType.create("geocore_ticking", Comparator.comparingLong(ChunkPos::toLong));
+            TicketType.create("golem_ticking", Comparator.comparingLong(ChunkPos::toLong));
     //?}
 
     /** Radius 2 is ticket level 31 (entity-ticking), the level of a forced chunk. */
@@ -181,6 +181,14 @@ public final class Chunks {
         *///?} else {
         return holder.getTickingChunk();
         //?}
+    }
+
+    /** Runs queued chunk-system work on the server thread until none is left or {@code deadline} (nanoTime) passes. */
+    public static void runPending(ServerLevel level, long deadline) {
+        var cache = level.getChunkSource();
+        cache.runDistanceManagerUpdates();
+        boolean more = true;
+        while (more && System.nanoTime() < deadline) more = cache.pollTask();
     }
 
     /**

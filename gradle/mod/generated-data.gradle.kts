@@ -7,7 +7,7 @@
 // Parameters (gradle.properties):
 //   geocore.build.generatedData.generator  The generating task (default ":26.1-neoforge:runGenerateData"). The mod's
 //                                       26.1 NeoForge buildscript declares it: a gameTestServer run with
-//                                       -Dgeocore.data.output=<root> and -Dgeocore.data.sources=<DataSources classes>.
+//                                       -Dgolem.data.output=<root> and -Dgolem.data.sources=<DataSources classes>.
 //   geocore.build.generatedData.root       The run's output root, relative to the root project (default
 //                                       "build/generated/data").
 //
@@ -23,8 +23,8 @@ val generatedDataRoot = findProperty("geocore.build.generatedData.root")?.toStri
 
 // An authored file at a generated path would silently win over (or merge with) the generated one, so it fails the build,
 // naming the file. While a folder is being migrated to Java (its authored files kept until the generated ones are proven
-// equal), GEOCORE_GENERATED_DATA_OVERLAP=authored lets the authored copy win, with a warning; only migration tooling sets it.
-val generatedDataOverlapAllowed = System.getenv("GEOCORE_GENERATED_DATA_OVERLAP") == "authored"
+// equal), GOLEM_GENERATED_DATA_OVERLAP=authored lets the authored copy win, with a warning; only migration tooling sets it.
+val generatedDataOverlapAllowed = System.getenv("GOLEM_GENERATED_DATA_OVERLAP") == "authored"
 val generatedDataAuthored = rootProject.file("src/main/resources")
 
 // A generated tag (GeoCore TagSource) may share its path with a tag the mod declares (Dejson) or authors: both are

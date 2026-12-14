@@ -1,8 +1,11 @@
 package fr.geoventure.geocore.render;
 
 import fr.geoventure.geocore.Ids;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
@@ -21,6 +24,11 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
+//? if >=26.4 {
+/^import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.StagedVertexBuffer;
+^///?}
 *///?} else {
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -74,7 +82,7 @@ public final class Sky {
             this.celestial = celestial;
         }
 
-        /** A plain image, e.g. {@code of("geontm", "textures/misc/star_digamma.png")}. */
+        /** A plain image, e.g. {@code of("hbm", "textures/misc/star_digamma.png")}. */
         public static Texture of(String namespace, String path) {
             return new Texture(namespace, path, -1);
         }
@@ -114,6 +122,18 @@ public final class Sky {
     private final float partialTick;
     private final float celestialAngle;
     private final int moonPhase;
+    //? if >=26.4 {
+    /*private final Recording recording;
+
+    Sky(ClientLevel level, PoseStack pose, float partialTick, float celestialAngle, int moonPhase, Recording recording) {
+        this.level = level;
+        this.pose = pose;
+        this.partialTick = partialTick;
+        this.celestialAngle = celestialAngle;
+        this.moonPhase = moonPhase;
+        this.recording = recording;
+    }
+    *///?} else {
 
     Sky(ClientLevel level, PoseStack pose, float partialTick, float celestialAngle, int moonPhase) {
         this.level = level;
@@ -122,6 +142,7 @@ public final class Sky {
         this.celestialAngle = celestialAngle;
         this.moonPhase = moonPhase;
     }
+    //?}
 
     public ClientLevel level() {
         return level;
@@ -268,12 +289,12 @@ public final class Sky {
 
     /**
      * A mod's fragment shader for {@link #shaderQuads}, the stand-in for 1.7's {@code Shader.use()} around a sky quad
-     * (geontm-space's planet clouds, city lights, black-hole sun...). The file is {@code <namespace>:shaders/core/<name>.fsh},
+     * (hbm-space's planet clouds, city lights, black-hole sun...). The file is {@code <namespace>:shaders/core/<name>.fsh},
      * one file for every node, in GLSL 1.50:
      *
      * <pre>
      * #version 150
-     * #ifdef GEOCORE_SKY_UBO
+     * #ifdef GOLEM_SKY_UBO
      * layout(std140) uniform GeoCoreSkyShader { mat4 GeoCoreSkyLocal; vec4 GeoCoreSkyParams[16]; };
      * #define PARAM(i) GeoCoreSkyParams[(i) / 4][(i) % 4]
      * #else
@@ -282,13 +303,13 @@ public final class Sky {
      * #endif
      * uniform sampler2D Sampler0;    // only as many as the shader declares (up to Sampler2)
      * in vec2 texCoord0;             // 1.7 gl_TexCoord[0].xy
-     * in vec3 localPos;              // the position as submitted (1.7 gl_Vertex, geontm-space default.vert's vPosition)
+     * in vec3 localPos;              // the position as submitted (1.7 gl_Vertex, hbm-space default.vert's vPosition)
      * out vec4 fragColor;
      * </pre>
      * <p>
      * {@code PARAM(0..63)} are the call's parameters (1.7's {@code setUniform} values, an int as a float). The vertex
      * half, the matrices and the program are GeoCore's ({@code geocore:core/sky_shader} on 26.1, where
-     * {@code GEOCORE_SKY_UBO} is defined; {@code geocore:sky_shader_legacy} and a generated program JSON before). 26.3
+     * {@code GOLEM_SKY_UBO} is defined; {@code geocore:sky_shader_legacy} and a generated program JSON before). 26.3
      * compiles to SPIR-V: a mod ships a copy with explicit locations ({@code layout(location = 0) in vec2 texCoord0},
      * {@code 1} for {@code localPos}, {@code 0} out) through {@code gradle/mod/shaders-26.3.gradle.kts}.
      */
@@ -369,8 +390,13 @@ public final class Sky {
             ids[i] = texture.namespace + ":" + texture.path;
         }
         float[] block = java.util.Arrays.copyOf(params, SHADER_PARAMS);
+        //? if >=26.4 {
+        /*SkyShaders.record(recording, shader.namespace, shader.name, shader.samplers, blend, cull, shader.premultipliedAlpha, ids,
+                new Matrix4f(pose.last().pose()), block, xyzuv, quads);
+        *///?} else {
         SkyShaders.draw(shader.namespace, shader.name, shader.samplers, blend, cull, shader.premultipliedAlpha, ids, new Matrix4f(pose.last().pose()),
                 block, xyzuv, quads);
+        //?}
     }
 
     /** How many {@link #shaderQuads} draws of {@code shader} this client has made (a positive signal for tests). */
@@ -390,7 +416,7 @@ public final class Sky {
 
     private static RenderPipeline pipeline(String name, boolean textured, BlendFunction blend, VertexFormat.Mode mode) {
         RenderPipeline.Builder builder = PipelineStates.vertices(PipelineStates.blend(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
-                .withLocation("pipeline/geocore_sky_" + name)
+                .withLocation("pipeline/golem_sky_" + name)
                 .withVertexShader(Ids.parse(mode == VertexFormat.Mode.POINTS ? "geocore:core/sky_points"
                         : textured ? "core/position_tex_color" : "core/position_color"))
                 .withFragmentShader(textured ? "core/position_tex_color" : "core/position_color"), blend)
@@ -399,30 +425,30 @@ public final class Sky {
         if (textured && mode == VertexFormat.Mode.POINTS) builder.withShaderDefine("TEXTURED");
         // No depth state: neither tested nor written, as vanilla's CELESTIAL and STARS pipelines.
         if (mode == VertexFormat.Mode.POINTS) return WorldPipelines.add(builder.build());
-        return WorldPipelines.add(builder.build(), textured ? RenderPipelines.CELESTIAL : RenderPipelines.SUNRISE_SUNSET);
+        return WorldPipelines.add(builder.build(), textured ? VanillaPipelines.CELESTIAL : VanillaPipelines.SUNRISE_SUNSET);
     }
 
     private static final RenderPipeline COLOR_ALPHA = pipeline("color_alpha", false, BLEND_ALPHA);
     private static final RenderPipeline COLOR_ADDITIVE = pipeline("color_additive", false, BLEND_ADDITIVE);
     private static final RenderPipeline TEX_ALPHA = pipeline("tex_alpha", true, BLEND_ALPHA);
     private static final RenderPipeline TEX_ADDITIVE = pipeline("tex_additive", true, BLEND_ADDITIVE);
-    private static final RenderType TYPE_COLOR_ALPHA = RenderType.create("geocore_sky_color_alpha",
+    private static final RenderType TYPE_COLOR_ALPHA = RenderType.create("golem_sky_color_alpha",
             RenderSetup.builder(COLOR_ALPHA).createRenderSetup());
-    private static final RenderType TYPE_COLOR_ADDITIVE = RenderType.create("geocore_sky_color_additive",
+    private static final RenderType TYPE_COLOR_ADDITIVE = RenderType.create("golem_sky_color_additive",
             RenderSetup.builder(COLOR_ADDITIVE).createRenderSetup());
     private static final java.util.Map<String, RenderType> TEXTURED = new java.util.HashMap<>();
     private static final RenderPipeline LINE_COLOR_ALPHA = pipeline("line_color_alpha", false, BLEND_ALPHA, VertexFormat.Mode.DEBUG_LINES);
     private static final RenderPipeline LINE_COLOR_ADDITIVE = pipeline("line_color_additive", false, BLEND_ADDITIVE, VertexFormat.Mode.DEBUG_LINES);
     private static final RenderPipeline LINE_TEX_ALPHA = pipeline("line_tex_alpha", true, BLEND_ALPHA, VertexFormat.Mode.DEBUG_LINES);
     private static final RenderPipeline LINE_TEX_ADDITIVE = pipeline("line_tex_additive", true, BLEND_ADDITIVE, VertexFormat.Mode.DEBUG_LINES);
-    private static final RenderType TYPE_LINE_COLOR_ALPHA = RenderType.create("geocore_sky_line_color_alpha",
+    private static final RenderType TYPE_LINE_COLOR_ALPHA = RenderType.create("golem_sky_line_color_alpha",
             RenderSetup.builder(LINE_COLOR_ALPHA).createRenderSetup());
-    private static final RenderType TYPE_LINE_COLOR_ADDITIVE = RenderType.create("geocore_sky_line_color_additive",
+    private static final RenderType TYPE_LINE_COLOR_ADDITIVE = RenderType.create("golem_sky_line_color_additive",
             RenderSetup.builder(LINE_COLOR_ADDITIVE).createRenderSetup());
     private static final java.util.Map<String, RenderType> TEXTURED_LINES = new java.util.HashMap<>();
 
     private static RenderType texturedLines(Identifier texture, Blend blend) {
-        return TEXTURED_LINES.computeIfAbsent(blend + "|" + texture, key -> RenderType.create("geocore_sky_line_tex",
+        return TEXTURED_LINES.computeIfAbsent(blend + "|" + texture, key -> RenderType.create("golem_sky_line_tex",
                 RenderSetup.builder(blend == Blend.ALPHA ? LINE_TEX_ALPHA : LINE_TEX_ADDITIVE)
                         .withTexture("Sampler0", texture).createRenderSetup()));
     }
@@ -431,9 +457,9 @@ public final class Sky {
     private static final RenderPipeline POINT_COLOR_ADDITIVE = pipeline("point_color_additive", false, BLEND_ADDITIVE, VertexFormat.Mode.POINTS);
     private static final RenderPipeline POINT_TEX_ALPHA = pipeline("point_tex_alpha", true, BLEND_ALPHA, VertexFormat.Mode.POINTS);
     private static final RenderPipeline POINT_TEX_ADDITIVE = pipeline("point_tex_additive", true, BLEND_ADDITIVE, VertexFormat.Mode.POINTS);
-    private static final RenderType TYPE_POINT_COLOR_ALPHA = RenderType.create("geocore_sky_point_color_alpha",
+    private static final RenderType TYPE_POINT_COLOR_ALPHA = RenderType.create("golem_sky_point_color_alpha",
             RenderSetup.builder(POINT_COLOR_ALPHA).createRenderSetup());
-    private static final RenderType TYPE_POINT_COLOR_ADDITIVE = RenderType.create("geocore_sky_point_color_additive",
+    private static final RenderType TYPE_POINT_COLOR_ADDITIVE = RenderType.create("golem_sky_point_color_additive",
             RenderSetup.builder(POINT_COLOR_ADDITIVE).createRenderSetup());
     private static final Map<String, RenderType> TEXTURED_POINTS = new HashMap<>();
 
@@ -453,7 +479,7 @@ public final class Sky {
     /^* Plain images only, as with the sky's line draws. ^/
     private void drawPoints(Texture texture, Blend blend, float r, float g, float b, float a, float[] xyz) {
         var type = texture == null ? (blend == Blend.ALPHA ? TYPE_POINT_COLOR_ALPHA : TYPE_POINT_COLOR_ADDITIVE)
-                : TEXTURED_POINTS.computeIfAbsent(blend + "|" + texture.id(), key -> RenderType.create("geocore_sky_point_tex",
+                : TEXTURED_POINTS.computeIfAbsent(blend + "|" + texture.id(), key -> RenderType.create("golem_sky_point_tex",
                         RenderSetup.builder(nativePipeline(true, blend, VertexFormat.Mode.POINTS))
                                 .withTexture("Sampler0", Identifier.fromNamespaceAndPath(texture.namespace, texture.path))
                                 .createRenderSetup()));
@@ -469,7 +495,7 @@ public final class Sky {
     }
 
     private static RenderType textured(Identifier texture, Blend blend) {
-        return TEXTURED.computeIfAbsent(blend + "|" + texture, key -> RenderType.create("geocore_sky_tex",
+        return TEXTURED.computeIfAbsent(blend + "|" + texture, key -> RenderType.create("golem_sky_tex",
                 RenderSetup.builder(blend == Blend.ALPHA ? TEX_ALPHA : TEX_ADDITIVE)
                         .withTexture("Sampler0", texture).createRenderSetup()));
     }
@@ -500,8 +526,13 @@ public final class Sky {
     private void drawVertices(RenderType type, VertexFormat.Mode mode, Texture texture, float r, float g, float b, float a,
                               float[] vertices, int stride, int count, float u0, float v0, float u1, float v1) {
         var matrix = pose.last().pose();
+        //? if >=26.4 {
+        /^var builder = recording.add(texture == null ? DefaultVertexFormat.POSITION_COLOR : DefaultVertexFormat.POSITION_TEX_COLOR,
+                mode, type.prepare()::drawFromBuffer);
+        ^///?} else {
         var builder = CompatTesselator.begin(mode,
                 texture == null ? DefaultVertexFormat.POSITION_COLOR : DefaultVertexFormat.POSITION_TEX_COLOR);
+        //?}
         for (var i = 0; i < count; i++) {
             var offset = i * stride;
             var vertex = builder.addVertex(matrix, vertices[offset], vertices[offset + 1], vertices[offset + 2]);
@@ -510,12 +541,62 @@ public final class Sky {
             if (stride == 7) vertex.setColor(vertices[offset + 3], vertices[offset + 4], vertices[offset + 5], vertices[offset + 6]);
             else vertex.setColor(r, g, b, a);
         }
+        //? if <26.4 {
         var mesh = builder.build();
         if (mesh != null) Passes.draw(type, mesh);
+        //?}
     }
 
     void end() {
     }
+
+    //? if >=26.4 {
+    /^/^¹*
+     * One list of a frame's sky draws, built and uploaded before vanilla opens the sky's pass (no upload may happen while
+     * it is open) and replayed into it.
+     ¹^/
+    static final class Recording {
+        private static StagedVertexBuffer vertices;
+        private static boolean uploaded;
+        private final List<StagedVertexBuffer.Draw> meshes = new ArrayList<>();
+        private final List<BiConsumer<StagedVertexBuffer.ExecuteInfo, RenderPass>> replays = new ArrayList<>();
+
+        void clear() {
+            meshes.clear();
+            replays.clear();
+        }
+
+        /^¹* Frees the previous frame's vertices; call before the first {@link #add} of a frame. ¹^/
+        static void beginFrame() {
+            if (vertices == null) vertices = new StagedVertexBuffer(() -> "GeoCore sky", 262144);
+            vertices.endFrame();
+            uploaded = false;
+        }
+
+        VertexConsumer add(VertexFormat format, VertexFormat.Mode mode,
+                           BiConsumer<StagedVertexBuffer.ExecuteInfo, RenderPass> replay) {
+            StagedVertexBuffer.Draw mesh = vertices.appendDraw(format, mode);
+            meshes.add(mesh);
+            replays.add(replay);
+            return vertices.getVertexBuilder(mesh);
+        }
+
+        /^¹* Uploads the frame's vertices (and grows the shared index buffers) while no pass is open. ¹^/
+        static void upload() {
+            vertices.upload();
+            uploaded = true;
+        }
+
+        /^¹* Resolves each draw in the pass, as vanilla does: the shared index buffer may have grown since the upload. ¹^/
+        void replay(RenderPass pass) {
+            if (!uploaded) return;
+            for (int i = 0; i < meshes.size(); i++) {
+                StagedVertexBuffer.ExecuteInfo info = vertices.getExecuteInfo(meshes.get(i));
+                if (info != null) replays.get(i).accept(info, pass);
+            }
+        }
+    }
+    ^///?}
     *///?} else {
     private static final String TEX_SHADER = "geocore:sky_tex_color_legacy";
     private static net.minecraft.client.renderer.ShaderInstance texShader;

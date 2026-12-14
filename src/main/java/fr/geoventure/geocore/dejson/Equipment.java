@@ -14,8 +14,8 @@ import java.util.Map;
  * copies each named texture to the path those targets look up, so one declaration serves both eras.
  *
  * <pre>{@code
- * Equipment.humanoid("geontm", "steel", "geontm:steel");   // body and leggings layers
- * Equipment.of("geontm", "goggles").layer(Equipment.HUMANOID, "geontm:goggles").register();
+ * Equipment.humanoid("hbm", "steel", "hbm:steel");   // body and leggings layers
+ * Equipment.of("hbm", "goggles").layer(Equipment.HUMANOID, "hbm:goggles").register();
  * }</pre>
  */
 public final class Equipment {

@@ -20,7 +20,7 @@ import java.util.Set;
  * because each tag file is assembled from every type that named it.
  *
  * <pre>{@code
- * Damage.declare("geontm",
+ * Damage.declare("hbm",
  *         Damage.type("radiation").tags(Damage.BYPASSES_ARMOR),
  *         Damage.type("bullet_fire").projectile().tags(Damage.IS_FIRE));
  * }</pre>

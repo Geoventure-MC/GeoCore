@@ -11,8 +11,8 @@ public final class Paths {
         return Config.get().mod;
     }
 
-    public static Path geocoreCore() {
-        return Config.get().geocoreCore;
+    public static Path golemCore() {
+        return Config.get().golemCore;
     }
 
     public static Path out() {

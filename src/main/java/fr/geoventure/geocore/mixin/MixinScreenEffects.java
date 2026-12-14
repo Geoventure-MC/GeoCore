@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// GEONTM 1.12 composited its bloom and heat-distortion buffers once the first-person hand was drawn and before the
+// HBM 1.12 composited its bloom and heat-distortion buffers once the first-person hand was drawn and before the
 // GUI. That point is the end of GameRenderer.renderLevel on every supported version (the hand is its last draw).
 // Rung 1: vanilla has no callback there. Rung 2: Fabric has no hand or post-hand render event on any version;
 // Forge/NeoForge only have RenderHandEvent, which fires before each hand, and their GUI events are too late

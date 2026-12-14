@@ -17,7 +17,7 @@ public final class ForgeEntrypoint {
     public ForgeEntrypoint() {
         modBus = FMLJavaModLoadingContext.get().getModEventBus();
         GeoCore.LOG.info("GeoCore loaded on {} for MC {}", GeoCore.loader(), GeoCore.MC_VERSION);
-        fr.geoventure.geocore.registry.RegistryDump.install(); // dev only: GEOCORE_REGISTRY_DUMP=<file>
+        fr.geoventure.geocore.registry.RegistryDump.install(); // dev only: GOLEM_REGISTRY_DUMP=<file>
         fr.geoventure.geocore.world.Physics.init();
         fr.geoventure.geocore.world.RecipeTables.init();
         fr.geoventure.geocore.world.LootCounts.init();
@@ -27,6 +27,7 @@ public final class ForgeEntrypoint {
         if (Platform.isClient()) fr.geoventure.geocore.data.DataFiles.initClient();
         if (Platform.isClient()) UnbakedModels.initialize();
         if (Platform.isClient()) fr.geoventure.geocore.world.RecipeTables.initClient();
+        if (Platform.isClient()) fr.geoventure.geocore.net.GeoCoreNetwork.flushClientRegistrations();
         // Every GeoCore-based mod's registers and payloads, filled once by GeoCore (see ModEntries). Payloads wait
         // for common setup, after every mod is constructed: Forge numbers them as they are registered.
         modBus.addListener(ForgeEntrypoint::fillRegistry);

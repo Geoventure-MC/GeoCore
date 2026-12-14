@@ -40,7 +40,7 @@ public final class BiomeFeatures {
 
     /**
      * Hands every declared biome modifier not handed over yet to the loader. Idempotent; call during mod initialisation,
-     * after declaring. Each mod calls it after its own declarations (GEONTM, then an addon that declares its own).
+     * after declaring. Each mod calls it after its own declarations (HBM, then an addon that declares its own).
      */
     public static synchronized void install() {
         //? if fabric {

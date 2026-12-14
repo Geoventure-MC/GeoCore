@@ -101,8 +101,8 @@ public final class DejsonWriter {
      * missing-texture chequerboard in the world, and there is no authored file in which to notice
      * the typo. This is the only check that needs the texture tree rather than the model tree.
      *
-     * <p>{@code geontm:blocks/steel} is a sprite id, and the file it wants is
-     * {@code assets/geontm/textures/blocks/steel.png}. Only namespaces whose texture tree is in the
+     * <p>{@code hbm:blocks/steel} is a sprite id, and the file it wants is
+     * {@code assets/hbm/textures/blocks/steel.png}. Only namespaces whose texture tree is in the
      * authored root are checked. Vanilla's sprites live in the game jar and another mod's live in
      * that mod's, so dependency resources also satisfy a declaration. A consumer that ships one file under
      * {@code assets/minecraft} must not thereby make every vanilla sprite look missing.
@@ -168,7 +168,7 @@ public final class DejsonWriter {
         return files;
     }
 
-    /** {@code geontm:block/foo} in {@code models} becomes {@code assets/geontm/models/block/foo.json}. */
+    /** {@code hbm:block/foo} in {@code models} becomes {@code assets/hbm/models/block/foo.json}. */
     private static String path(String id, String folder) {
         int colon = id.indexOf(':');
         return "assets/" + id.substring(0, colon) + "/" + folder + "/" + id.substring(colon + 1) + ".json";

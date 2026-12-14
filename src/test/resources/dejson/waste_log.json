@@ -1,14 +1,14 @@
 {
   "variants": {
     "axis=y": {
-      "model": "geontm:block/waste_log"
+      "model": "hbm:block/waste_log"
     },
     "axis=z": {
-      "model": "geontm:block/waste_log",
+      "model": "hbm:block/waste_log",
       "x": 90
     },
     "axis=x": {
-      "model": "geontm:block/waste_log",
+      "model": "hbm:block/waste_log",
       "x": 90,
       "y": 90
     }

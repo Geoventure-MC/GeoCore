@@ -109,8 +109,8 @@ public final class Models {
      * irregular parents). This is for everything else, where the suffix is the blockstate's business.
      *
      * <pre>{@code
-     * Models.group().and("_off", Models.cubeAll("geontm:blocks/lamp_off"))
-     *               .and("_on",  Models.cubeAll("geontm:blocks/lamp_on"))
+     * Models.group().and("_off", Models.cubeAll("hbm:blocks/lamp_off"))
+     *               .and("_on",  Models.cubeAll("hbm:blocks/lamp_on"))
      * }</pre>
      *
      * <p>The empty suffix means the base model itself, for a blockstate that picks between
@@ -170,7 +170,7 @@ public final class Models {
      * for a block with holes in its texture, translucent for glass. Leaving it off does not fail
      * the bake; the block draws on the solid layer and its transparent pixels come out black.
      *
-     * <pre>{@code Models.renderType("minecraft:cutout", Models.cubeAll("geontm:blocks/gas_radon"))}</pre>
+     * <pre>{@code Models.renderType("minecraft:cutout", Models.cubeAll("hbm:blocks/gas_radon"))}</pre>
      */
     public static Shape renderType(String renderType, Shape shape) {
         if (renderType == null || renderType.isEmpty()) {
@@ -199,7 +199,7 @@ public final class Models {
      * vanilla would corrupt silently.
      *
      * <pre>{@code Models.display(Pose17.frames(Pose17.Klass.ITEM_RENDER_BASE),
-     *         Models.parented("minecraft:block/block", Slots.of("particle", "geontm:blocks/block_steel")))}</pre>
+     *         Models.parented("minecraft:block/block", Slots.of("particle", "hbm:blocks/block_steel")))}</pre>
      */
     public static Shape display(Map<DisplaySlot, Matrix4f> poses, Shape shape) {
         if (poses == null || poses.isEmpty()) {

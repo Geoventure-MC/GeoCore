@@ -230,7 +230,7 @@ public final class DataFiles {
     /**
      * {@code resource} (absolute, starting with {@code /}) from the owner's own jar (or classes folder). Fabric loads every mod through one class loader, so a
      * plain {@code getResource} can hand back another mod's file at the same path (an addon adding to HBM's map ships
-     * {@code data/geontm/value_maps/...} too); the copy next to the owner's code wins, the first one found otherwise.
+     * {@code data/hbm/value_maps/...} too); the copy next to the owner's code wins, the first one found otherwise.
      */
     public static java.net.URL bundled(Class<?> owner, String resource) {
         ClassLoader loader = owner.getClassLoader();

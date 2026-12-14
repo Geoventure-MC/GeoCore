@@ -30,7 +30,7 @@ import java.util.function.Function;
  * <p><b>Order.</b> Listeners run phase by phase and, within a phase, in registration order. Every hook has the
  * {@link #DEFAULT_PHASE}; a hook may declare more when created, and any mod may add its own phase (it runs after the phases that exist until ordered) and order it
  * against others with {@link #addPhaseOrdering} (for example {@code "ntmspace:atmosphere"} after
- * {@code "geontm:defaults"}). Phases are namespaced strings; an ordering that would form a cycle is rejected.
+ * {@code "hbm:defaults"}). Phases are namespaced strings; an ordering that would form a cycle is rejected.
  *
  * <p><b>Combining.</b> The hook's combiner turns the ordered listeners into one invoker of type {@code T}; it decides
  * what several answers mean (first veto wins, first non-{@link Verdict#PASS} wins, all are called, ...). Owners that

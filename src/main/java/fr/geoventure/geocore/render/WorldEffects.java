@@ -163,7 +163,7 @@ public final class WorldEffects {
             if (worldDepth == null || worldDepth.width != source.width || worldDepth.height != source.height) {
                 if (worldDepth != null) worldDepth.destroyBuffers();
                 //? if >=1.21.11 {
-                /*worldDepth = Passes.target("geocore_world_effect_depth", source.width, source.height, true);
+                /*worldDepth = Passes.target("golem_world_effect_depth", source.width, source.height, true);
                 *///?} else {
                 worldDepth = new com.mojang.blaze3d.pipeline.TextureTarget(source.width, source.height, true, false);
                 //?}

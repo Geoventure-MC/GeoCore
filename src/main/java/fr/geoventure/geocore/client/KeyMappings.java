@@ -41,7 +41,7 @@ public final class KeyMappings {
      * Declares a key mapping bound to {@code keysym} (a GLFW key code) by default.
      *
      * @param namespace    the owning mod id, used for the category id and its lang key
-     * @param translationKey the mapping's own name, e.g. {@code "key.geontm.reload"}
+     * @param translationKey the mapping's own name, e.g. {@code "key.hbm.reload"}
      * @param keysym       the default GLFW key code, or {@code InputConstants.UNKNOWN}'s value for unbound
      * @param categoryPath the category's path within {@code namespace}, e.g. {@code "weapons"}
      * @return the registered mapping, to poll with {@code isDown()}/{@code consumeClick()}

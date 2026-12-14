@@ -13,19 +13,19 @@ if (gemDir != null && gemVersion != null) {
     if (jar != null) {
         // The jar's timestamp is part of the version: Loom caches a remapped mod by coordinate, not by content.
         val version = "$gemVersion-${jar.lastModified().toString(16)}"
-        val artifact = "gemrender-$node"
-        val base = layout.buildDirectory.dir("gemrender-local").get().asFile.resolve("com/wf/gemrender/$artifact")
+        val artifact = "georender-$node"
+        val base = layout.buildDirectory.dir("gemrender-local").get().asFile.resolve("fr/geoventure/georender/$artifact")
         val folder = base.resolve(version)
         if (!folder.isDirectory) {
             base.deleteRecursively()
             folder.mkdirs()
             jar.copyTo(folder.resolve("$artifact-$version.jar"))
             folder.resolve("$artifact-$version.pom").writeText(
-                "<project><modelVersion>4.0.0</modelVersion><groupId>com.wf.gemrender</groupId>" +
+                "<project><modelVersion>4.0.0</modelVersion><groupId>fr.geoventure.georender</groupId>" +
                     "<artifactId>$artifact</artifactId><version>$version</version></project>")
         }
-        repositories.maven(layout.buildDirectory.dir("gemrender-local")) { content { includeGroup("com.wf.gemrender") } }
-        extra["geocore.gemrender.local"] = "com.wf.gemrender:$artifact:$version"
+        repositories.maven(layout.buildDirectory.dir("gemrender-local")) { content { includeGroup("fr.geoventure.georender") } }
+        extra["geocore.gemrender.local"] = "fr.geoventure.georender:$artifact:$version"
         logger.lifecycle("GemRender $gemVersion for ${project.name} from $jar")
     }
 }

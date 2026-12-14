@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Connected textures in the manner of GEONTM 1.7's {@code RenderBlocksCT}, for full-cube blocks, on every node and under
+ * Connected textures in the manner of HBM 1.7's {@code RenderBlocksCT}, for full-cube blocks, on every node and under
  * Sodium/Embeddium.
  *
  * <p>Each face is cut into four quarters. A quarter's picture is chosen from its two edge neighbours and the corner

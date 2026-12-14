@@ -95,7 +95,7 @@ public final class Launcher {
 
         public static Capture start(List<Nodes.Node> nodes, Path log) {
             List<Nodes.Node> fabric = nodes.stream().filter(Nodes.Node::fabric).toList();
-            if (!fabric.isEmpty() && Paths.geocoreCore() != null) {
+            if (!fabric.isEmpty() && Paths.golemCore() != null) {
                 // Loom refuses to remap a GeoCore jar older than its sources; build it first. `build`,
                 // not `jar`: Loom's `jar` writes a dev jar under devlibs, and the guard (and the composite
                 // build) look at the remapped jar under libs.
@@ -103,7 +103,7 @@ public final class Launcher {
                 List<String> args = new ArrayList<>();
                 for (Nodes.Node node : fabric) args.add(":" + node.name() + ":build");
                 args.addAll(List.of("-x", "test", "-q"));
-                int code = Gradle.run(Paths.geocoreCore(), log, args.toArray(String[]::new));
+                int code = Gradle.run(Paths.golemCore(), log, args.toArray(String[]::new));
                 if (code != 0) throw new HarnessException("GeoCore build failed for " + Nodes.namesOf(fabric) + "; see " + log);
             }
             System.out.println("[harness] building and capturing the client launch of " + Nodes.namesOf(nodes) + " (one Gradle run)");
@@ -161,7 +161,7 @@ public final class Launcher {
         if (!Files.exists(spec)) return false;
         try {
             long specTime = Files.getLastModifiedTime(spec).toMillis();
-            List<Path> projects = Paths.geocoreCore() == null ? List.of(Paths.mod()) : List.of(Paths.mod(), Paths.geocoreCore());
+            List<Path> projects = Paths.golemCore() == null ? List.of(Paths.mod()) : List.of(Paths.mod(), Paths.golemCore());
             for (Path project : projects) {
                 if (newerThan(project.resolve("src"), specTime) || newerThan(project.resolve("gradle"), specTime)
                         || newerThan(project.resolve("versions").resolve(node.name()), specTime)) {
@@ -287,13 +287,13 @@ public final class Launcher {
         Path run = Paths.runDir(node);
         List<String> argfile = new ArrayList<>();
         for (String arg : spec.jvmArgs()) {
-            if (arg.startsWith("-Xmx") || arg.startsWith("-Xms") || arg.startsWith("-Dgeocore.harness.")) continue;
+            if (arg.startsWith("-Xmx") || arg.startsWith("-Xms") || arg.startsWith("-Dgolem.harness.")) continue;
             argfile.add(arg);
         }
         argfile.add("-Xms" + options.initialHeap);
         argfile.add("-Xmx" + options.heap);
-        argfile.add("-Dgeocore.harness.port=" + node.port());
-        argfile.add("-Dgeocore.harness.minimize=" + !options.show);
+        argfile.add("-Dgolem.harness.port=" + node.port());
+        argfile.add("-Dgolem.harness.minimize=" + !options.show);
         argfile.add("-cp");
         argfile.add(String.join(java.io.File.pathSeparator, spec.classpath()));
         argfile.add(spec.mainClass());
@@ -328,7 +328,7 @@ public final class Launcher {
                 .redirectOutput(log.toFile());
         builder.environment().clear();
         builder.environment().putAll(spec.env());
-        builder.environment().put("GEOCORE_HARNESS_PORT", Integer.toString(node.port()));
+        builder.environment().put("GOLEM_HARNESS_PORT", Integer.toString(node.port()));
         if (options.verbose) System.out.println("[harness] " + node.name() + ": " + String.join(" ", command));
         return builder.start();
     }

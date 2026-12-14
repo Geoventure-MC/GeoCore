@@ -32,7 +32,7 @@ import net.minecraft.world.item.crafting.Ingredient;
  *   <li>{@code items}: item ids, and item tags written {@code #namespace:path}; any one matches.</li>
  *   <li>{@code components} / {@code absent_components}: exact components the stack must carry, or must not
  *       (1.7 metadata and NBT flattened into components). A number matches an integer component; a string
- *       matches a component whose codec writes that string (a registry name such as {@code geontm:water} -
+ *       matches a component whose codec writes that string (a registry name such as {@code hbm:water} -
  *       never a numeric registry id, which is not stable across saves).</li>
  *   <li>{@code fluid} + {@code fluid_amount}: a full fluid container of that fluid and amount, whatever
  *       the container, per the mod's {@link FilledContainers} dictionary (1.7 {@code getDict}). The grid
@@ -357,7 +357,11 @@ public final class ComponentIngredient {
 
     /** A display-only ordinary ingredient; the constraints remain enforced by {@link #test}. */
     public Ingredient displayIngredient() {
+        //? if >=26.4 {
+        /*if (isEmpty()) return Ingredient.of(new net.minecraft.world.level.ItemLike[0]);
+        *///?} else {
         if (isEmpty()) return Ingredient.of();
+        //?}
         if (items.size() == 1 && items.get(0).startsWith("#") && fluid.isEmpty()) {
             // A lone tag stays a lazily bound tag, so it displays correctly even before tags are loaded.
             TagKey<Item> tag = TagKey.create(

@@ -8,7 +8,7 @@ package fr.geoventure.geocore.world;
  * slot through this neutral enum so that only the small amount of code actually constructing armour
  * needs a version guard, rather than every declaration site.
  *
- * <p>26.1's extra {@code BODY} value (for wolf armour and similar) is absent: GEONTM does
+ * <p>26.1's extra {@code BODY} value (for wolf armour and similar) is absent: HBM does
  * not use it, and including it would force every consumer to handle a case one era cannot express.
  */
 public enum ArmorSlot {
