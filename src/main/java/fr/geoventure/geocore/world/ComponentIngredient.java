@@ -69,10 +69,10 @@ public final class ComponentIngredient {
             items, ints(values), absent, remainder, fluid, amount, potion, degrade, strings(values))));
 
     //? if >=1.21.1 {
-    /*public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, ComponentIngredient>
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, ComponentIngredient>
             STREAM_CODEC = net.minecraft.network.codec.StreamCodec.of(
                     (buffer, value) -> value.toNetwork(buffer), ComponentIngredient::fromNetwork);
-    *///?}
+    //?}
 
     private final List<String> items;
     private final Map<String, Integer> components;
@@ -295,7 +295,7 @@ public final class ComponentIngredient {
         if (!fluid.isEmpty()) return FilledContainers.emptied(consumed);
         if (degrade) return Ingredients.degraded(consumed);
         if (!remainder.isEmpty()) {
-            Item item = BuiltInRegistries.ITEM.get(Ids.parse(remainder));
+            Item item = BuiltInRegistries.ITEM.getValue(Ids.parse(remainder));
             return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
         }
         return Compat.craftingRemainder(consumed);
@@ -314,7 +314,7 @@ public final class ComponentIngredient {
             } else if (!potion.isEmpty()) {
                 stacks.add(Ingredients.potionStack(entry, potion));
             } else {
-                Item item = BuiltInRegistries.ITEM.get(Ids.parse(entry));
+                Item item = BuiltInRegistries.ITEM.getValue(Ids.parse(entry));
                 if (item != Items.AIR) stacks.add(withComponents(new ItemStack(item)));
             }
         }
@@ -338,22 +338,22 @@ public final class ComponentIngredient {
     }
 
     //? if >=1.21.11 {
-    /*/^* The viewer slot: the stacks carrying the required components where there are any, else {@link #displayIngredient}. ^/
+    /** The viewer slot: the stacks carrying the required components where there are any, else {@link #displayIngredient}. */
     public net.minecraft.world.item.crafting.display.SlotDisplay slotDisplay() {
         if (!hasDisplayComponents()) return displayIngredient().display();
         List<net.minecraft.world.item.crafting.display.SlotDisplay> slots = displayStacks().stream()
                 .map(stack -> (net.minecraft.world.item.crafting.display.SlotDisplay)
                         new net.minecraft.world.item.crafting.display.SlotDisplay.ItemStackSlotDisplay(
                                 //? if >=26.1 {
-                                /^fr.geoventure.geocore.world.StackTemplate.fromNonEmptyStack(stack)))
-                                ^///?} else {
-                                stack))
-                                //?}
+                                net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(stack)))
+                                //?} else {
+                                /*stack))
+                                *///?}
                 .toList();
         if (slots.isEmpty()) return displayIngredient().display();
         return slots.size() == 1 ? slots.get(0) : new net.minecraft.world.item.crafting.display.SlotDisplay.Composite(slots);
     }
-    *///?}
+    //?}
 
     /** A display-only ordinary ingredient; the constraints remain enforced by {@link #test}. */
     public Ingredient displayIngredient() {
@@ -367,15 +367,15 @@ public final class ComponentIngredient {
             TagKey<Item> tag = TagKey.create(
                     Registries.ITEM, Ids.parse(items.get(0).substring(1)));
             //? if >=1.21.11 {
-            /*java.util.Optional<net.minecraft.core.HolderSet.Named<Item>> set =
+            java.util.Optional<net.minecraft.core.HolderSet.Named<Item>> set =
                     net.minecraft.core.registries.BuiltInRegistries.ITEM.get(tag);
             if (set.isPresent()) return Ingredient.of(set.get());
-            *///?} else {
-            return Ingredient.of(tag);
-            //?}
+            //?} else {
+            /*return Ingredient.of(tag);
+            *///?}
         }
         //? if >=1.21.11 {
-        /*// 26.1 decodes recipes before item components are bound: no ItemStack may be built here for a plain
+        // 26.1 decodes recipes before item components are bound: no ItemStack may be built here for a plain
         // item or tag (ComponentSmeltingRecipe calls this from its constructor). Only a fluid ingredient needs
         // the dictionary's example stacks, and that is asked for after load (placement info, displays).
         List<Item> display = new ArrayList<>();
@@ -386,16 +386,16 @@ public final class ComponentIngredient {
             if (entry.startsWith("#")) {
                 display.addAll(Ingredients.tagItems(entry.substring(1)));
             } else {
-                Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Ids.parse(entry));
+                Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Ids.parse(entry));
                 if (item != Items.AIR) display.add(item);
             }
         }
         if (display.isEmpty()) display.add(Items.BARRIER);
         return Ingredient.of(display.stream().distinct());
-        *///?} else {
-        List<ItemStack> stacks = displayStacks();
+        //?} else {
+        /*List<ItemStack> stacks = displayStacks();
         if (stacks.isEmpty()) stacks = List.of(new ItemStack(Items.BARRIER));
         return Ingredient.of(stacks.toArray(ItemStack[]::new));
-        //?}
+        *///?}
     }
 }

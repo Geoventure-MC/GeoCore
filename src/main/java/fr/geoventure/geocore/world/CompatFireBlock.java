@@ -46,15 +46,15 @@ public abstract class CompatFireBlock extends BaseFireBlock {
     protected void onEntityInside(BlockState state, Level level, BlockPos pos, Entity entity) {}
 
     //? if >=1.21.11 {
-    /*@Override
+    @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity,
                              net.minecraft.world.entity.InsideBlockEffectApplier effects, boolean precise) {
         onEntityInside(state, level, pos, entity);
     }
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         onEntityInside(state, level, pos, entity);
     }
-    //?}
+    *///?}
 }

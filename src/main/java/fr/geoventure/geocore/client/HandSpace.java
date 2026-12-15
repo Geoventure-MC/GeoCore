@@ -31,9 +31,9 @@ public final class HandSpace {
     public static void enterCameraSpace(PoseStack pose) {
         pose.setIdentity();
         //? if >=1.21.11 {
-        /*if (!ShaderPacks.inUse()) Poses.rotate(pose, Minecraft.getInstance().gameRenderer.getMainCamera().rotation());
-        *///?} else if >=1.21 {
-        /*pose.mulPose(new org.joml.Matrix4f(com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrix()).invert());
+        if (!ShaderPacks.inUse()) Poses.rotate(pose, Minecraft.getInstance().gameRenderer.mainCamera().rotation());
+        //?} else if >=1.21 {
+        /*pose.mulPose(new org.joml.Matrix4f(com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrixCopy()).invert());
         *///?}
     }
 }

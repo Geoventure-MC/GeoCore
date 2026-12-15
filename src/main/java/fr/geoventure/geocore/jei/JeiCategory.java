@@ -23,10 +23,10 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 //? if >=1.21.11 {
-/*import net.minecraft.client.gui.GuiGraphics;
-*///?} else {
-import net.minecraft.client.gui.GuiGraphics;
-//?}
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+//?} else {
+/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+*///?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -79,10 +79,10 @@ final class JeiCategory<T> extends AbstractRecipeCategory<T> {
     @Override
     public void draw(T recipe, IRecipeSlotsView slots,
             //? if >=1.21.11 {
-            /*GuiGraphics graphics,
-            *///?} else {
-            GuiGraphics graphics,
-            //?}
+            GuiGraphicsExtractor graphics,
+            //?} else {
+            /*GuiGraphicsExtractor graphics,
+            *///?}
             double mouseX, double mouseY) {
         category.draw(recipe, graphics, mouseX, mouseY);
     }
@@ -187,10 +187,10 @@ final class JeiCategory<T> extends AbstractRecipeCategory<T> {
         @Override
         public void render(
                 //? if >=1.21.11 {
-                /*GuiGraphics graphics,
-                *///?} else {
-                GuiGraphics graphics,
-                //?}
+                GuiGraphicsExtractor graphics,
+                //?} else {
+                /*GuiGraphicsExtractor graphics,
+                *///?}
                 F fluid) {
             ItemStack icon = icon(fluid);
             GuiDraw.item(graphics, icon, 0, 0);
@@ -218,10 +218,10 @@ final class JeiCategory<T> extends AbstractRecipeCategory<T> {
             @Override
             public void draw(
                     //? if >=1.21.11 {
-                    /*GuiGraphics graphics,
-                    *///?} else {
-                    GuiGraphics graphics,
-                    //?}
+                    GuiGraphicsExtractor graphics,
+                    //?} else {
+                    /*GuiGraphicsExtractor graphics,
+                    *///?}
                     int x, int y) {
                 drawable.draw(graphics, x, y);
             }

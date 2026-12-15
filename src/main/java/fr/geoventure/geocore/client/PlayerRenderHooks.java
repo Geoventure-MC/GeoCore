@@ -17,12 +17,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 //? if >=1.21.11 {
-/*import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-*///?}
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+//?}
 //? if neoforge && >=1.21.11 {
-/*import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
-*///?}
+//?}
 
 /** Frame bindings keep player model and layer callbacks attached to the same rendered player. */
 public final class PlayerRenderHooks {
@@ -42,8 +42,8 @@ public final class PlayerRenderHooks {
         if (flightEventsInstalled) return;
         flightEventsInstalled = true;
         //? if neoforge && >=1.21.11 {
-        /*NeoForge.EVENT_BUS.addListener((RenderPlayerEvent.Pre<?> event) -> applyFlightState(event.getRenderState()));
-        *///?}
+        NeoForge.EVENT_BUS.addListener((RenderPlayerEvent.Pre<?> event) -> applyFlightState(event.getRenderState()));
+        //?}
     }
 
     private static final fr.geoventure.geocore.hook.Hook<Predicate<Player>> HIDDEN =
@@ -61,20 +61,20 @@ public final class PlayerRenderHooks {
         if (hideEventsInstalled) return;
         hideEventsInstalled = true;
         //? if neoforge && >=1.21.11 {
-        /*NeoForge.EVENT_BUS.addListener((RenderPlayerEvent.Pre<?> event) -> {
+        NeoForge.EVENT_BUS.addListener((RenderPlayerEvent.Pre<?> event) -> {
             if (isHidden(playerForState(event.getRenderState()))) event.setCanceled(true);
         });
-        *///?} elif neoforge {
+        //?} elif neoforge {
         /*net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre event) -> {
                     if (isHidden(event.getEntity())) event.setCanceled(true);
                 });
         *///?} elif forge {
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+        /*net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 (net.minecraftforge.client.event.RenderPlayerEvent.Pre event) -> {
                     if (isHidden(event.getEntity())) event.setCanceled(true);
                 });
-        //?}
+        *///?}
     }
 
     /** Fabric has no player render event; {@code MixinPlayerRenderHide} asks this. */
@@ -83,7 +83,7 @@ public final class PlayerRenderHooks {
     }
 
     //? if >=1.21.11 {
-    /*public static void applyFlightState(AvatarRenderState state) {
+    public static void applyFlightState(AvatarRenderState state) {
         var player = playerForState(state);
         if (player != null && FLIGHT_POSES.invoker().test(player)) {
             state.isFallFlying = true;
@@ -91,7 +91,7 @@ public final class PlayerRenderHooks {
             state.shouldApplyFlyingYRot = false;
         }
     }
-    *///?}
+    //?}
 
     public static void applyFlightRotation(Player player, PoseStack pose) {
         if (FLIGHT_POSES.invoker().test(player))
@@ -115,8 +115,8 @@ public final class PlayerRenderHooks {
         if (player == null) return;
         // 26.1's setupAnim locks the head at -45 degrees for a fall-flying state; older nodes only get the root rotation
         //? if <1.21.11 {
-        if (FLIGHT_POSES.invoker().test(player)) model.head.xRot = -(float) Math.PI / 4F;
-        //?}
+        /*if (FLIGHT_POSES.invoker().test(player)) model.head.xRot = -(float) Math.PI / 4F;
+        *///?}
         if (!MODEL.isEmpty()) {
             HumanoidPose parts = new HumanoidPose(model, player.isCrouching(),
                     player.isBaby(), player.isInvisible(), player);
@@ -125,8 +125,8 @@ public final class PlayerRenderHooks {
         // Below 26.1 the hat is a sibling, not a child of the head. PlayerModel copies the other
         // skin layers after HumanoidModel.setupAnim returns.
         //? if <1.21.11 {
-        model.hat.copyFrom(model.head);
-        //?}
+        /*model.hat.copyFrom(model.head);
+        *///?}
     }
     // Render states are frame-scoped. Weak keys cover skipped renderer paths without pinning a player or
     // a frame indefinitely, while allowing every attached HBM layer to read the same player binding.

@@ -14,16 +14,16 @@ public abstract class SliderButton extends AbstractSliderButton {
     protected void onReleased() {}
 
     //? if >=1.21.11 {
-    /*@Override
+    @Override
     public void onRelease(net.minecraft.client.input.MouseButtonEvent event) {
         super.onRelease(event);
         onReleased();
     }
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     public void onRelease(double mouseX, double mouseY) {
         super.onRelease(mouseX, mouseY);
         onReleased();
     }
-    //?}
+    *///?}
 }

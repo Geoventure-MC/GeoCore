@@ -18,7 +18,7 @@ public interface CompatBonemealableBlock extends BonemealableBlock {
     boolean canBonemeal(LevelReader level, BlockPos pos, BlockState state);
 
     //? if >=26.3 {
-    /*/^* Vanilla's 26.2 shape, kept so implementers need not name 26.3's {@code BonemealSource}. ^/
+    /** Vanilla's 26.2 shape, kept so implementers need not name 26.3's {@code BonemealSource}. */
     boolean isBonemealSuccess(net.minecraft.world.level.Level level, net.minecraft.util.RandomSource random, BlockPos pos,
                               BlockState state);
 
@@ -42,15 +42,15 @@ public interface CompatBonemealableBlock extends BonemealableBlock {
                                  BlockPos pos, BlockState state, net.minecraft.world.level.block.BonemealSource source) {
         performBonemeal(level, random, pos, state);
     }
-    *///?} elif >=1.21.1 {
+    //?} elif >=1.21.1 {
     /*@Override
     default boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return canBonemeal(level, pos, state);
     }
     *///?} else {
-    @Override
+    /*@Override
     default boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
         return canBonemeal(level, pos, state);
     }
-    //?}
+    *///?}
 }

@@ -20,9 +20,9 @@ final class HarnessWorld {
 
     /** In a world with a player, no loading overlay and no loading screen, and the local chunk present. */
     static boolean inWorld(Minecraft minecraft) {
-        if (minecraft.level == null || minecraft.player == null || minecraft.getOverlay() != null) return false;
-        if (minecraft.screen != null) {
-            String name = minecraft.screen.getClass().getSimpleName();
+        if (minecraft.level == null || minecraft.player == null || minecraft.gui.overlay() != null) return false;
+        if (minecraft.gui.screen() != null) {
+            String name = minecraft.gui.screen().getClass().getSimpleName();
             if (name.contains("Loading") || name.contains("Receiving") || name.contains("Progress")
                     || name.contains("Connect")) return false;
         }
@@ -32,44 +32,44 @@ final class HarnessWorld {
     static void leave(Minecraft minecraft) {
         if (minecraft.level == null) return;
         //? if >=1.21.11 {
-        /*minecraft.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE);
-        *///?} elif >=1.21 {
+        minecraft.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE);
+        //?} elif >=1.21 {
         /*minecraft.level.disconnect();
         minecraft.disconnect();
-        minecraft.setScreen(new TitleScreen());
+        minecraft.gui.setScreen(new TitleScreen());
         *///?} else {
-        minecraft.level.disconnect();
+        /*minecraft.level.disconnect();
         minecraft.clearLevel();
-        minecraft.setScreen(new TitleScreen());
-        //?}
+        minecraft.gui.setScreen(new TitleScreen());
+        *///?}
     }
 
     static void join(Minecraft minecraft, String name) {
         //? if >=1.21 {
-        /*minecraft.createWorldOpenFlows().openWorld(name, () -> minecraft.setScreen(new TitleScreen()));
-        *///?} else {
-        minecraft.createWorldOpenFlows().loadLevel(new TitleScreen(), name);
-        //?}
+        minecraft.createWorldOpenFlows().openWorld(name, () -> minecraft.gui.setScreen(new TitleScreen()));
+        //?} else {
+        /*minecraft.createWorldOpenFlows().loadLevel(new TitleScreen(), name);
+        *///?}
     }
 
     /** Connects to a dedicated server through vanilla's connect screen. */
     static void joinServer(Minecraft minecraft, String host, int port) {
         String address = host + ":" + port;
         //? if >=1.21 {
-        /*ServerData data = new ServerData("harness", address, ServerData.Type.OTHER);
+        ServerData data = new ServerData("harness", address, ServerData.Type.OTHER);
         ConnectScreen.startConnecting(new TitleScreen(), minecraft, ServerAddress.parseString(address), data, false, null);
-        *///?} else {
-        ServerData data = new ServerData("harness", address, false);
+        //?} else {
+        /*ServerData data = new ServerData("harness", address, false);
         ConnectScreen.startConnecting(new TitleScreen(), minecraft, ServerAddress.parseString(address), data, false);
-        //?}
+        *///?}
     }
 
     /** Pending that resolves once the client is in a world (or errors when it returns to a menu). */
     static HarnessServer.Pending untilInWorld(long startNanos) {
         return minecraft -> {
             if (inWorld(minecraft)) return Json.ok();
-            if (System.nanoTime() - startNanos > 2_000_000_000L && minecraft.level == null && minecraft.getOverlay() == null
-                    && minecraft.screen instanceof TitleScreen) {
+            if (System.nanoTime() - startNanos > 2_000_000_000L && minecraft.level == null && minecraft.gui.overlay() == null
+                    && minecraft.gui.screen() instanceof TitleScreen) {
                 return Json.error("returned to the title screen without joining");
             }
             return null;
@@ -109,26 +109,26 @@ final class HarnessWorld {
                 if (!opened) {
                     // Never start under a loading overlay: vanilla's world-load loop spins until the
                     // overlay is gone, and it cannot go while that loop holds the client thread.
-                    if (mc.getOverlay() != null) return null;
+                    if (mc.gui.overlay() != null) return null;
                     opened = true;
                     //? if >=1.21.11 {
-                    /*CreateWorldScreen.openFresh(mc, () -> mc.setScreen(new TitleScreen()));
-                    *///?} else {
-                    CreateWorldScreen.openFresh(mc, new TitleScreen());
-                    //?}
+                    CreateWorldScreen.openFresh(mc, () -> mc.gui.setScreen(new TitleScreen()));
+                    //?} else {
+                    /*CreateWorldScreen.openFresh(mc, new TitleScreen());
+                    *///?}
                     return null;
                 }
                 if (!submitted) {
-                    if (!(mc.screen instanceof CreateWorldScreen screen)) return null;
+                    if (!(mc.gui.screen() instanceof CreateWorldScreen screen)) return null;
                     WorldCreationUiState state = screen.getUiState();
                     state.setName(name);
                     state.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
                     state.setDifficulty(Difficulty.PEACEFUL);
                     //? if >=1.21 {
-                    /*state.setAllowCommands(true);
-                    *///?} else {
-                    state.setAllowCheats(true);
-                    //?}
+                    state.setAllowCommands(true);
+                    //?} else {
+                    /*state.setAllowCheats(true);
+                    *///?}
                     var wanted = seeded ? WorldPresets.NORMAL : WorldPresets.FLAT;
                     WorldCreationUiState.WorldTypeEntry preset = null;
                     for (WorldCreationUiState.WorldTypeEntry entry : state.getNormalPresetList()) {

@@ -17,23 +17,23 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.EmptyLootItem;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 //? if >=26.3 {
-/*import net.minecraft.world.level.storage.loot.entries.UniformContainerBase;
-*///?} else {
-import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
-//?}
+import net.minecraft.world.level.storage.loot.entries.UniformContainerBase;
+//?} else {
+/*import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
+*///?}
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 //? if >=26.3 {
-/*import net.minecraft.core.Holder;
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
-*///?} else {
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+//?} else {
+/*import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
-//?}
+*///?}
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -101,10 +101,10 @@ public final class ChestLoot {
         // a count of 0 is an empty stack, which Fabric passes on and NeoForge drops; a chest skips it either way
         Consumer<ItemStack> sink = stack -> { if (!stack.isEmpty()) stacks.add(stack); };
         //? if >=1.20.5 {
-        /*table(level, table).getRandomItemsRaw(context.create(java.util.Optional.empty()), sink);
-        *///?} else {
-        table(level, table).getRandomItemsRaw(context.create(null), sink);
-        //?}
+        table(level, table).getRandomItemsRaw(context.create(java.util.Optional.empty()), sink);
+        //?} else {
+        /*table(level, table).getRandomItemsRaw(context.create(null), sink);
+        *///?}
         return stacks;
     }
 
@@ -115,11 +115,11 @@ public final class ChestLoot {
 
     static LootTable table(ServerLevel level, String table) {
         //? if >=1.20.5 {
-        /*return level.getServer().reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(
+        return level.getServer().reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(
                 net.minecraft.core.registries.Registries.LOOT_TABLE, Ids.parse(table)));
-        *///?} else {
-        return level.getServer().getLootData().getLootTable(Ids.parse(table));
-        //?}
+        //?} else {
+        /*return level.getServer().getLootData().getLootTable(Ids.parse(table));
+        *///?}
     }
 
     private static LootParams chestParams(ServerLevel level, Vec3 origin) {
@@ -138,10 +138,10 @@ public final class ChestLoot {
         LootPool.Builder pool = LootPool.lootPool().setRolls(range(injection.rollsMin, injection.rollsMax));
         for (Entry entry : injection.entries) {
             //? if >=26.3 {
-            /*UniformContainerBase.Builder<?> item = LootItem.lootTableItem(entry.item.get()).setWeight(entry.weight);
-            *///?} else {
-            LootPoolSingletonContainer.Builder<?> item = LootItem.lootTableItem(entry.item.get()).setWeight(entry.weight);
-            //?}
+            UniformContainerBase.Builder<?> item = LootItem.lootTableItem(entry.item.get()).setWeight(entry.weight);
+            //?} else {
+            /*LootPoolSingletonContainer.Builder<?> item = LootItem.lootTableItem(entry.item.get()).setWeight(entry.weight);
+            *///?}
             if (entry.min != 1 || entry.max != 1) item.apply(SetItemCountFunction.setCount(range(entry.min, entry.max)));
             pool.add(item);
         }
@@ -153,28 +153,28 @@ public final class ChestLoot {
     }
 
     //? if >=26.3 {
-    /*/^* A uniform float rounded to an int, as a range rolled before 26.3 split numbers into ints and floats. ^/
+    /** A uniform float rounded to an int, as a range rolled before 26.3 split numbers into ints and floats. */
     private static Holder<ContextIntProvider> range(int min, int max) {
         return min == max ? ContextIntProviders.exactly(min)
                 : ContextIntProviders.fromFloat(ContextFloatProviders.round(ContextFloatProviders.between(min, max)));
     }
-    *///?} else {
-    private static NumberProvider range(int min, int max) {
+    //?} else {
+    /*private static NumberProvider range(int min, int max) {
         return min == max ? ConstantValue.exactly(min) : UniformGenerator.between(min, max);
     }
-    //?}
+    *///?}
 
     private static void hook() {
         //? if neoforge {
-        /*net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.event.LootTableLoadEvent event) ->
                         apply(event.getName().toString(), pool -> event.getTable().addPool(pool.build())));
-        *///?}
+        //?}
         //? if forge {
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+        /*net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 (net.minecraftforge.event.LootTableLoadEvent event) ->
                         apply(event.getName().toString(), pool -> event.getTable().addPool(pool.build())));
-        //?}
+        *///?}
         //? if fabric && >=1.20.5 {
         /*net.fabricmc.fabric.api.loot.v3.LootTableEvents.MODIFY.register((key, builder, source, registries) ->
                 apply(Ids.keyId(key).toString(), builder::withPool));

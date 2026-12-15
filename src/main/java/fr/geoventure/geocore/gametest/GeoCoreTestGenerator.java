@@ -2,13 +2,13 @@ package fr.geoventure.geocore.gametest;
 
 //? if <1.21.11 {
 
-import fr.geoventure.geocore.platform.ModEntries;
+/*import fr.geoventure.geocore.platform.ModEntries;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.TestFunction;
 
 import java.util.Collection;
 
-/**
+/^*
  * The one hook this era offers for tests that are not static annotated methods.
  *
  * <p>Before 1.21.4 a test is discovered by reflection: a {@code @GameTest} method on a registered class.
@@ -18,7 +18,7 @@ import java.util.Collection;
  *
  * <p>Public with a public constructor: the framework reflects over this class, and Fabric instantiates a
  * {@code fabric-gametest} entrypoint, so a mod can name it there after its own suite class.
- */
+ ^/
 public final class GeoCoreTestGenerator {
 
     public GeoCoreTestGenerator() {}
@@ -27,9 +27,9 @@ public final class GeoCoreTestGenerator {
     public static Collection<TestFunction> generate() {
         // Fabric calls this from its own main entrypoint, which may run before GeoCore's has declared any suite.
         //? if fabric {
-        /*ModEntries.ensureDeclared();
-        *///?}
+        /^ModEntries.ensureDeclared();
+        ^///?}
         return GameTests.pending();
     }
 }
-//?}
+*///?}

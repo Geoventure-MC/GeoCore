@@ -19,10 +19,10 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 //? if >=26.3 {
-/*import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
-*///?} else {
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
-//?}
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
+//?} else {
+/*import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+*///?}
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -37,10 +37,10 @@ public final class EntityLoot {
     private EntityLoot() {}
 
     //? if >=26.3 {
-    /*public record Looting(int factor, int add, boolean playerOnly) implements ContextIntProvider {
-    *///?} else {
-    public record Looting(int factor, int add, boolean playerOnly) implements NumberProvider {
-    //?}
+    public record Looting(int factor, int add, boolean playerOnly) implements ContextIntProvider {
+    //?} else {
+    /*public record Looting(int factor, int add, boolean playerOnly) implements NumberProvider {
+    *///?}
 
         public static final MapCodec<Looting> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.INT.optionalFieldOf("factor", 1).forGetter(Looting::factor),
@@ -52,9 +52,9 @@ public final class EntityLoot {
         /*private static final net.minecraft.world.level.storage.loot.providers.number.LootNumberProviderType TYPE =
                 new net.minecraft.world.level.storage.loot.providers.number.LootNumberProviderType(CODEC);
         *///?} elif <1.20.5 {
-        private static final net.minecraft.world.level.storage.loot.providers.number.LootNumberProviderType TYPE =
+        /*private static final net.minecraft.world.level.storage.loot.providers.number.LootNumberProviderType TYPE =
                 new net.minecraft.world.level.storage.loot.providers.number.LootNumberProviderType(new LootJson<>(CODEC));
-        //?}
+        *///?}
 
         private int value(LootContext context) {
             Entity killer = killer(context);
@@ -63,7 +63,7 @@ public final class EntityLoot {
         }
 
         //? if >=26.3 {
-        /*@Override
+        @Override
         public int getIntUnsafe(LootContext context) {
             return value(context);
         }
@@ -75,12 +75,12 @@ public final class EntityLoot {
         public MapCodec<? extends ContextIntProvider> codec() {
             return CODEC;
         }
-        *///?} else {
-        @Override
+        //?} else {
+        /*@Override
         public float getFloat(LootContext context) {
             return value(context);
         }
-        //?}
+        *///?}
 
         //? if >=26.1 && <26.3 {
         /*@Override
@@ -88,11 +88,11 @@ public final class EntityLoot {
             return CODEC;
         }
         *///?} elif <26.1 {
-        @Override
+        /*@Override
         public net.minecraft.world.level.storage.loot.providers.number.LootNumberProviderType getType() {
             return TYPE;
         }
-        //?}
+        *///?}
     }
 
     /** Registers {@code geocore:looting}; a mod whose tables use it calls this during construction. */
@@ -100,12 +100,12 @@ public final class EntityLoot {
         if (registered) return;
         registered = true;
         //? if >=26.3 {
-        /*DeferredRegister.create(() -> Registries.CONTEXT_INT_PROVIDER_TYPE, GeoCore.MOD_ID).register("looting", () -> Looting.CODEC);
-        *///?} elif >=26.1 {
+        DeferredRegister.create(() -> Registries.CONTEXT_INT_PROVIDER_TYPE, GeoCore.MOD_ID).register("looting", () -> Looting.CODEC);
+        //?} elif >=26.1 {
         /*DeferredRegister.create(() -> Registries.LOOT_NUMBER_PROVIDER_TYPE, GeoCore.MOD_ID).register("looting", () -> Looting.CODEC);
         *///?} else {
-        DeferredRegister.create(() -> Registries.LOOT_NUMBER_PROVIDER_TYPE, GeoCore.MOD_ID).register("looting", () -> Looting.TYPE);
-        //?}
+        /*DeferredRegister.create(() -> Registries.LOOT_NUMBER_PROVIDER_TYPE, GeoCore.MOD_ID).register("looting", () -> Looting.TYPE);
+        *///?}
     }
 
     /** Rolls the entity loot table {@code table} for {@code victim} killed by {@code source}, {@code player} credited. */
@@ -116,27 +116,27 @@ public final class EntityLoot {
                 .withParameter(LootContextParams.ORIGIN, victim.position())
                 .withParameter(LootContextParams.DAMAGE_SOURCE, source);
         //? if >=1.20.5 {
-        /*params.withOptionalParameter(LootContextParams.ATTACKING_ENTITY, source.getEntity())
+        params.withOptionalParameter(LootContextParams.ATTACKING_ENTITY, source.getEntity())
                 .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, source.getDirectEntity());
-        *///?} else {
-        params.withOptionalParameter(LootContextParams.KILLER_ENTITY, source.getEntity())
+        //?} else {
+        /*params.withOptionalParameter(LootContextParams.KILLER_ENTITY, source.getEntity())
                 .withOptionalParameter(LootContextParams.DIRECT_KILLER_ENTITY, source.getDirectEntity());
-        //?}
+        *///?}
         if (player != null) params.withParameter(LootContextParams.LAST_DAMAGE_PLAYER, player).withLuck(player.getLuck());
         return new ArrayList<>(ChestLoot.table(level, table).getRandomItems(params.create(LootContextParamSets.ENTITY)));
     }
 
     private static @Nullable Entity killer(LootContext context) {
         //? if >=1.21.11 {
-        /*//? if >=26.3 {
-        /^return context.getOptional(LootContextParams.ATTACKING_ENTITY);
-        ^///?} else {
-        return context.getOptionalParameter(LootContextParams.ATTACKING_ENTITY);
-        //?}
-        *///?} elif >=1.20.5 {
+        //? if >=26.3 {
+        return context.getOptional(LootContextParams.ATTACKING_ENTITY);
+        //?} else {
+        /*return context.getOptionalParameter(LootContextParams.ATTACKING_ENTITY);
+        *///?}
+        //?} elif >=1.20.5 {
         /*return context.getParamOrNull(LootContextParams.ATTACKING_ENTITY);
         *///?} else {
-        return context.getParamOrNull(LootContextParams.KILLER_ENTITY);
-        //?}
+        /*return context.getParamOrNull(LootContextParams.KILLER_ENTITY);
+        *///?}
     }
 }

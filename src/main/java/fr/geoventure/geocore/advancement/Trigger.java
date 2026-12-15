@@ -53,22 +53,22 @@ public final class Trigger {
         Impl impl = new Impl(Ids.of(namespace, path));
         // 1.20.1: CriteriaTriggers' table is a plain HashMap, and Forge constructs mods in parallel.
         //? if >=1.20.5 {
-        /*TYPES.computeIfAbsent(namespace, ns -> fr.geoventure.geocore.registry.DeferredRegister.create(
+        TYPES.computeIfAbsent(namespace, ns -> fr.geoventure.geocore.registry.DeferredRegister.create(
                 net.minecraft.core.registries.Registries.TRIGGER_TYPE, ns)).register(path, () -> impl);
-        *///?} else {
-        synchronized (net.minecraft.advancements.CriteriaTriggers.class) {
-            net.minecraft.advancements.CriteriaTriggers.register(impl);
+        //?} else {
+        /*synchronized (net.minecraft.advancements.triggers.CriteriaTriggers.class) {
+            net.minecraft.advancements.triggers.CriteriaTriggers.register(impl);
         }
-        //?}
+        *///?}
         Trigger trigger = new Trigger(id, impl);
         BY_ID.put(id, trigger);
         return trigger;
     }
 
     //? if >=1.20.5 {
-    /*private static final Map<String, fr.geoventure.geocore.registry.DeferredRegister<net.minecraft.advancements.CriterionTrigger<?>>> TYPES =
+    private static final Map<String, fr.geoventure.geocore.registry.DeferredRegister<net.minecraft.advancements.triggers.CriterionTrigger<?>>> TYPES =
             new ConcurrentHashMap<>();
-    *///?}
+    //?}
 
     /** The trigger's id, e.g. {@code hbm:detonation}. */
     public String id() {
@@ -109,7 +109,7 @@ public final class Trigger {
     }
 
     //? if >=1.21.11 {
-    /*private static final class Impl extends net.minecraft.advancements.criterion.SimpleCriterionTrigger<Impl.Instance> {
+    private static final class Impl extends net.minecraft.advancements.triggers.SimpleCriterionTrigger<Impl.Instance> {
 
         Impl(Object id) {}
 
@@ -123,32 +123,32 @@ public final class Trigger {
         }
 
         //? if >=26.3 {
-        /^record Instance(java.util.Optional<net.minecraft.core.Holder<net.minecraft.world.level.storage.loot.predicates.LootItemCondition>> player,
-        ^///?} else {
-        record Instance(java.util.Optional<net.minecraft.advancements.criterion.ContextAwarePredicate> player,
-        //?}
+        record Instance(java.util.Optional<net.minecraft.core.Holder<net.minecraft.world.level.storage.loot.predicates.LootItemCondition>> player,
+        //?} else {
+        /*record Instance(java.util.Optional<net.minecraft.advancements.predicates.ContextAwarePredicate> player,
+        *///?}
                         List<String> kinds,
-                        java.util.Optional<net.minecraft.advancements.criterion.ItemPredicate> item,
-                        java.util.Optional<net.minecraft.advancements.criterion.MinMaxBounds.Doubles> value)
-                implements net.minecraft.advancements.criterion.SimpleCriterionTrigger.SimpleInstance {
+                        java.util.Optional<net.minecraft.advancements.predicates.ItemPredicate> item,
+                        java.util.Optional<net.minecraft.advancements.predicates.MinMaxBounds.Doubles> value)
+                implements net.minecraft.advancements.triggers.SimpleCriterionTrigger.SimpleInstance {
 
             static final com.mojang.serialization.Codec<Instance> CODEC =
                     com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
                             //? if >=26.3 {
-                            /^com.mojang.serialization.Codec.withAlternative(
+                            com.mojang.serialization.Codec.withAlternative(
                                     net.minecraft.world.level.storage.loot.predicates.LootItemCondition.CODEC,
-                                    net.minecraft.advancements.criterion.EntityPredicate.CODEC,
-                                    net.minecraft.advancements.criterion.EntityPredicate::wrap)
+                                    net.minecraft.advancements.predicates.entity.EntityPredicate.CODEC,
+                                    net.minecraft.advancements.predicates.entity.EntityPredicate::wrap)
                                     .optionalFieldOf("player").forGetter(Instance::player),
-                            ^///?} else {
-                            net.minecraft.advancements.criterion.EntityPredicate.ADVANCEMENT_CODEC
+                            //?} else {
+                            /*net.minecraft.advancements.predicates.entity.EntityPredicate.ADVANCEMENT_CODEC
                                     .optionalFieldOf("player").forGetter(Instance::player),
-                            //?}
+                            *///?}
                             com.mojang.serialization.Codec.STRING.listOf()
                                     .optionalFieldOf("kinds", List.of()).forGetter(Instance::kinds),
-                            net.minecraft.advancements.criterion.ItemPredicate.CODEC
+                            net.minecraft.advancements.predicates.ItemPredicate.CODEC
                                     .optionalFieldOf("item").forGetter(Instance::item),
-                            net.minecraft.advancements.criterion.MinMaxBounds.Doubles.CODEC
+                            net.minecraft.advancements.predicates.MinMaxBounds.Doubles.CODEC
                                     .optionalFieldOf("value").forGetter(Instance::value)
                     ).apply(i, Instance::new));
 
@@ -159,7 +159,7 @@ public final class Trigger {
             }
         }
     }
-    *///?} elif >=1.20.5 {
+    //?} elif >=1.20.5 {
     /*private static final class Impl extends net.minecraft.advancements.critereon.SimpleCriterionTrigger<Impl.Instance> {
 
         Impl(Object id) {}
@@ -199,7 +199,7 @@ public final class Trigger {
         }
     }
     *///?} else {
-    private static final class Impl
+    /*private static final class Impl
             extends net.minecraft.advancements.critereon.SimpleCriterionTrigger<Impl.Instance> {
 
         private final net.minecraft.resources.ResourceLocation id;
@@ -267,5 +267,5 @@ public final class Trigger {
             }
         }
     }
-    //?}
+    *///?}
 }

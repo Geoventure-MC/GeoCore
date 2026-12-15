@@ -57,7 +57,7 @@ public final class ScriptsPlugin implements KubeJSPlugin {
     }
 }
 *///?} elif kubejs {
-import fr.geoventure.geocore.platform.ModEntries;
+/*import fr.geoventure.geocore.platform.ModEntries;
 import fr.geoventure.geocore.script.Scripts;
 import dev.latvian.mods.kubejs.KubeJSPlugin;
 import dev.latvian.mods.kubejs.recipe.schema.RegisterRecipeSchemasEvent;
@@ -96,4 +96,4 @@ public final class ScriptsPlugin extends KubeJSPlugin {
         LegacyTableSchemas.register(event);
     }
 }
-//?}
+*///?}

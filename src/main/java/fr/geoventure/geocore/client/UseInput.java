@@ -32,7 +32,7 @@ public final class UseInput {
 
     private static Capture active() {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.level == null || minecraft.screen != null) return null;
+        if (minecraft.player == null || minecraft.level == null || minecraft.gui.screen() != null) return null;
         for (Capture capture : CAPTURES) {
             if (capture.guard().getAsBoolean()) return capture;
         }
@@ -70,21 +70,21 @@ public final class UseInput {
                         : net.minecraft.world.InteractionResultHolder.pass(player.getItemInHand(hand)));
         ^///?}
         *///?} elif neoforge {
-        /*net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered event) -> {
                     if (event.isUseItem() && active() != null) {
                         event.setCanceled(true);
                         event.setSwingHand(false);
                     }
                 });
-        *///?} elif forge {
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+        //?} elif forge {
+        /*net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 (net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered event) -> {
                     if (event.isUseItem() && active() != null) {
                         event.setCanceled(true);
                         event.setSwingHand(false);
                     }
                 });
-        //?}
+        *///?}
     }
 }

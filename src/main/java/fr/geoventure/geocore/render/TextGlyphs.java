@@ -114,8 +114,8 @@ final class TextGlyphs {
             if (style != this.style) {
                 if (style.isObfuscated() || style.isUnderlined() || style.isStrikethrough()) return refuse("an effect");
                 //? if >=1.21.11 {
-                /*if (style.getShadowColor() != null) return refuse("a shadow colour");
-                *///?}
+                if (style.getShadowColor() != null) return refuse("a shadow colour");
+                //?}
                 TextColor color = style.getColor();
                 int requested = argb & 0xFF000000 | (color != null ? color.getValue() : argb) & 0xFFFFFF;
                 if (!tinted(requested, 0) || shadow && !tinted(requested, 1)) {
@@ -152,16 +152,16 @@ final class TextGlyphs {
     /** Shadows then text as one pass each before 1.21.11; from 1.21.11 each glyph's shadow right before it. */
     private static void emit(int count, float y, boolean shadow, TextQuads.Sink sink) {
         //? if >=1.21.11 {
-        /*for (int i = 0; i < count; i++) {
+        for (int i = 0; i < count; i++) {
             if (shadow) quads(run[i].shadow, run[i], runX[i], y, runShadow[i], sink);
             quads(run[i].main, run[i], runX[i], y, runMain[i], sink);
         }
-        *///?} else {
-        if (shadow) {
+        //?} else {
+        /*if (shadow) {
             for (int i = 0; i < count; i++) quads(run[i].shadow, run[i], runX[i], y, runShadow[i], sink);
         }
         for (int i = 0; i < count; i++) quads(run[i].main, run[i], runX[i], y, runMain[i], sink);
-        //?}
+        *///?}
     }
 
     /** Each corner is the pen plus its exact offset, then less the bold thickness last, as vanilla subtracts it. */

@@ -16,36 +16,36 @@ import org.jspecify.annotations.Nullable;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 //? if >=1.21.11 {
-/*import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.gui.render.state.GuiElementRenderState;
+import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.resources.Identifier;
-*///?} else {
-import com.mojang.blaze3d.systems.RenderSystem;
+//?} else {
+/*import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 //? if >=1.21 {
-/*import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-*///?}
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+//?}
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
-//?}
+*///?}
 
 /**
  * Anti-aliased rounded boxes, lines and arcs from a signed-distance shader, which also draws vanilla's fills and text
@@ -64,85 +64,85 @@ public final class GuiShapes {
     /** Normal.z per kind. The normal is stored as a byte, so the shader reads them with thresholds between. */
     private static final float BOX = 0F, ARC = 0.5F, WHOLE = 1F, SPRITE = -0.25F, PLAIN = -0.5F, GLYPH = -1F;
     //? if >=1.21.11 {
-    /*/^* Textures a batch samples: a GUI element has one, so another starts a new batch and blits stay vanilla's. ^/
+    /** Textures a batch samples: a GUI element has one, so another starts a new batch and blits stay vanilla's. */
     private static final int SLOTS = 1;
     private static final Map<String, Identifier> IDS = new HashMap<>();
-    *///?} else {
-    /** Sampler units a batch binds its textures to: 0, 1 and 3 to 7, as 2 is the lightmap. */
+    //?} else {
+    /*/^* Sampler units a batch binds its textures to: 0, 1 and 3 to 7, as 2 is the lightmap. ^/
     private static final int[] UNITS = {0, 1, 3, 4, 5, 6, 7};
     private static final int SLOTS = UNITS.length;
-    //?}
+    *///?}
     private static final AtomicLong DRAWS = new AtomicLong(), BATCHES = new AtomicLong();
 
     //? if >=1.21.11 {
-    /*private static final RenderPipeline PIPELINE = guiPipeline("pipeline/gui_rounded_rect", false);
+    private static final RenderPipeline PIPELINE = guiPipeline("pipeline/gui_rounded_rect", false);
     private static final RenderPipeline GLYPH_PIPELINE = guiPipeline("pipeline/gui_shapes_glyphs", true);
     private static final RenderPipeline WORLD_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.vertices(
-            PipelineStates.blend(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+            PipelineStates.blend(RenderPipeline.builder(fr.geoventure.geocore.render.PipelineStates.MATRICES_PROJECTION_SNIPPET)
                     .withLocation(Ids.of("geocore", "pipeline/ui_rounded_rect"))
                     .withVertexShader(Ids.parse("geocore:core/golem_ui_rounded_rect"))
                     .withFragmentShader(Ids.parse("geocore:core/golem_ui_rounded_rect")), BlendFunction.TRANSLUCENT),
-            DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS), PipelineStates.Depth.LESS_OR_EQUAL, false)
+            DefaultVertexFormat.ENTITY, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS), PipelineStates.Depth.LESS_OR_EQUAL, false)
             .withCull(false).build());
     private static final RenderType WORLD_TYPE = RenderType.create("golem_ui_rounded_rect",
             RenderSetup.builder(WORLD_PIPELINE).createRenderSetup());
-    *///?} else {
-    private static ShaderInstance legacyShader;
+    //?} else {
+    /*private static ShaderInstance legacyShader;
     private static ShaderInstance worldShader;
     private static boolean reloadRegistered;
     private static RenderType worldType;
-    //?}
+    *///?}
 
     private GuiShapes() {}
 
     //? if >=1.21.11 {
-    /*/^* {@code glyphs} adds the font sheet and, before 26.2, where GUI text stopped reading it, the lightmap. ^/
+    /** {@code glyphs} adds the font sheet and, before 26.2, where GUI text stopped reading it, the lightmap. */
     private static RenderPipeline guiPipeline(String location, boolean glyphs) {
-        RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+        RenderPipeline.Builder builder = RenderPipeline.builder(fr.geoventure.geocore.render.PipelineStates.MATRICES_PROJECTION_SNIPPET)
                 .withLocation(Ids.of("geocore", location))
                 .withVertexShader(Ids.parse("geocore:core/golem_gui_rounded_rect"))
                 .withFragmentShader(Ids.parse("geocore:core/golem_gui_rounded_rect"));
         if (glyphs) {
-            builder.withShaderDefine("GLYPHS").withSampler("Sampler0");
+            builder.withShaderDefine("GLYPHS").withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0);
             //? if <26.2 {
-            builder.withShaderDefine("GLYPH_LIGHTMAP").withSampler("Sampler2");
-            //?}
+            /*builder.withShaderDefine("GLYPH_LIGHTMAP").withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER2);
+            *///?}
         }
         return PipelineStates.depthOf(PipelineStates.vertices(PipelineStates.blend(builder, BlendFunction.TRANSLUCENT),
-                DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS), VanillaPipelines.GUI).withCull(false).build();
+                DefaultVertexFormat.ENTITY, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS), VanillaPipelines.GUI).withCull(false).build();
     }
 
-    /^* The sheet as vanilla's GUI glyphs bind it: point-sampled, clamped, with the lightmap before 26.2. ^/
+    /** The sheet as vanilla's GUI glyphs bind it: point-sampled, clamped, with the lightmap before 26.2. */
     private static TextureSetup glyphTextures(String sheet) {
         GpuTextureView view = TextureHandles.view(Ids.parse(sheet));
         //? if >=26.2 {
-        /^return TextureSetup.singleTexture(view, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-        ^///?} else {
-        return TextureSetup.singleTextureWithLightmap(view,
+        return TextureSetup.singleTexture(view, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+        //?} else {
+        /*return TextureSetup.singleTextureWithLightmap(view,
                 RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-        //?}
+        *///?}
     }
-    *///?}
+    //?}
 
     /** Records shapes for {@code graphics} to draw together; see {@link Batch}. */
-    public static Batch batch(GuiGraphics graphics) {
+    public static Batch batch(GuiGraphicsExtractor graphics) {
         return new Batch(graphics);
     }
 
     /** {@link Batch#roundedRect}, drawn at once. */
-    public static void roundedRect(GuiGraphics graphics, float x0, float y0, float x1, float y1, float[] radii,
+    public static void roundedRect(GuiGraphicsExtractor graphics, float x0, float y0, float x1, float y1, float[] radii,
                                    int top, int bottom, float strokeWidth, int strokeColor) {
         batch(graphics).roundedRect(x0, y0, x1, y1, radii, top, bottom, strokeWidth, strokeColor).end();
     }
 
     /** {@link Batch#line}, drawn at once. */
-    public static void line(GuiGraphics graphics, float x0, float y0, float x1, float y1, float width,
+    public static void line(GuiGraphicsExtractor graphics, float x0, float y0, float x1, float y1, float width,
                             boolean round, int argb) {
         batch(graphics).line(x0, y0, x1, y1, width, round, argb).end();
     }
 
     /** {@link Batch#arc}, drawn at once. */
-    public static void arc(GuiGraphics graphics, float cx, float cy, float outer, float inner, float start,
+    public static void arc(GuiGraphicsExtractor graphics, float cx, float cy, float outer, float inner, float start,
                            float sweep, int argb) {
         batch(graphics).arc(cx, cy, outer, inner, start, sweep, argb).end();
     }
@@ -160,28 +160,28 @@ public final class GuiShapes {
         private static final ArrayDeque<int[]> SPARE = new ArrayDeque<>();
         private static final int SPARES = 4;
         //? if <1.21.11 {
-        /** Vertex buffers of ended batches; a batch writes its own, so it never waits on the shared tesselator. */
+        /*/^* Vertex buffers of ended batches; a batch writes its own, so it never waits on the shared tesselator. ^/
         //? if >=1.21 {
-        /*private static final ArrayDeque<ByteBufferBuilder> SPARE_BUFFERS = new ArrayDeque<>();
-        *///?} else {
-        private static final ArrayDeque<BufferBuilder> SPARE_BUFFERS = new ArrayDeque<>();
-        //?}
-        //?}
+        private static final ArrayDeque<ByteBufferBuilder> SPARE_BUFFERS = new ArrayDeque<>();
+        //?} else {
+        /^private static final ArrayDeque<BufferBuilder> SPARE_BUFFERS = new ArrayDeque<>();
+        ^///?}
+        *///?}
         /** One text's vertices (x, y, z, u, v), colours and per-quad sheets, held until every sheet is known. */
         private static float[] glyphs = new float[5 * 256];
         private static int[] glyphColors = new int[256];
         private static String[] glyphSheets = new String[64];
         private static boolean[] glyphReds = new boolean[64];
 
-        private final GuiGraphics graphics;
+        private final GuiGraphicsExtractor graphics;
         private int[] data = NONE;
         private int vertices;
         //? if <1.21.11 {
-        private @Nullable BufferBuilder builder;
+        /*private @Nullable BufferBuilder builder;
         //? if >=1.21 {
-        /*private @Nullable ByteBufferBuilder memory;
-        *///?}
+        private @Nullable ByteBufferBuilder memory;
         //?}
+        *///?}
         private float minX, minY, maxX, maxY;
         private float cx, cy, cos, sin, normal, shape;
         private int overlay, light;
@@ -198,7 +198,7 @@ public final class GuiShapes {
         private @Nullable String replaySheet;
         private float replaySlot;
 
-        private Batch(GuiGraphics graphics) {
+        private Batch(GuiGraphicsExtractor graphics) {
             this.graphics = graphics;
         }
 
@@ -295,11 +295,11 @@ public final class GuiShapes {
         public Batch texture(String texture, int x, int y, int width, int height, float u0, float v0, float u1,
                              float v1, int textureWidth, int textureHeight, int color) {
             //? if >=1.21.11 {
-            /*end();
+            end();
             GuiDraw.blitUv(graphics, IDS.computeIfAbsent(texture, Ids::parse), x, y, width, height, u0, v0, u1, v1,
                     textureWidth, textureHeight, false, color);
-            *///?} else {
-            int sourceWidth = Math.max(1, Math.round((u1 - u0) * textureWidth));
+            //?} else {
+            /*int sourceWidth = Math.max(1, Math.round((u1 - u0) * textureWidth));
             int sourceHeight = Math.max(1, Math.round((v1 - v0) * textureHeight));
             float uOffset = u0 * textureWidth, vOffset = v0 * textureHeight;
             float minU = (uOffset + 0.0F) / (float) textureWidth;
@@ -312,7 +312,7 @@ public final class GuiShapes {
             put(x, y + height, 0F, minU, maxV, color, 0, 0, slot, 0F, SPRITE);
             put(x + width, y + height, 0F, maxU, maxV, color, 0, 0, slot, 0F, SPRITE);
             put(x + width, y, 0F, maxU, minV, color, 0, 0, slot, 0F, SPRITE);
-            //?}
+            *///?}
             return this;
         }
 
@@ -368,11 +368,11 @@ public final class GuiShapes {
             }
             BATCHES.incrementAndGet();
             //? if >=1.21.11 {
-            /*//? if neoforge {
-            /^ScreenRectangle scissor = graphics.peekScissorStack();
-            ^///?} else {
-            ScreenRectangle scissor = graphics.scissorStack.peek();
-            //?}
+            //? if neoforge {
+            ScreenRectangle scissor = graphics.peekScissorStack();
+            //?} else {
+            /*ScreenRectangle scissor = graphics.scissorStack.peek();
+            *///?}
             int left = (int) Math.floor(minX), top = (int) Math.floor(minY);
             ScreenRectangle area = new ScreenRectangle(left, top, (int) Math.ceil(maxX) - left + 1,
                     (int) Math.ceil(maxY) - top + 1);
@@ -382,16 +382,16 @@ public final class GuiShapes {
                     plain ? TextureSetup.noTexture() : glyphTextures(slots[0]), scissor,
                     scissor != null ? scissor.intersection(area) : area);
             //? if neoforge {
-            /^graphics.submitGuiElementRenderState(state);
-            ^///?} else {
-            //? if >=26.1 {
-            /^graphics.guiRenderState.addGuiElement(state);
-            ^///?} else {
-            graphics.guiRenderState.submitGuiElement(state);
-            //?}
-            //?}
-            *///?} else {
-            graphics.flush();
+            graphics.submitGuiElementRenderState(state);
+            //?} else {
+            /*//? if >=26.1 {
+            graphics.guiRenderState.addGuiElement(state);
+            //?} else {
+            /^graphics.guiRenderState.submitGuiElement(state);
+            ^///?}
+            *///?}
+            //?} else {
+            /*graphics.flush();
             ShaderInstance shader = legacyShader();
             RenderSystem.setShader(() -> shader);
             boolean glyphs = false;
@@ -408,18 +408,18 @@ public final class GuiShapes {
             RenderSystem.defaultBlendFunc();
             RenderSystem.enableDepthTest();
             //? if >=1.21 {
-            /*BufferUploader.drawWithShader(builder.buildOrThrow());
+            BufferUploader.drawWithShader(builder.buildOrThrow());
             if (SPARE_BUFFERS.size() < SPARES) SPARE_BUFFERS.push(memory);
             else memory.close();
             memory = null;
-            *///?} else {
-            BufferUploader.drawWithShader(builder.end());
+            //?} else {
+            /^BufferUploader.drawWithShader(builder.end());
             if (SPARE_BUFFERS.size() < SPARES) SPARE_BUFFERS.push(builder);
-            //?}
+            ^///?}
             builder = null;
             RenderSystem.disableBlend();
             if (glyphs) Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
-            //?}
+            *///?}
             vertices = 0;
             slotCount = 0;
             replaySheet = null;
@@ -471,7 +471,7 @@ public final class GuiShapes {
         private void put(float x, float y, float z, float u, float v, int color, int overlay, int light, float nx,
                          float ny, float nz) {
             //? if >=1.21.11 {
-            /*graphics.pose().transformPosition(x, y, planar);
+            graphics.pose().transformPosition(x, y, planar);
             float px = planar.x, py = planar.y;
             if (vertices == 0) {
                 minX = maxX = px;
@@ -498,31 +498,31 @@ public final class GuiShapes {
             data[i + 8] = color;
             data[i + 9] = overlay;
             data[i + 10] = light;
-            *///?} else {
-            graphics.pose().last().pose().transformPosition(x, y, z, spatial);
+            //?} else {
+            /*graphics.pose().last().pose().transformPosition(x, y, z, spatial);
             if (builder == null) start();
             vertices++;
             //? if >=1.21 {
-            /*builder.addVertex(spatial.x, spatial.y, spatial.z, color, u, v, overlay, light, nx, ny, nz);
-            *///?} else {
-            builder.vertex(spatial.x, spatial.y, spatial.z, (color >> 16 & 0xFF) / 255F, (color >> 8 & 0xFF) / 255F,
+            builder.addVertex(spatial.x, spatial.y, spatial.z, color, u, v, overlay, light, nx, ny, nz);
+            //?} else {
+            /^builder.vertex(spatial.x, spatial.y, spatial.z, (color >> 16 & 0xFF) / 255F, (color >> 8 & 0xFF) / 255F,
                     (color & 0xFF) / 255F, (color >>> 24) / 255F, u, v, overlay, light, nx, ny, nz);
-            //?}
-            //?}
+            ^///?}
+            *///?}
         }
 
         //? if <1.21.11 {
-        /** Opens the batch's own vertex buffer, which keeps the memory earlier batches grew. */
+        /*/^* Opens the batch's own vertex buffer, which keeps the memory earlier batches grew. ^/
         private void start() {
             //? if >=1.21 {
-            /*memory = SPARE_BUFFERS.isEmpty() ? new ByteBufferBuilder(256 * 36) : SPARE_BUFFERS.pop();
-            builder = new BufferBuilder(memory, VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
-            *///?} else {
-            builder = SPARE_BUFFERS.isEmpty() ? new BufferBuilder(256 * 36) : SPARE_BUFFERS.pop();
-            builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
-            //?}
+            memory = SPARE_BUFFERS.isEmpty() ? new ByteBufferBuilder(256 * 36) : SPARE_BUFFERS.pop();
+            builder = new BufferBuilder(memory, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, DefaultVertexFormat.ENTITY);
+            //?} else {
+            /^builder = SPARE_BUFFERS.isEmpty() ? new BufferBuilder(256 * 36) : SPARE_BUFFERS.pop();
+            builder.begin(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, DefaultVertexFormat.ENTITY);
+            ^///?}
         }
-        //?}
+        *///?}
     }
 
     /** A texture slot as Normal.x carries it: over 16, half a step up so the stored byte floors to the slot. */
@@ -531,7 +531,7 @@ public final class GuiShapes {
     }
 
     //? if >=1.21.11 {
-    /*/^* Writes a batch's vertices, whose positions have been through the pose already. ^/
+    /** Writes a batch's vertices, whose positions have been through the pose already. */
     private static void emit(VertexConsumer consumer, int[] data, int vertices) {
         for (int i = 0; i < vertices * Batch.STRIDE; i += Batch.STRIDE) {
             float x = Float.intBitsToFloat(data[i]), y = Float.intBitsToFloat(data[i + 1]);
@@ -542,7 +542,7 @@ public final class GuiShapes {
             consumer.addVertex(x, y, z, data[i + 8], u, v, data[i + 9], data[i + 10], nx, ny, nz);
         }
     }
-    *///?}
+    //?}
 
     /**
      * Depth-tested, unculled, unsorted and not writing depth, so shapes and the layers over them keep the order they
@@ -550,11 +550,11 @@ public final class GuiShapes {
      */
     public static RenderType worldType() {
         //? if >=1.21.11 {
-        /*return WORLD_TYPE;
-        *///?} else {
-        if (worldType == null) worldType = WorldType.create();
+        return WORLD_TYPE;
+        //?} else {
+        /*if (worldType == null) worldType = WorldType.create();
         return worldType;
-        //?}
+        *///?}
     }
 
     /**
@@ -681,12 +681,12 @@ public final class GuiShapes {
     private static void worldVertex(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float u, float v,
                                     int color, int overlay, int light, float normalX, float normalY, float shape) {
         //? if >=1.21 {
-        /*buffer.addVertex(pose, x, y, 0F).setColor(color).setUv(u, v).setOverlay(overlay).setLight(light)
+        buffer.addVertex(pose, x, y, 0F).setColor(color).setUv(u, v).setOverlay(overlay).setLight(light)
                 .setNormal(normalX, normalY, shape);
-        *///?} else {
-        buffer.vertex(pose.pose(), x, y, 0F).color(color).uv(u, v).overlayCoords(overlay).uv2(light)
+        //?} else {
+        /*buffer.vertex(pose.pose(), x, y, 0F).color(color).uv(u, v).overlayCoords(overlay).uv2(light)
                 .normal(normalX, normalY, shape).endVertex();
-        //?}
+        *///?}
     }
 
     public static long draws() {
@@ -746,14 +746,14 @@ public final class GuiShapes {
     }
 
     //? if >=1.21.11 {
-    /*private record State(int[] data, int vertices, RenderPipeline renderPipeline, TextureSetup textureSetup,
+    private record State(int[] data, int vertices, RenderPipeline renderPipeline, TextureSetup textureSetup,
                          ScreenRectangle scissorArea, ScreenRectangle bounds) implements GuiElementRenderState {
         //? if >=26.4 {
-        /^@Override
+        /*@Override
         public net.minecraft.client.gui.GuiPipeline pipeline() {
             return GuiPipelines.of(renderPipeline);
         }
-        ^///?} else {
+        *///?} else {
         @Override
         public RenderPipeline pipeline() {
             return renderPipeline;
@@ -765,8 +765,8 @@ public final class GuiShapes {
             emit(consumer, data, vertices);
         }
     }
-    *///?} else {
-    private static ShaderInstance legacyShader() {
+    //?} else {
+    /*private static ShaderInstance legacyShader() {
         if (!reloadRegistered) {
             reloadRegistered = true;
             fr.geoventure.geocore.client.ClientResourceReloads.register("geocore", "gui_shapes", () -> {
@@ -779,7 +779,7 @@ public final class GuiShapes {
         if (legacyShader == null) {
             try {
                 legacyShader = ShaderLoader.load(Minecraft.getInstance().getResourceManager(),
-                        "geocore:gui_rounded_rect_legacy", DefaultVertexFormat.NEW_ENTITY);
+                        "geocore:gui_rounded_rect_legacy", DefaultVertexFormat.ENTITY);
             } catch (java.io.IOException exception) {
                 throw new IllegalStateException("Could not load the GUI rounded-rectangle shader", exception);
             }
@@ -792,7 +792,7 @@ public final class GuiShapes {
         if (worldShader == null) {
             try {
                 worldShader = ShaderLoader.load(Minecraft.getInstance().getResourceManager(),
-                        "geocore:ui_rounded_rect_legacy", DefaultVertexFormat.NEW_ENTITY);
+                        "geocore:ui_rounded_rect_legacy", DefaultVertexFormat.ENTITY);
             } catch (java.io.IOException exception) {
                 throw new IllegalStateException("Could not load the world rounded-rectangle shader", exception);
             }
@@ -800,12 +800,12 @@ public final class GuiShapes {
         return worldShader;
     }
 
-    /** The state shards are protected on {@code RenderType}, hence the subclass. */
+    /^* The state shards are protected on {@code RenderType}, hence the subclass. ^/
     private static final class WorldType extends RenderType {
         private WorldType() { super(null, null, null, 0, false, false, null, null); }
 
         static RenderType create() {
-            return RenderType.create("golem_ui_rounded_rect", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256,
+            return RenderType.create("golem_ui_rounded_rect", DefaultVertexFormat.ENTITY, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, 256,
                     false, false, CompositeState.builder()
                             .setShaderState(new ShaderStateShard(GuiShapes::worldShader))
                             .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
@@ -814,5 +814,5 @@ public final class GuiShapes {
                             .createCompositeState(false));
         }
     }
-    //?}
+    *///?}
 }

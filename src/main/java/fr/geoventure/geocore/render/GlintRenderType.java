@@ -1,9 +1,9 @@
 package fr.geoventure.geocore.render;
 
 //? if >=1.21.11 {
-/*import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -11,15 +11,15 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 
 import java.util.function.Function;
-*///?} else {
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
+//?} else {
+/*import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.Util;
 
 import java.util.function.Function;
-//?}
+*///?}
 
 /**
  * The item glint over a texture of the caller's choosing, with the caller's own UVs: the glint shader, depth
@@ -43,15 +43,15 @@ public final class GlintRenderType {
     private GlintRenderType() {}
 
     //? if >=1.21.11 {
-    /*private static final RenderPipeline ADDITIVE = WorldPipelines.add(PipelineStates.depthOf(PipelineStates.vertices(PipelineStates.blend(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET,
-                    RenderPipelines.FOG_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
+    private static final RenderPipeline ADDITIVE = WorldPipelines.add(PipelineStates.depthOf(PipelineStates.vertices(PipelineStates.blend(RenderPipeline.builder(fr.geoventure.geocore.render.PipelineStates.MATRICES_PROJECTION_SNIPPET,
+                    fr.geoventure.geocore.render.PipelineStates.FOG_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
             .withLocation("pipeline/golem_glint_additive")
             .withVertexShader("core/glint")
             .withFragmentShader("core/glint")
-            .withSampler("Sampler0")
+            .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0)
             .withCull(false), BlendFunction.ADDITIVE)
             , com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX,
-                    VertexFormat.Mode.QUADS), RenderPipelines.GLINT)
+                    com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS), RenderPipelines.GLINT)
             .build(), RenderPipelines.GLINT);
 
     private static final Function<Identifier, RenderType> GLINT = Util.memoize(texture ->
@@ -65,14 +65,14 @@ public final class GlintRenderType {
     public static RenderType of(Identifier texture, boolean additive) {
         return (additive ? ADDITIVE_GLINT : GLINT).apply(texture);
     }
-    *///?} else {
-    /** {@code create} and the state shards are protected on {@code RenderType}, hence the subclass. */
+    //?} else {
+    /*/^* {@code create} and the state shards are protected on {@code RenderType}, hence the subclass. ^/
     private static final class Factory extends RenderType {
         private Factory() { super(null, null, null, 0, false, false, null, null); }
 
         static RenderType glint(ResourceLocation texture, boolean additive) {
             return create(additive ? "golem_glint_additive" : "golem_glint", DefaultVertexFormat.POSITION_TEX,
-                    VertexFormat.Mode.QUADS, 256, false, false,
+                    com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, 256, false, false,
                     CompositeState.builder()
                             .setShaderState(RENDERTYPE_GLINT_SHADER)
                             .setTextureState(new TextureStateShard(texture, true, false))
@@ -90,5 +90,5 @@ public final class GlintRenderType {
     public static RenderType of(ResourceLocation texture, boolean additive) {
         return (additive ? ADDITIVE_GLINT : GLINT).apply(texture);
     }
-    //?}
+    *///?}
 }

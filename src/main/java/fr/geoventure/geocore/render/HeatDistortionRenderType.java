@@ -1,24 +1,24 @@
 package fr.geoventure.geocore.render;
 
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 //? if >=1.21.11 {
-/*import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
-import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-*///?} else {
-import com.mojang.blaze3d.platform.GlStateManager;
+//?} else {
+/*import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderStateShard;
@@ -27,7 +27,7 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import java.io.IOException;
-//?}
+*///?}
 
 /**
  * Scene-sampling render type for the jetpack heat shimmer.
@@ -59,10 +59,10 @@ public final class HeatDistortionRenderType {
         HeatDistortionRenderType.pipelineId = pipelineId;
         HeatDistortionRenderType.shaderId = shaderId;
         //? if >=1.21.11 {
-        /*RenderTypes.clear();
-        *///?} else {
-        clear();
-        //?}
+        RenderTypes.clear();
+        //?} else {
+        /*clear();
+        *///?}
         registerReloads();
         resetScene();
     }
@@ -94,23 +94,23 @@ public final class HeatDistortionRenderType {
     private static final double MODERN_TIME_RANGE = 16_384.0D;
 
     //? if >=1.21.11 {
-    /*//? if >=26.2 {
-    /^private static final com.mojang.blaze3d.vertex.VertexFormat HEAT_FORMAT =
-            com.mojang.blaze3d.vertex.VertexFormat.builder(0)
-                    .addAttribute("Position", com.mojang.blaze3d.GpuFormat.RGB32_FLOAT)
-                    .addAttribute("UV0", com.mojang.blaze3d.GpuFormat.RG32_FLOAT)
-                    .addAttribute("Color", com.mojang.blaze3d.GpuFormat.RGBA8_UNORM)
-                    .addAttribute("UV1", com.mojang.blaze3d.GpuFormat.RG16_SINT)
+    //? if >=26.2 {
+    private static final com.mojang.renderpearl.api.vertex.VertexFormat HEAT_FORMAT =
+            com.mojang.renderpearl.api.vertex.VertexFormat.builder(0)
+                    .addAttribute("Position", com.mojang.renderpearl.api.GpuFormat.RGB32_FLOAT)
+                    .addAttribute("UV0", com.mojang.renderpearl.api.GpuFormat.RG32_FLOAT)
+                    .addAttribute("Color", com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM)
+                    .addAttribute("UV1", com.mojang.renderpearl.api.GpuFormat.RG16_SINT)
                     .build();
-    ^///?} else {
-    private static final com.mojang.blaze3d.vertex.VertexFormat HEAT_FORMAT =
-            com.mojang.blaze3d.vertex.VertexFormat.builder()
-                    .add("Position", com.mojang.blaze3d.vertex.VertexFormatElement.POSITION)
-                    .add("UV0", com.mojang.blaze3d.vertex.VertexFormatElement.UV0)
-                    .add("Color", com.mojang.blaze3d.vertex.VertexFormatElement.COLOR)
-                    .add("UV1", com.mojang.blaze3d.vertex.VertexFormatElement.UV1)
+    //?} else {
+    /*private static final com.mojang.renderpearl.api.vertex.VertexFormat HEAT_FORMAT =
+            com.mojang.renderpearl.api.vertex.VertexFormat.builder()
+                    .add("Position", com.mojang.renderpearl.api.vertex.VertexFormatElement.POSITION)
+                    .add("UV0", com.mojang.renderpearl.api.vertex.VertexFormatElement.UV0)
+                    .add("Color", com.mojang.renderpearl.api.vertex.VertexFormatElement.COLOR)
+                    .add("UV1", com.mojang.renderpearl.api.vertex.VertexFormatElement.UV1)
                     .build();
-    //?}
+    *///?}
 
     private static int[] encodeModernTime(float timeOffset) {
         double phase = (double) timeOffset * 20.0D + wallClockSeconds();
@@ -118,39 +118,39 @@ public final class HeatDistortionRenderType {
                 * 4_294_967_295.0D);
         return new int[] {(int) encoded, (int) (encoded >>> 16)};
     }
-    *///?}
+    //?}
 
     /** Emits the position/UV/amount vertex used by the shared custom shader. */
     public static void vertex(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z,
             float u, float v, float amount, float timeOffset) {
         //? if >=1.21.11 {
-        /*int[] encodedTime = encodeModernTime(timeOffset);
+        int[] encodedTime = encodeModernTime(timeOffset);
         buffer.addVertex(pose, x, y, z).setUv(u, v)
                 .setColor(amount, 0F, 0F, 1F)
                 .setUv1(encodedTime[0], encodedTime[1]);
-        *///?} else if >=1.21 {
+        //?} else if >=1.21 {
         /*buffer.addVertex(pose, x, y, z).setUv(u, v)
                 .setColor(amount, timeOffset, 0F, 1F);
         *///?} else {
-        buffer.vertex(pose.pose(), x, y, z).uv(u, v).color(amount, timeOffset, 0F, 1F).endVertex();
-        //?}
+        /*buffer.vertex(pose.pose(), x, y, z).uv(u, v).color(amount, timeOffset, 0F, 1F).endVertex();
+        *///?}
     }
 
     private static void resetScene() {
         captureReported = false;
         //? if >=1.21.11 {
-        /*SceneTexture.reset();
-        *///?} else {
-        SceneCopy.reset();
+        SceneTexture.reset();
+        //?} else {
+        /*SceneCopy.reset();
         if (shader != null) {
             shader.close();
             shader = null;
         }
-        //?}
+        *///?}
     }
 
     //? if >=1.21.11 {
-    /*/^* The render type is cached by the two mask/noise resources, like vanilla texture render types. ^/
+    /** The render type is cached by the two mask/noise resources, like vanilla texture render types. */
     public static RenderType of(Identifier mask, Identifier noise) {
         require(shaderId, "shader");
         return RenderTypes.of(mask, noise);
@@ -165,7 +165,7 @@ public final class HeatDistortionRenderType {
         reportCapture();
     }
 
-    /^* The detached scene copy, shared with {@link SceneWarp} so a pass is captured once. ^/
+    /** The detached scene copy, shared with {@link SceneWarp} so a pass is captured once. */
     static Identifier sceneTexture() {
         installSceneTexture();
         return SceneTexture.ID;
@@ -189,15 +189,15 @@ public final class HeatDistortionRenderType {
 
         private static RenderType create(Identifier mask, Identifier noise) {
             RenderPipeline pipeline = PipelineStates.blend(PipelineStates.depth(PipelineStates.vertices(RenderPipeline.builder(
-                            RenderPipelines.MATRICES_PROJECTION_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
+                            fr.geoventure.geocore.render.PipelineStates.MATRICES_PROJECTION_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
                     .withLocation(fr.geoventure.geocore.Ids.parse(require(pipelineId, "pipeline")))
                     .withVertexShader(fr.geoventure.geocore.Ids.parse(modernShaderId()))
                     .withFragmentShader(fr.geoventure.geocore.Ids.parse(modernShaderId()))
-                    .withSampler("Sampler0")
-                    .withSampler("Sampler1")
-                    .withSampler("Sampler2")
+                    .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0)
+                    .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER1)
+                    .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER2)
                     , HEAT_FORMAT,
-                            VertexFormat.Mode.QUADS),
+                            com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS),
                     PipelineStates.Depth.LESS_OR_EQUAL, false), BlendFunction.TRANSLUCENT)
                     .withCull(false)
                     .build();
@@ -237,7 +237,7 @@ public final class HeatDistortionRenderType {
         registerReloads();
     }
 
-    /^* An identifier-backed texture whose view is a detached copy of the current main target. ^/
+    /** An identifier-backed texture whose view is a detached copy of the current main target. */
     private static final class SceneTexture {
         private static final Identifier ID = fr.geoventure.geocore.Ids.of("geocore", "main_render_target");
         private static RenderTarget copy;
@@ -261,7 +261,7 @@ public final class HeatDistortionRenderType {
         }
 
         private static void capture() {
-            RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+            RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
             ensureCopy(main);
             // A raw copy, not blitAndBlendToTexture: that blends by the main target's alpha, and the sky below
             // the horizon is alpha 0 on 26.1, so every sampled sky pixel came out black.
@@ -269,14 +269,14 @@ public final class HeatDistortionRenderType {
                     main.getColorTexture(), copy.getColorTexture(), 0, 0, 0, 0, 0, main.width, main.height);
         }
 
-        private static com.mojang.blaze3d.textures.GpuTextureView view() {
-            RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        private static com.mojang.renderpearl.api.textures.GpuTextureView view() {
+            RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
             ensureCopy(main);
             return copy == null ? null : copy.getColorTextureView();
         }
     }
-    *///?} else {
-    private static final java.util.Map<String, RenderType> TYPES = new java.util.HashMap<>();
+    //?} else {
+    /*private static final java.util.Map<String, RenderType> TYPES = new java.util.HashMap<>();
     private static ShaderInstance shader;
     private static boolean reloadRegistered;
 
@@ -293,7 +293,7 @@ public final class HeatDistortionRenderType {
         reportCapture();
     }
 
-    /** The detached scene copy's GL texture, shared with {@link SceneWarp} so a pass is captured once. */
+    /^* The detached scene copy's GL texture, shared with {@link SceneWarp} so a pass is captured once. ^/
     static int sceneTextureId() {
         ensureReloadListener();
         return SceneCopy.textureId();
@@ -362,7 +362,7 @@ public final class HeatDistortionRenderType {
         }
 
         private static void capture() {
-            com.mojang.blaze3d.pipeline.RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+            com.mojang.blaze3d.pipeline.RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
             ensureCopy(main);
             if (copy == null) return;
             // Creating/resizing the detached target unbinds the framebuffer; bindRead only binds a texture.
@@ -373,7 +373,7 @@ public final class HeatDistortionRenderType {
         }
 
         private static int textureId() {
-            com.mojang.blaze3d.pipeline.RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+            com.mojang.blaze3d.pipeline.RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
             ensureCopy(main);
             return copy == null ? 0 : copy.getColorTextureId();
         }
@@ -417,7 +417,7 @@ public final class HeatDistortionRenderType {
 
         private static RenderType create(ResourceLocation mask, ResourceLocation noise) {
             return RenderType.create("golem_heat_distortion", DefaultVertexFormat.POSITION_TEX_COLOR,
-                    VertexFormat.Mode.QUADS, 256, false, true,
+                    com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, 256, false, true,
                     CompositeState.builder()
                             .setShaderState(new ShaderStateShard(HeatDistortionRenderType::shader))
                             .setTextureState(new SceneTextures(mask, noise))
@@ -428,5 +428,5 @@ public final class HeatDistortionRenderType {
                             .createCompositeState(false));
         }
     }
-    //?}
+    *///?}
 }

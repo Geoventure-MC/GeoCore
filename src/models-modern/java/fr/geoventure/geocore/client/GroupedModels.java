@@ -84,10 +84,10 @@ final class GroupedModels {
                 var material = baker.materials().resolveSlot(textures, skin.getKey(), name);
                 var sprite = material.sprite();
                 //? if >=26.3 {
-                /*var info = interner.materialInfo(BakedQuad.MaterialInfo.of(material, sprite.transparency(), -1, null, 0));
-                *///?} else {
-                var info = interner.materialInfo(BakedQuad.MaterialInfo.of(material, sprite.transparency(), -1, true, 0));
-                //?}
+                var info = interner.materialInfo(BakedQuad.MaterialInfo.of(material, sprite.transparency(), -1, null, 0));
+                //?} else {
+                /*var info = interner.materialInfo(BakedQuad.MaterialInfo.of(material, sprite.transparency(), -1, true, 0));
+                *///?}
                 //?} else {
                 /*var sprite = baker.sprites().resolveSlot(textures, skin.getKey(), name);
                 *///?}

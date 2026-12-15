@@ -1,28 +1,28 @@
 package fr.geoventure.geocore.render;
 
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Matrix4f;
 
 //? if >=1.21.11 {
-/*import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.RenderPipelines;
 //? if <26.3 {
-import net.minecraft.client.renderer.rendertype.OutputTarget;
-//?}
+/*import net.minecraft.client.renderer.rendertype.OutputTarget;
+*///?}
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
 import net.minecraft.resources.Identifier;
-*///?} else {
-import net.minecraft.client.Minecraft;
+//?} else {
+/*import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
-//?}
+*///?}
 
 import java.util.HashMap;
 import java.util.Map;
@@ -93,16 +93,16 @@ public final class NoiseDisplacedRenderType {
     public static void vertex(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float z, float u, float time,
                               int argb) {
         //? if >=1.21 {
-        /*buffer.addVertex(pose, x, y, z).setUv(u, time).setColor(argb);
-        *///?} else {
-        buffer.vertex(pose.pose(), x, y, z).uv(u, time).color(argb).endVertex();
-        //?}
+        buffer.addVertex(pose, x, y, z).setUv(u, time).setColor(argb);
+        //?} else {
+        /*buffer.vertex(pose.pose(), x, y, z).uv(u, time).color(argb).endVertex();
+        *///?}
     }
 
     private static final Map<String, RenderType> TYPES = new HashMap<>();
 
     //? if >=1.21.11 {
-    /*private static final TextureTransform[] LOCAL_TRANSFORMS = new TextureTransform[SLOTS];
+    private static final TextureTransform[] LOCAL_TRANSFORMS = new TextureTransform[SLOTS];
 
     static {
         for (int i = 0; i < SLOTS; i++) {
@@ -120,30 +120,30 @@ public final class NoiseDisplacedRenderType {
         }
     }
     //? if <26.3 {
-    private static final OutputTarget BLOOM_OUTPUT = new OutputTarget("golem_bloom_layer", Bloom.LAYER::drawTarget);
-    //?}
+    /*private static final OutputTarget BLOOM_OUTPUT = new OutputTarget("golem_bloom_layer", Bloom.LAYER::drawTarget);
+    *///?}
 
-    /^*
+    /**
      * The render type for {@code shaderId} ({@code namespace:name}) sampling {@code noise} as HBM 1.12 sampled its noise
      * textures ({@link NoiseTextures}: repeat, nearest minification, linear magnification; the shader's
      * {@code texture2DLod(noise, uv, 0)} magnifies, so bilinear); {@code bloom} draws into the bloom layer instead of the
      * main target.
-     ^/
+     */
     public static RenderType of(String shaderId, Identifier noise, boolean bloom) {
         return of(shaderId, noise, bloom, 0);
     }
 
-    /^* The three-argument {@code of} reading the local matrix of {@code slot}. ^/
+    /** The three-argument {@code of} reading the local matrix of {@code slot}. */
     public static RenderType of(String shaderId, Identifier noise, boolean bloom, int slot) {
         String key = shaderId + "\n" + noise + "\n" + bloom + "\n" + slot;
         return TYPES.computeIfAbsent(key, k -> create(shaderId, noise, bloom, slot));
     }
 
-    /^*
+    /**
      * The textured variant for {@code shaderId}: {@code Sampler0} is {@code noise} as {@link #of}, {@code Sampler1} is
      * {@code texture} sampled the same way (1.12 bound its beam textures with the same linear magnification), and
      * {@code TextureMat} is the parameter matrix of {@code slot}.
-     ^/
+     */
     public static RenderType textured(String shaderId, Identifier noise, Identifier texture, int slot) {
         String key = shaderId + "\n" + noise + "\n" + texture + "\n" + slot + "\ntextured";
         return TYPES.computeIfAbsent(key, k -> createTextured(shaderId, noise, texture, slot));
@@ -151,13 +151,13 @@ public final class NoiseDisplacedRenderType {
 
     private static RenderType createTextured(String shaderId, Identifier noise, Identifier texture, int slot) {
         Identifier base = fr.geoventure.geocore.Ids.parse(shaderId);
-        RenderPipeline pipeline = WorldPipelines.add(PipelineStates.blend(PipelineStates.depth(PipelineStates.vertices(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+        RenderPipeline pipeline = WorldPipelines.add(PipelineStates.blend(PipelineStates.depth(PipelineStates.vertices(RenderPipeline.builder(fr.geoventure.geocore.render.PipelineStates.MATRICES_PROJECTION_SNIPPET)
                 .withLocation(fr.geoventure.geocore.Ids.of(base.getNamespace(), "pipeline/" + base.getPath()))
                 .withVertexShader(fr.geoventure.geocore.Ids.of(base.getNamespace(), "core/" + base.getPath()))
                 .withFragmentShader(fr.geoventure.geocore.Ids.of(base.getNamespace(), "core/" + base.getPath()))
-                .withSampler("Sampler0")
-                .withSampler("Sampler1")
-                , DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS),
+                .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0)
+                .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER1)
+                , DefaultVertexFormat.POSITION_TEX_COLOR, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS),
                 PipelineStates.Depth.LESS_OR_EQUAL, false), BlendFunction.LIGHTNING)
                 .withCull(false)
                 .build());
@@ -171,12 +171,12 @@ public final class NoiseDisplacedRenderType {
 
     private static RenderType create(String shaderId, Identifier noise, boolean bloom, int slot) {
         Identifier base = fr.geoventure.geocore.Ids.parse(shaderId);
-        RenderPipeline pipeline = PipelineStates.blend(PipelineStates.depth(PipelineStates.vertices(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+        RenderPipeline pipeline = PipelineStates.blend(PipelineStates.depth(PipelineStates.vertices(RenderPipeline.builder(fr.geoventure.geocore.render.PipelineStates.MATRICES_PROJECTION_SNIPPET)
                 .withLocation(fr.geoventure.geocore.Ids.of(base.getNamespace(), "pipeline/" + base.getPath() + (bloom ? "_bloom" : "")))
                 .withVertexShader(fr.geoventure.geocore.Ids.of(base.getNamespace(), "core/" + base.getPath()))
                 .withFragmentShader(fr.geoventure.geocore.Ids.of(base.getNamespace(), "core/" + base.getPath()))
-                .withSampler("Sampler0")
-                , DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS),
+                .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0)
+                , DefaultVertexFormat.POSITION_TEX_COLOR, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS),
                 PipelineStates.Depth.LESS_OR_EQUAL, false), BlendFunction.LIGHTNING)
                 .withCull(false)
                 .build();
@@ -184,17 +184,17 @@ public final class NoiseDisplacedRenderType {
                 .withTexture("Sampler0", noise, NoiseTextures::sampler)
                 .setTextureTransform(LOCAL_TRANSFORMS[slot]);
         //? if >=26.3 {
-        /^if (!bloom) WorldPipelines.add(pipeline);
+        if (!bloom) WorldPipelines.add(pipeline);
         RenderType type = RenderType.create("golem_noise_displaced", setup.createRenderSetup());
         return bloom ? Bloom.LAYER.register(type) : type;
-        ^///?} else {
-        if (bloom) setup.setOutputTarget(BLOOM_OUTPUT);
+        //?} else {
+        /*if (bloom) setup.setOutputTarget(BLOOM_OUTPUT);
         else WorldPipelines.add(pipeline);
         return RenderType.create("golem_noise_displaced", setup.createRenderSetup());
-        //?}
+        *///?}
     }
-    *///?} else {
-    private static final Map<String, ShaderInstance> SHADERS = new HashMap<>();
+    //?} else {
+    /*private static final Map<String, ShaderInstance> SHADERS = new HashMap<>();
     private static boolean reloadRegistered;
 
     public static RenderType of(String shaderId, ResourceLocation noise, boolean bloom) {
@@ -243,7 +243,7 @@ public final class NoiseDisplacedRenderType {
         private Factory() { super(null, null, null, 0, false, false, null, null); }
 
         private static final OutputStateShard BLOOM_OUTPUT = new OutputStateShard("golem_bloom_layer",
-                Bloom.LAYER::bindForDraw, () -> Minecraft.getInstance().getMainRenderTarget().bindWrite(false));
+                Bloom.LAYER::bindForDraw, () -> Minecraft.getInstance().gameRenderer.mainRenderTarget().bindWrite(false));
 
         private static final class NoiseTexture extends TextureStateShard {
             private final String shaderId;
@@ -266,7 +266,7 @@ public final class NoiseDisplacedRenderType {
             }
         }
 
-        /** Noise on unit 0, the fragment stage's texture on unit 1, and the whole parameter matrix as {@code LocalMat}. */
+        /^* Noise on unit 0, the fragment stage's texture on unit 1, and the whole parameter matrix as {@code LocalMat}. ^/
         private static final class TexturedState extends TextureStateShard {
             private final String shaderId;
             private final int slot;
@@ -302,7 +302,7 @@ public final class NoiseDisplacedRenderType {
                     .setWriteMaskState(COLOR_WRITE)
                     .createCompositeState(false);
             return RenderType.create("golem_noise_displaced_textured", DefaultVertexFormat.POSITION_TEX_COLOR,
-                    VertexFormat.Mode.QUADS, 256, false, true, state);
+                    com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, 256, false, true, state);
         }
 
         static RenderType create(String shaderId, ResourceLocation noise, boolean bloom, int slot) {
@@ -315,10 +315,10 @@ public final class NoiseDisplacedRenderType {
                     .setWriteMaskState(COLOR_WRITE);
             if (bloom) state.setOutputState(BLOOM_OUTPUT);
             RenderType type = RenderType.create("golem_noise_displaced", DefaultVertexFormat.POSITION_TEX_COLOR,
-                    VertexFormat.Mode.QUADS, 256, false, true, state.createCompositeState(false));
+                    com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, 256, false, true, state.createCompositeState(false));
             // the bloom variant binds the bloom layer: an empty batch must not mark it used (ScreenEffects.skipEmpty)
             return bloom ? ScreenEffects.skipEmpty(type, true) : type;
         }
     }
-    //?}
+    *///?}
 }

@@ -45,7 +45,7 @@ public class TokenFluid extends Fluid {
         return getDescription();
     }
     *///?} elif neoforge {
-    /*private final Supplier<? extends net.neoforged.neoforge.fluids.FluidType> type;
+    private final Supplier<? extends net.neoforged.neoforge.fluids.FluidType> type;
 
     TokenFluid(Supplier<? extends net.neoforged.neoforge.fluids.FluidType> type) {
         this.type = type;
@@ -55,8 +55,8 @@ public class TokenFluid extends Fluid {
     public net.neoforged.neoforge.fluids.FluidType getFluidType() {
         return type.get();
     }
-    *///?} elif forge {
-    private final Supplier<? extends net.minecraftforge.fluids.FluidType> type;
+    //?} elif forge {
+    /*private final Supplier<? extends net.minecraftforge.fluids.FluidType> type;
 
     TokenFluid(Supplier<? extends net.minecraftforge.fluids.FluidType> type) {
         this.type = type;
@@ -66,7 +66,7 @@ public class TokenFluid extends Fluid {
     public net.minecraftforge.fluids.FluidType getFluidType() {
         return type.get();
     }
-    //?} elif fabric && >=26.4 {
+    *///?} elif fabric && >=26.4 {
     /*TokenFluid() {
         super(Fluid.Properties.of().drag(0.91F).fallDistanceMultiplier(1.0F));
     }

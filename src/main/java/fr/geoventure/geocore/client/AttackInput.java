@@ -54,11 +54,11 @@ public final class AttackInput {
     /** A bare main-hand swing, seen by the server; 26.3 sends it as a punch. */
     private static void swingMainHand(LocalPlayer player) {
         //? if >=26.3 {
-        /*player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false);
+        player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false);
         player.connection.send(net.minecraft.network.protocol.game.ServerboundPunchPacket.INSTANCE);
-        *///?} else {
-        player.swing(InteractionHand.MAIN_HAND);
-        //?}
+        //?} else {
+        /*player.swing(InteractionHand.MAIN_HAND);
+        *///?}
     }
 
     /** Before the tick: each buffered click becomes a bare swing. */
@@ -89,21 +89,21 @@ public final class AttackInput {
                     return true;
                 });
         *///?} elif neoforge {
-        /*net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered event) -> {
                     if (event.isAttack() && guarded()) {
                         event.setCanceled(true);
                         event.setSwingHand(false);
                     }
                 });
-        *///?} elif forge {
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+        //?} elif forge {
+        /*net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 (net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered event) -> {
                     if (event.isAttack() && guarded()) {
                         event.setCanceled(true);
                         event.setSwingHand(false);
                     }
                 });
-        //?}
+        *///?}
     }
 }

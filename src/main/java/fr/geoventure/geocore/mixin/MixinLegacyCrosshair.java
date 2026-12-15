@@ -6,7 +6,7 @@ package fr.geoventure.geocore.mixin;
 
 /*import fr.geoventure.geocore.client.Crosshairs;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,11 +17,11 @@ public class MixinLegacyCrosshair {
 
     //? if >=1.21 {
     @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
-    private void geocore$replaceCrosshair(GuiGraphics graphics, net.minecraft.client.DeltaTracker deltaTracker,
+    private void geocore$replaceCrosshair(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker deltaTracker,
             CallbackInfo callback) {
     //?} else {
     /^@Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
-    private void geocore$replaceCrosshair(GuiGraphics graphics, CallbackInfo callback) {
+    private void geocore$replaceCrosshair(GuiGraphicsExtractor graphics, CallbackInfo callback) {
     ^///?}
         if (Crosshairs.render(graphics)) callback.cancel();
     }

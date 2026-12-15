@@ -1,9 +1,9 @@
 package fr.geoventure.geocore.gui;
 
 //? if >=1.21.11 {
-/*import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.input.MouseButtonEvent;
-*///?}
+//?}
 
 /**
  * A version-neutral mouse button event for {@link CompatContainerScreen} hooks. {@code button} counts from 0 (left,
@@ -12,7 +12,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 public record MouseInput(double x, double y, int button, boolean shiftDown) {
 
     //? if >=1.21.11 {
-    /*public MouseInput(MouseButtonEvent event) {
+    public MouseInput(MouseButtonEvent event) {
         this(event.x(), event.y(), fromNode(event.button()), event.hasShiftDown());
     }
 
@@ -22,11 +22,11 @@ public record MouseInput(double x, double y, int button, boolean shiftDown) {
         if (button == InputConstants.MOUSE_BUTTON_MIDDLE) return 2;
         return button;
     }
-    *///?} else {
-    public MouseInput(double x, double y, int button) {
+    //?} else {
+    /*public MouseInput(double x, double y, int button) {
         this(x, y, button, net.minecraft.client.gui.screens.Screen.hasShiftDown());
     }
-    //?}
+    *///?}
 
     public boolean hasShiftDown() {
         return this.shiftDown;

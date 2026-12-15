@@ -1,20 +1,20 @@
 package fr.geoventure.geocore.registry;
 
 //? if forge {
-import fr.geoventure.geocore.platform.ForgeEntrypoint;
-//?}
-//? if neoforge {
-/*import fr.geoventure.geocore.platform.NeoForgeEntrypoint;
+/*import fr.geoventure.geocore.platform.ForgeEntrypoint;
 *///?}
+//? if neoforge {
+import fr.geoventure.geocore.platform.NeoForgeEntrypoint;
+//?}
 //? if fabric {
 /*import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
 *///?}
 //? if forge {
-import net.minecraftforge.registries.DataPackRegistryEvent;
-//?}
+/*import net.minecraftforge.registries.DataPackRegistryEvent;
+*///?}
 //? if neoforge && >=26.3 {
-/*import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
-*///?} elif neoforge {
+import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
+//?} elif neoforge {
 /*import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 *///?}
 
@@ -34,16 +34,16 @@ public final class DatapackRegistries {
         //? if fabric {
         /*DynamicRegistries.registerSynced(key, codec);
         *///?} elif neoforge && >=26.3 {
-        /*NeoForgeEntrypoint.modBus().addListener(
+        NeoForgeEntrypoint.modBus().addListener(
                 (NewDatapackRegistryEvent event) -> event.worldRegistry(key, codec, codec));
-        *///?} elif neoforge {
+        //?} elif neoforge {
         /*NeoForgeEntrypoint.modBus().addListener(
                 (DataPackRegistryEvent.NewRegistry event) ->
                         event.dataPackRegistry(key, codec, codec));
         *///?} elif forge {
-        ForgeEntrypoint.modBus().addListener(
+        /*ForgeEntrypoint.modBus().addListener(
                 (DataPackRegistryEvent.NewRegistry event) ->
                         event.dataPackRegistry(key, codec, codec));
-        //?}
+        *///?}
     }
 }

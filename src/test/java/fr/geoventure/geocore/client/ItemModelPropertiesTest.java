@@ -1,7 +1,7 @@
 package fr.geoventure.geocore.client;
 
 //? if >=1.21.11 {
-/*import com.google.gson.JsonParser;
+import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ItemModelPropertiesTest {
-    /^* ItemStack's static init reads the item registry, which 1.21.11 only allows after bootstrap. ^/
+    /** ItemStack's static init reads the item registry, which 1.21.11 only allows after bootstrap. */
     @BeforeAll
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
@@ -30,4 +30,4 @@ class ItemModelPropertiesTest {
                 .result().orElseThrow());
     }
 }
-*///?}
+//?}

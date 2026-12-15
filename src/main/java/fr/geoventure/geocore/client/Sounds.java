@@ -23,20 +23,20 @@ public final class Sounds {
      */
     public static void setCategoryGain(SoundSource source, float gain) {
         //? if >=1.21.11 {
-        /*Minecraft.getInstance().getSoundManager().updateCategoryVolume(source, gain);
-        *///?} else {
-        CategoryGains.set(source, gain);
-        //?}
+        Minecraft.getInstance().getSoundManager().updateCategoryVolume(source, gain);
+        //?} else {
+        /*CategoryGains.set(source, gain);
+        *///?}
     }
 
     /** A category's volume option times the master volume, as 26.1's {@code Options.getFinalSoundSourceVolume}. */
     public static float finalVolume(SoundSource source) {
         //? if >=1.21.11 {
-        /*return Minecraft.getInstance().options.getFinalSoundSourceVolume(source);
-        *///?} else {
-        net.minecraft.client.Options options = Minecraft.getInstance().options;
+        return Minecraft.getInstance().options.getFinalSoundSourceVolume(source);
+        //?} else {
+        /*net.minecraft.client.Options options = Minecraft.getInstance().options;
         return source == SoundSource.MASTER ? options.getSoundSourceVolume(source)
                 : options.getSoundSourceVolume(SoundSource.MASTER) * options.getSoundSourceVolume(source);
-        //?}
+        *///?}
     }
 }

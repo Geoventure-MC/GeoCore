@@ -27,16 +27,16 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class MixinFurnaceIgnition {
 
     //? if >=1.21.11 {
-    /*//? if >=26.3 {
-    /^@WrapOperation(method = "serverTick", at = @At(value = "INVOKE", target =
+    //? if >=26.3 {
+    @WrapOperation(method = "serverTick", at = @At(value = "INVOKE", target =
             "Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;getBurnDuration(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;)I"))
     private static int geocore$ignition(AbstractFurnaceBlockEntity furnace, net.minecraft.server.level.ServerLevel level,
                                       ItemStack fuel, Operation<Integer> original, @Local(argsOnly = true) BlockPos pos) {
         return fr.geoventure.geocore.world.Furnaces.burnDuration(level, pos, fuel,
                 fr.geoventure.geocore.registry.Fuels.burnDuration(furnace, fuel, original.call(furnace, level, fuel)));
     }
-    ^///?} else {
-    @WrapOperation(method = "serverTick", at = @At(value = "INVOKE", target =
+    //?} else {
+    /*@WrapOperation(method = "serverTick", at = @At(value = "INVOKE", target =
             "Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;getBurnDuration(Lnet/minecraft/world/level/block/entity/FuelValues;Lnet/minecraft/world/item/ItemStack;)I"))
     private static int geocore$ignition(AbstractFurnaceBlockEntity furnace,
                                       net.minecraft.world.level.block.entity.FuelValues values, ItemStack fuel,
@@ -45,14 +45,14 @@ public abstract class MixinFurnaceIgnition {
                                       @Local(argsOnly = true) BlockPos pos) {
         return fr.geoventure.geocore.world.Furnaces.burnDuration(level, pos, fuel, original.call(furnace, values, fuel));
     }
-    //?}
-    *///?} else {
-    @WrapOperation(method = "serverTick", at = @At(value = "INVOKE", target =
+    *///?}
+    //?} else {
+    /*@WrapOperation(method = "serverTick", at = @At(value = "INVOKE", target =
             "Lnet/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity;getBurnDuration(Lnet/minecraft/world/item/ItemStack;)I"))
     private static int geocore$ignition(AbstractFurnaceBlockEntity furnace, ItemStack fuel, Operation<Integer> original,
                                       @Local(argsOnly = true) net.minecraft.world.level.Level level,
                                       @Local(argsOnly = true) BlockPos pos) {
         return fr.geoventure.geocore.world.Furnaces.burnDuration(level, pos, fuel, original.call(furnace, fuel));
     }
-    //?}
+    *///?}
 }

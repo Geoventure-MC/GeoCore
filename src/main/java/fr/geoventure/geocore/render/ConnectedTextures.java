@@ -96,10 +96,10 @@ public final class ConnectedTextures {
         for (Pending pending : PENDING) SPECS.put(pending.block().get(), pending.spec());
         PENDING.clear();
         //? if >=1.21.11 {
-        /*QUADS26.clear();
-        *///?} else {
-        LEGACY_QUADS.clear();
-        //?}
+        QUADS26.clear();
+        //?} else {
+        /*LEGACY_QUADS.clear();
+        *///?}
     }
 
     /** How many blocks are registered, and how many block-state models were wrapped at the last bake. */
@@ -374,14 +374,14 @@ public final class ConnectedTextures {
 
     // 26.1: shared BlockStateModel part
     //? if >=26.1 {
-    /*private static final QuadCache<net.minecraft.client.renderer.block.model.BakedQuad> QUADS26 = new QuadCache<>(
+    private static final QuadCache<net.minecraft.client.resources.model.geometry.BakedQuad> QUADS26 = new QuadCache<>(
             (quarter, sprite, face) -> {
                 float[][] p = quarter.positions();
                 float[][] uv = quarter.uvs();
-                net.minecraft.client.renderer.block.model.BakedQuad.MaterialInfo t = ConnectedTextures.TEMPLATE.get();
-                net.minecraft.client.renderer.block.model.BakedQuad.MaterialInfo material = t == null ? null
+                net.minecraft.client.resources.model.geometry.BakedQuad.MaterialInfo t = ConnectedTextures.TEMPLATE.get();
+                net.minecraft.client.resources.model.geometry.BakedQuad.MaterialInfo material = t == null ? null
                         : withSprite(t, sprite);
-                return new net.minecraft.client.renderer.block.model.BakedQuad(
+                return new net.minecraft.client.resources.model.geometry.BakedQuad(
                         new org.joml.Vector3f(p[0][0], p[0][1], p[0][2]), new org.joml.Vector3f(p[1][0], p[1][1], p[1][2]),
                         new org.joml.Vector3f(p[2][0], p[2][1], p[2][2]), new org.joml.Vector3f(p[3][0], p[3][1], p[3][2]),
                         net.minecraft.client.model.geom.builders.UVPair.pack(uv[0][0], uv[0][1]),
@@ -391,42 +391,42 @@ public final class ConnectedTextures {
                         quarter.face(), material);
             });
 
-    /^* The material of the base model's face, carried into the quarters (layer, tint, shade); set while building. ^/
-    private static final ThreadLocal<net.minecraft.client.renderer.block.model.BakedQuad.MaterialInfo> TEMPLATE =
+    /** The material of the base model's face, carried into the quarters (layer, tint, shade); set while building. */
+    private static final ThreadLocal<net.minecraft.client.resources.model.geometry.BakedQuad.MaterialInfo> TEMPLATE =
             new ThreadLocal<>();
 
-    private static net.minecraft.client.renderer.block.model.BakedQuad.MaterialInfo withSprite(
-            net.minecraft.client.renderer.block.model.BakedQuad.MaterialInfo t, TextureAtlasSprite sprite) {
+    private static net.minecraft.client.resources.model.geometry.BakedQuad.MaterialInfo withSprite(
+            net.minecraft.client.resources.model.geometry.BakedQuad.MaterialInfo t, TextureAtlasSprite sprite) {
         //? if neoforge && >=26.3 {
-        /^return new net.minecraft.client.renderer.block.model.BakedQuad.MaterialInfo(sprite, t.layer(),
+        return new net.minecraft.client.resources.model.geometry.BakedQuad.MaterialInfo(sprite, t.layer(),
                 t.itemRenderType(), t.itemGlintRenderType(), t.itemGlintSpecialRenderType(), t.tintIndex(),
                 t.shadeDirectionOverride(), t.lightEmission(), t.ambientOcclusion());
-        ^///?} elif >=26.3 {
-        /^return new net.minecraft.client.renderer.block.model.BakedQuad.MaterialInfo(sprite, t.layer(),
+        //?} elif >=26.3 {
+        /*return new net.minecraft.client.resources.model.geometry.BakedQuad.MaterialInfo(sprite, t.layer(),
                 t.itemRenderType(), t.itemGlintRenderType(), t.itemGlintSpecialRenderType(), t.tintIndex(),
                 t.shadeDirectionOverride(), t.lightEmission());
-        ^///?} elif neoforge {
-        /^return new net.minecraft.client.renderer.block.model.BakedQuad.MaterialInfo(sprite, t.layer(),
+        *///?} elif neoforge {
+        /*return new net.minecraft.client.resources.model.geometry.BakedQuad.MaterialInfo(sprite, t.layer(),
                 t.itemRenderType(), t.tintIndex(), t.shade(), t.lightEmission(), t.ambientOcclusion());
-        ^///?} else {
-        return new net.minecraft.client.renderer.block.model.BakedQuad.MaterialInfo(sprite, t.layer(),
+        *///?} else {
+        /*return new net.minecraft.client.resources.model.geometry.BakedQuad.MaterialInfo(sprite, t.layer(),
                 t.itemRenderType(), t.tintIndex(), t.shade(), t.lightEmission());
-        //?}
+        *///?}
     }
 
-    /^* The world-aware part: the 24 quarters under their faces (culled like the faces they replace). ^/
-    static final class Part26 implements net.minecraft.client.renderer.block.model.BlockStateModelPart {
-        private final net.minecraft.client.renderer.block.model.BlockStateModelPart base;
-        private final List<net.minecraft.client.renderer.block.model.BakedQuad>[] byFace;
+    /** The world-aware part: the 24 quarters under their faces (culled like the faces they replace). */
+    static final class Part26 implements net.minecraft.client.renderer.block.dispatch.BlockStateModelPart {
+        private final net.minecraft.client.renderer.block.dispatch.BlockStateModelPart base;
+        private final List<net.minecraft.client.resources.model.geometry.BakedQuad>[] byFace;
 
-        Part26(net.minecraft.client.renderer.block.model.BlockStateModelPart base,
-               List<net.minecraft.client.renderer.block.model.BakedQuad>[] byFace) {
+        Part26(net.minecraft.client.renderer.block.dispatch.BlockStateModelPart base,
+               List<net.minecraft.client.resources.model.geometry.BakedQuad>[] byFace) {
             this.base = base;
             this.byFace = byFace;
         }
 
         @Override
-        public List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(@org.jspecify.annotations.Nullable Direction direction) {
+        public List<net.minecraft.client.resources.model.geometry.BakedQuad> getQuads(@org.jspecify.annotations.Nullable Direction direction) {
             return direction == null ? List.of() : byFace[direction.get3DDataValue()];
         }
 
@@ -437,7 +437,7 @@ public final class ConnectedTextures {
         }
 
         @Override
-        public net.minecraft.client.resources.model.Material.Baked particleMaterial() {
+        public net.minecraft.client.resources.model.sprite.Material.Baked particleMaterial() {
             return base.particleMaterial();
         }
 
@@ -447,16 +447,16 @@ public final class ConnectedTextures {
         }
     }
 
-    /^* The base part of a wrapped model and the world-aware part replacing it, or null if the model is not CT. ^/
-    static net.minecraft.client.renderer.block.model.BlockStateModelPart part26(
-            net.minecraft.client.renderer.block.model.BlockStateModel model, BlockGetter level, BlockPos pos,
+    /** The base part of a wrapped model and the world-aware part replacing it, or null if the model is not CT. */
+    static net.minecraft.client.renderer.block.dispatch.BlockStateModelPart part26(
+            net.minecraft.client.renderer.block.dispatch.BlockStateModel model, BlockGetter level, BlockPos pos,
             BlockState state, net.minecraft.util.RandomSource random) {
         Spec spec = spec(state);
-        List<net.minecraft.client.renderer.block.model.BlockStateModelPart> baseParts = new ArrayList<>();
+        List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> baseParts = new ArrayList<>();
         model.collectParts(random, baseParts);
         if (spec == null || baseParts.isEmpty()) return null;
-        net.minecraft.client.renderer.block.model.BlockStateModelPart base = baseParts.get(0);
-        List<net.minecraft.client.renderer.block.model.BakedQuad> faceQuads = base.getQuads(Direction.UP);
+        net.minecraft.client.renderer.block.dispatch.BlockStateModelPart base = baseParts.get(0);
+        List<net.minecraft.client.resources.model.geometry.BakedQuad> faceQuads = base.getQuads(Direction.UP);
         TEMPLATE.set(faceQuads.isEmpty() ? null : faceQuads.get(0).materialInfo());
         try {
             return new Part26(base, QUADS26.quads(spec, state, fragments(level, pos, state, spec)));
@@ -464,22 +464,22 @@ public final class ConnectedTextures {
             TEMPLATE.remove();
         }
     }
-    *///?}
+    //?}
 
     // 26.1 NeoForge
     //? if >=26.1 && neoforge {
-    /*static final class Model26 extends net.neoforged.neoforge.client.model.DelegateBlockStateModel
+    static final class Model26 extends net.neoforged.neoforge.client.model.DelegateBlockStateModel
             implements net.neoforged.neoforge.client.model.DynamicBlockStateModel {
 
-        Model26(net.minecraft.client.renderer.block.model.BlockStateModel delegate) {
+        Model26(net.minecraft.client.renderer.block.dispatch.BlockStateModel delegate) {
             super(delegate);
         }
 
         @Override
-        public void collectParts(net.minecraft.world.level.BlockAndTintGetter level, BlockPos pos, BlockState state,
+        public void collectParts(net.minecraft.client.renderer.block.BlockAndTintGetter level, BlockPos pos, BlockState state,
                                  net.minecraft.util.RandomSource random,
-                                 List<net.minecraft.client.renderer.block.model.BlockStateModelPart> parts) {
-            net.minecraft.client.renderer.block.model.BlockStateModelPart part = part26(delegate, level, pos, state, random);
+                                 List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> parts) {
+            net.minecraft.client.renderer.block.dispatch.BlockStateModelPart part = part26(delegate, level, pos, state, random);
             if (part == null) delegate.collectParts(level, pos, state, random, parts);
             else parts.add(part);
         }
@@ -487,7 +487,7 @@ public final class ConnectedTextures {
         @Override
         @SuppressWarnings("deprecation")
         public void collectParts(net.minecraft.util.RandomSource random,
-                                 List<net.minecraft.client.renderer.block.model.BlockStateModelPart> parts) {
+                                 List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> parts) {
             delegate.collectParts(random, parts);
         }
     }
@@ -499,7 +499,7 @@ public final class ConnectedTextures {
                 (net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult event) -> {
                     resolve();
                     int count = 0;
-                    for (Map.Entry<BlockState, net.minecraft.client.renderer.block.model.BlockStateModel> entry
+                    for (Map.Entry<BlockState, net.minecraft.client.renderer.block.dispatch.BlockStateModel> entry
                             : event.getBakingResult().blockStateModels().entrySet()) {
                         if (SPECS.containsKey(entry.getKey().getBlock())) {
                             entry.setValue(new Model26(entry.getValue()));
@@ -509,25 +509,25 @@ public final class ConnectedTextures {
                     wrapped = count;
                 });
     }
-    *///?}
+    //?}
 
     // 26.1 Fabric
     //? if >=26.1 && fabric {
-    /*static final class Model26 implements net.minecraft.client.renderer.block.model.BlockStateModel {
-        private final net.minecraft.client.renderer.block.model.BlockStateModel delegate;
+    /*static final class Model26 implements net.minecraft.client.renderer.block.dispatch.BlockStateModel {
+        private final net.minecraft.client.renderer.block.dispatch.BlockStateModel delegate;
 
-        Model26(net.minecraft.client.renderer.block.model.BlockStateModel delegate) {
+        Model26(net.minecraft.client.renderer.block.dispatch.BlockStateModel delegate) {
             this.delegate = delegate;
         }
 
         @Override
         public void collectParts(net.minecraft.util.RandomSource random,
-                                 List<net.minecraft.client.renderer.block.model.BlockStateModelPart> parts) {
+                                 List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> parts) {
             delegate.collectParts(random, parts);
         }
 
         @Override
-        public net.minecraft.client.resources.model.Material.Baked particleMaterial() {
+        public net.minecraft.client.resources.model.sprite.Material.Baked particleMaterial() {
             return delegate.particleMaterial();
         }
 
@@ -538,10 +538,10 @@ public final class ConnectedTextures {
 
         @Override
         public void emitQuads(net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter emitter,
-                              net.minecraft.world.level.BlockAndTintGetter level, BlockPos pos, BlockState state,
+                              net.minecraft.client.renderer.block.BlockAndTintGetter level, BlockPos pos, BlockState state,
                               net.minecraft.util.RandomSource random,
                               java.util.function.Predicate<@org.jspecify.annotations.Nullable Direction> cullTest) {
-            net.minecraft.client.renderer.block.model.BlockStateModelPart part = part26(delegate, level, pos, state, random);
+            net.minecraft.client.renderer.block.dispatch.BlockStateModelPart part = part26(delegate, level, pos, state, random);
             if (part == null) delegate.emitQuads(emitter, level, pos, state, random, cullTest);
             else part.emitQuads(emitter, cullTest);
         }
@@ -562,11 +562,11 @@ public final class ConnectedTextures {
 
     // 1.21.11: shared BlockStateModel part; a quad carries its own tint, shade and light instead of a material
     //? if >=1.21.11 && <26.1 {
-    /*private static final QuadCache<net.minecraft.client.renderer.block.model.BakedQuad> QUADS26 = new QuadCache<>(
+    /*private static final QuadCache<net.minecraft.client.resources.model.geometry.BakedQuad> QUADS26 = new QuadCache<>(
             (quarter, sprite, face) -> {
                 float[][] p = quarter.positions();
                 float[][] uv = quarter.uvs();
-                net.minecraft.client.renderer.block.model.BakedQuad t = ConnectedTextures.TEMPLATE.get();
+                net.minecraft.client.resources.model.geometry.BakedQuad t = ConnectedTextures.TEMPLATE.get();
                 org.joml.Vector3f p0 = new org.joml.Vector3f(p[0][0], p[0][1], p[0][2]);
                 org.joml.Vector3f p1 = new org.joml.Vector3f(p[1][0], p[1][1], p[1][2]);
                 org.joml.Vector3f p2 = new org.joml.Vector3f(p[2][0], p[2][1], p[2][2]);
@@ -576,36 +576,36 @@ public final class ConnectedTextures {
                 long uv2 = net.minecraft.client.model.geom.builders.UVPair.pack(uv[2][0], uv[2][1]);
                 long uv3 = net.minecraft.client.model.geom.builders.UVPair.pack(uv[3][0], uv[3][1]);
                 if (t == null) {
-                    return new net.minecraft.client.renderer.block.model.BakedQuad(p0, p1, p2, p3, uv0, uv1, uv2, uv3, -1,
+                    return new net.minecraft.client.resources.model.geometry.BakedQuad(p0, p1, p2, p3, uv0, uv1, uv2, uv3, -1,
                             quarter.face(), sprite, true, 0);
                 }
                 //? if neoforge {
-                return new net.minecraft.client.renderer.block.model.BakedQuad(p0, p1, p2, p3, uv0, uv1, uv2, uv3,
+                return new net.minecraft.client.resources.model.geometry.BakedQuad(p0, p1, p2, p3, uv0, uv1, uv2, uv3,
                         t.tintIndex(), quarter.face(), sprite, t.shade(), t.lightEmission(),
                         net.neoforged.neoforge.client.model.quad.BakedNormals.UNSPECIFIED,
                         net.neoforged.neoforge.client.model.quad.BakedColors.DEFAULT, t.hasAmbientOcclusion());
                 //?} else {
-                /^return new net.minecraft.client.renderer.block.model.BakedQuad(p0, p1, p2, p3, uv0, uv1, uv2, uv3,
+                /^return new net.minecraft.client.resources.model.geometry.BakedQuad(p0, p1, p2, p3, uv0, uv1, uv2, uv3,
                         t.tintIndex(), quarter.face(), sprite, t.shade(), t.lightEmission());
                 ^///?}
             });
 
     /^* The base model's face, whose tint, shade and light the quarters carry; set while building. ^/
-    private static final ThreadLocal<net.minecraft.client.renderer.block.model.BakedQuad> TEMPLATE = new ThreadLocal<>();
+    private static final ThreadLocal<net.minecraft.client.resources.model.geometry.BakedQuad> TEMPLATE = new ThreadLocal<>();
 
     /^* The world-aware part: the 24 quarters under their faces (culled like the faces they replace). ^/
     static final class Part26 implements net.minecraft.client.renderer.block.model.BlockModelPart {
         private final net.minecraft.client.renderer.block.model.BlockModelPart base;
-        private final List<net.minecraft.client.renderer.block.model.BakedQuad>[] byFace;
+        private final List<net.minecraft.client.resources.model.geometry.BakedQuad>[] byFace;
 
         Part26(net.minecraft.client.renderer.block.model.BlockModelPart base,
-               List<net.minecraft.client.renderer.block.model.BakedQuad>[] byFace) {
+               List<net.minecraft.client.resources.model.geometry.BakedQuad>[] byFace) {
             this.base = base;
             this.byFace = byFace;
         }
 
         @Override
-        public List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(@org.jspecify.annotations.Nullable Direction direction) {
+        public List<net.minecraft.client.resources.model.geometry.BakedQuad> getQuads(@org.jspecify.annotations.Nullable Direction direction) {
             return direction == null ? List.of() : byFace[direction.get3DDataValue()];
         }
 
@@ -630,14 +630,14 @@ public final class ConnectedTextures {
 
     /^* The base part of a wrapped model and the world-aware part replacing it, or null if the model is not CT. ^/
     static net.minecraft.client.renderer.block.model.BlockModelPart part26(
-            net.minecraft.client.renderer.block.model.BlockStateModel model, BlockGetter level, BlockPos pos,
+            net.minecraft.client.renderer.block.dispatch.BlockStateModel model, BlockGetter level, BlockPos pos,
             BlockState state, net.minecraft.util.RandomSource random) {
         Spec spec = spec(state);
         List<net.minecraft.client.renderer.block.model.BlockModelPart> baseParts = new ArrayList<>();
         model.collectParts(random, baseParts);
         if (spec == null || baseParts.isEmpty()) return null;
         net.minecraft.client.renderer.block.model.BlockModelPart base = baseParts.get(0);
-        List<net.minecraft.client.renderer.block.model.BakedQuad> faceQuads = base.getQuads(Direction.UP);
+        List<net.minecraft.client.resources.model.geometry.BakedQuad> faceQuads = base.getQuads(Direction.UP);
         TEMPLATE.set(faceQuads.isEmpty() ? null : faceQuads.get(0));
         try {
             return new Part26(base, QUADS26.quads(spec, state, fragments(level, pos, state, spec)));
@@ -652,12 +652,12 @@ public final class ConnectedTextures {
     /*static final class Model26 extends net.neoforged.neoforge.client.model.DelegateBlockStateModel
             implements net.neoforged.neoforge.client.model.DynamicBlockStateModel {
 
-        Model26(net.minecraft.client.renderer.block.model.BlockStateModel delegate) {
+        Model26(net.minecraft.client.renderer.block.dispatch.BlockStateModel delegate) {
             super(delegate);
         }
 
         @Override
-        public void collectParts(net.minecraft.world.level.BlockAndTintGetter level, BlockPos pos, BlockState state,
+        public void collectParts(net.minecraft.client.renderer.block.BlockAndTintGetter level, BlockPos pos, BlockState state,
                                  net.minecraft.util.RandomSource random,
                                  List<net.minecraft.client.renderer.block.model.BlockModelPart> parts) {
             net.minecraft.client.renderer.block.model.BlockModelPart part = part26(delegate, level, pos, state, random);
@@ -680,7 +680,7 @@ public final class ConnectedTextures {
                 (net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult event) -> {
                     resolve();
                     int count = 0;
-                    for (Map.Entry<BlockState, net.minecraft.client.renderer.block.model.BlockStateModel> entry
+                    for (Map.Entry<BlockState, net.minecraft.client.renderer.block.dispatch.BlockStateModel> entry
                             : event.getBakingResult().blockStateModels().entrySet()) {
                         if (SPECS.containsKey(entry.getKey().getBlock())) {
                             entry.setValue(new Model26(entry.getValue()));
@@ -694,10 +694,10 @@ public final class ConnectedTextures {
 
     // 1.21.11 Fabric
     //? if >=1.21.11 && <26.1 && fabric {
-    /*static final class Model26 implements net.minecraft.client.renderer.block.model.BlockStateModel {
-        private final net.minecraft.client.renderer.block.model.BlockStateModel delegate;
+    /*static final class Model26 implements net.minecraft.client.renderer.block.dispatch.BlockStateModel {
+        private final net.minecraft.client.renderer.block.dispatch.BlockStateModel delegate;
 
-        Model26(net.minecraft.client.renderer.block.model.BlockStateModel delegate) {
+        Model26(net.minecraft.client.renderer.block.dispatch.BlockStateModel delegate) {
             this.delegate = delegate;
         }
 
@@ -714,7 +714,7 @@ public final class ConnectedTextures {
 
         @Override
         public void emitQuads(net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter emitter,
-                              net.minecraft.world.level.BlockAndTintGetter level, BlockPos pos, BlockState state,
+                              net.minecraft.client.renderer.block.BlockAndTintGetter level, BlockPos pos, BlockState state,
                               net.minecraft.util.RandomSource random,
                               java.util.function.Predicate<@org.jspecify.annotations.Nullable Direction> cullTest) {
             net.minecraft.client.renderer.block.model.BlockModelPart part = part26(delegate, level, pos, state, random);
@@ -738,15 +738,15 @@ public final class ConnectedTextures {
 
     // legacy: shared quads
     //? if <1.21.11 {
-    private static final QuadCache<net.minecraft.client.renderer.block.model.BakedQuad> LEGACY_QUADS = new QuadCache<>(
-            (quarter, sprite, face) -> new net.minecraft.client.renderer.block.model.BakedQuad(legacyVertices(quarter), -1,
+    /*private static final QuadCache<net.minecraft.client.resources.model.geometry.BakedQuad> LEGACY_QUADS = new QuadCache<>(
+            (quarter, sprite, face) -> new net.minecraft.client.resources.model.geometry.BakedQuad(legacyVertices(quarter), -1,
                     quarter.face(), sprite, true));
 
     private static java.util.Set<Object> modelIds() {
         return modelIds(SPECS.keySet());
     }
 
-    /** The model locations of every state of {@code blocks}, as the legacy baking events key them. */
+    /^* The model locations of every state of {@code blocks}, as the legacy baking events key them. ^/
     static java.util.Set<Object> modelIds(java.util.Collection<Block> blocks) {
         java.util.Set<Object> ids = new java.util.HashSet<>();
         for (Block block : blocks) {
@@ -756,7 +756,7 @@ public final class ConnectedTextures {
         }
         return ids;
     }
-    //?}
+    *///?}
 
     // 1.21.1 NeoForge / 1.20.1 Forge: ModelData
     //? if neoforge && <1.21.11 {
@@ -769,7 +769,7 @@ public final class ConnectedTextures {
         }
 
         @Override
-        public net.neoforged.neoforge.client.model.data.ModelData getModelData(net.minecraft.world.level.BlockAndTintGetter level,
+        public net.neoforged.neoforge.client.model.data.ModelData getModelData(net.minecraft.client.renderer.block.BlockAndTintGetter level,
                 BlockPos pos, BlockState state, net.neoforged.neoforge.client.model.data.ModelData data) {
             Spec spec = spec(state);
             if (spec == null) return super.getModelData(level, pos, state, data);
@@ -777,7 +777,7 @@ public final class ConnectedTextures {
         }
 
         @Override
-        public List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(@org.jspecify.annotations.Nullable BlockState state,
+        public List<net.minecraft.client.resources.model.geometry.BakedQuad> getQuads(@org.jspecify.annotations.Nullable BlockState state,
                 @org.jspecify.annotations.Nullable Direction side, net.minecraft.util.RandomSource rand,
                 net.neoforged.neoforge.client.model.data.ModelData data,
                 net.minecraft.client.renderer.@org.jspecify.annotations.Nullable RenderType renderType) {
@@ -809,7 +809,7 @@ public final class ConnectedTextures {
     *///?}
 
     //? if forge {
-    private static final net.minecraftforge.client.model.data.ModelProperty<int[]> TYPES =
+    /*private static final net.minecraftforge.client.model.data.ModelProperty<int[]> TYPES =
             new net.minecraftforge.client.model.data.ModelProperty<>();
 
     static final class LegacyModel extends net.minecraftforge.client.model.BakedModelWrapper<net.minecraft.client.resources.model.BakedModel> {
@@ -818,7 +818,7 @@ public final class ConnectedTextures {
         }
 
         @Override
-        public net.minecraftforge.client.model.data.ModelData getModelData(net.minecraft.world.level.BlockAndTintGetter level,
+        public net.minecraftforge.client.model.data.ModelData getModelData(net.minecraft.client.renderer.block.BlockAndTintGetter level,
                 BlockPos pos, BlockState state, net.minecraftforge.client.model.data.ModelData data) {
             Spec spec = spec(state);
             if (spec == null) return super.getModelData(level, pos, state, data);
@@ -826,7 +826,7 @@ public final class ConnectedTextures {
         }
 
         @Override
-        public List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(@org.jspecify.annotations.Nullable BlockState state,
+        public List<net.minecraft.client.resources.model.geometry.BakedQuad> getQuads(@org.jspecify.annotations.Nullable BlockState state,
                 @org.jspecify.annotations.Nullable Direction side, net.minecraft.util.RandomSource rand,
                 net.minecraftforge.client.model.data.ModelData data,
                 net.minecraft.client.renderer.@org.jspecify.annotations.Nullable RenderType renderType) {
@@ -855,7 +855,7 @@ public final class ConnectedTextures {
                     wrapped = count;
                 });
     }
-    //?}
+    *///?}
 
     // 1.20.1 / 1.21.1 Fabric: FabricBakedModel
     //? if fabric && <1.21.11 {
@@ -870,7 +870,7 @@ public final class ConnectedTextures {
         }
 
         @Override
-        public void emitBlockQuads(net.minecraft.world.level.BlockAndTintGetter level, BlockState state, BlockPos pos,
+        public void emitBlockQuads(net.minecraft.client.renderer.block.BlockAndTintGetter level, BlockState state, BlockPos pos,
                                    java.util.function.Supplier<net.minecraft.util.RandomSource> random,
                                    net.fabricmc.fabric.api.renderer.v1.render.RenderContext context) {
             Spec spec = spec(state);
@@ -879,12 +879,12 @@ public final class ConnectedTextures {
                 super.emitBlockQuads(level, state, pos, random, context);
                 return;
             }
-            List<net.minecraft.client.renderer.block.model.BakedQuad>[] byFace =
+            List<net.minecraft.client.resources.model.geometry.BakedQuad>[] byFace =
                     LEGACY_QUADS.quads(spec, state, fragments(level, pos, state, spec));
             net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial material = renderer.materialFinder().find();
             net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter emitter = context.getEmitter();
             for (Direction face : Direction.values()) {
-                for (net.minecraft.client.renderer.block.model.BakedQuad quad : byFace[face.get3DDataValue()]) {
+                for (net.minecraft.client.resources.model.geometry.BakedQuad quad : byFace[face.get3DDataValue()]) {
                     emitter.fromVanilla(quad, material, face);
                     emitter.emit();
                 }

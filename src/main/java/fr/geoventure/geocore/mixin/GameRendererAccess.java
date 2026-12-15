@@ -3,9 +3,9 @@ package fr.geoventure.geocore.mixin;
 // Listed from 1.21.11 only (offscreen_gui_mixins): the GUI renderer and the fog buffer it takes are private, and an
 // access widener would need a different line per node for the same two fields. OffscreenGui uses them.
 //? if >=1.21.11 {
-/*import net.minecraft.client.gui.render.GuiRenderer;
+import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.gui.render.state.GuiRenderState;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -16,13 +16,13 @@ public interface GameRendererAccess {
     GuiRenderer geocore$guiRenderer();
 
     //? if <26.2 {
-    @Accessor("fogRenderer")
+    /*@Accessor("fogRenderer")
     net.minecraft.client.renderer.fog.FogRenderer geocore$fogRenderer();
-    //?}
+    *///?}
 
     //? if <26.1 {
-    @Accessor("guiRenderState")
+    /*@Accessor("guiRenderState")
     GuiRenderState geocore$guiRenderState();
-    //?}
+    *///?}
 }
-*///?}
+//?}

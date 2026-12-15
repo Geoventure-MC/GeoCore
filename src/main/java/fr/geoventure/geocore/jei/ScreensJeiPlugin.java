@@ -48,10 +48,10 @@ public final class ScreensJeiPlugin implements IModPlugin {
 
     @Override
     //? if >=1.21.11 {
-    /*public net.minecraft.resources.Identifier getPluginUid() {
-    *///?} else {
-    public net.minecraft.resources.ResourceLocation getPluginUid() {
-    //?}
+    public net.minecraft.resources.Identifier getPluginUid() {
+    //?} else {
+    /*public net.minecraft.resources.ResourceLocation getPluginUid() {
+    *///?}
         return Ids.of("geocore", "screens");
     }
 
@@ -87,7 +87,7 @@ public final class ScreensJeiPlugin implements IModPlugin {
         registration.addGlobalGuiHandler(new IGlobalGuiHandler() {
             @Override
             public Collection<Rect2i> getGuiExtraAreas() {
-                if (!(Minecraft.getInstance().screen instanceof ViewerScreen screen)) return List.of();
+                if (!(Minecraft.getInstance().gui.screen() instanceof ViewerScreen screen)) return List.of();
                 List<Rect2i> out = new ArrayList<>();
                 screen.exclusionAreas((x, y, width, height) -> out.add(new Rect2i(x, y, width, height)));
                 return out;
@@ -147,7 +147,7 @@ public final class ScreensJeiPlugin implements IModPlugin {
         for (ViewerPlugin plugin : ViewerPlugins.all()) JeiViewer.runtime(runtime, plugin);
         HarnessQueryRegistry.register("jei_screens", (mc, params) -> {
             JsonObject out = new JsonObject();
-            Screen screen = mc.screen;
+            Screen screen = mc.gui.screen();
             if (screen == null) return out;
             JsonArray areas = new JsonArray();
             runtime.getScreenHelper().getGuiExclusionAreas(screen).forEach(r -> areas.add(rect(r)));

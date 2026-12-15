@@ -8,7 +8,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 //? if >=26.4 {
-/*import com.mojang.blaze3d.systems.RenderPass;
+/*import com.mojang.renderpearl.api.commands.RenderPass;
 *///?}
 
 /**
@@ -135,16 +135,16 @@ public final class Skyboxes {
     /** 26.1: whether vanilla will draw the dark disc (26.4: the sky occluder) after the sun, moon and stars this frame. */
     public static boolean darkDiscFollows() {
         //? if >=26.4 {
-        /*return Minecraft.getInstance().gameRenderer.getGameRenderState().levelRenderState.skyRenderState.hasSkyOccluder;
+        /*return Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.skyRenderState.hasSkyOccluder;
         *///?} elif >=26.1 {
-        /*return Minecraft.getInstance().gameRenderer.getGameRenderState().levelRenderState.skyRenderState.shouldRenderDarkDisc;
-        *///?} elif >=1.21.11 {
+        return Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.skyRenderState.shouldRenderDarkDisc;
+        //?} elif >=1.21.11 {
         /*Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null) return false;
         return minecraft.player.getEyePosition(FrameTime.partialTick()).y
                 - minecraft.level.getLevelData().getHorizonHeight(minecraft.level) < 0.0;
         *///?} else {
-        return false;
-        //?}
+        /*return false;
+        *///?}
     }
 }

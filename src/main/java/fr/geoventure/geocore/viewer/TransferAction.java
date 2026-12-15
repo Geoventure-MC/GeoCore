@@ -26,7 +26,7 @@ public interface TransferAction<C extends AbstractContainerMenu, R> {
     /** Runs the action on the container screen once the viewer has handed it back, if it shows {@code menu} within a second. */
     static <C extends AbstractContainerMenu, R> void runWhenBack(C menu, R recipe, TransferAction<C, R> action) {
         Pending.add(() -> {
-            if (!(Minecraft.getInstance().screen instanceof AbstractContainerScreen<?> screen)
+            if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen)
                     || screen.getMenu() != menu) {
                 return false;
             }

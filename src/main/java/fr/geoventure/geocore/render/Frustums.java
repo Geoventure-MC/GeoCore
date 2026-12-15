@@ -28,8 +28,8 @@ public final class Frustums {
     public static @Nullable Frustum current() {
         Minecraft minecraft = Minecraft.getInstance();
         //? if >=26.1 {
-        /*return minecraft.gameRenderer == null ? null : minecraft.gameRenderer.getMainCamera().getCullFrustum();
-        *///?} elif >=1.21.11 {
+        return minecraft.gameRenderer == null ? null : minecraft.gameRenderer.mainCamera().getCullFrustum();
+        //?} elif >=1.21.11 {
         /*return captured;
         *///?} elif fabric {
         /*if (!listening) {
@@ -39,8 +39,8 @@ public final class Frustums {
         }
         return captured;
         *///?} else {
-        return minecraft.levelRenderer == null ? null : minecraft.levelRenderer.getFrustum();
-        //?}
+        /*return minecraft.levelRenderer == null ? null : minecraft.levelRenderer.getFrustum();
+        *///?}
     }
 
     /** Whether {@code box} (world coordinates) may be seen this frame; true when there is no frustum to ask. */

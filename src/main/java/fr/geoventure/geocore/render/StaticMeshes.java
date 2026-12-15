@@ -1,6 +1,6 @@
 package fr.geoventure.geocore.render;
 
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -100,10 +100,10 @@ public final class StaticMeshes {
         if (blend == Surface.Blend.CUTOUT || blend == Surface.Blend.CUTOUT_CULL) return true;
         // Before 26.1 no-cull cutout (every GUI icon: the slot's Y flip) runs the culled program; its render type culls.
         //? if <1.21.11 {
-        return blend == Surface.Blend.CUTOUT_NO_CULL;
-        //?} else {
-        /*return false;
-        *///?}
+        /*return blend == Surface.Blend.CUTOUT_NO_CULL;
+        *///?} else {
+        return false;
+        //?}
     }
 
     /**
@@ -296,21 +296,21 @@ public final class StaticMeshes {
         }
 
         //? if >=1.21.11 {
-        /*@Override public VertexConsumer addVertex(float x, float y, float z) { start(x, y, z); return this; }
+        @Override public VertexConsumer addVertex(float x, float y, float z) { start(x, y, z); return this; }
         @Override public VertexConsumer setColor(int r, int g, int b, int a) { putColour(argb(r, g, b, a)); return this; }
         @Override public VertexConsumer setColor(int argb) { putColour(argb); return this; }
         @Override public VertexConsumer setUv(float u, float v) { putUv(u, v); return this; }
         @Override public VertexConsumer setUv1(int u, int v) { putOverlay(u, v); return this; }
         @Override public VertexConsumer setUv2(int u, int v) { putLight(u, v); return this; }
         //? if >=26.3 {
-        /^@Override public VertexConsumer setUv3(float u, float v) { return this; }
-        ^///?}
+        @Override public VertexConsumer setUv3(float u, float v) { return this; }
+        //?}
         @Override public VertexConsumer setNormal(float x, float y, float z) { putNormal(x, y, z); return this; }
         @Override public VertexConsumer setLineWidth(float width) { bad = true; return this; }
         @Override public VertexConsumer addVertex(PoseStack.Pose pose, float x, float y, float z) { start(x, y, z); return this; }
         @Override public VertexConsumer addVertex(org.joml.Matrix4fc pose, float x, float y, float z) { start(x, y, z); return this; }
         @Override public VertexConsumer setNormal(PoseStack.Pose pose, float x, float y, float z) { putNormal(x, y, z); return this; }
-        *///?} elif >=1.21 {
+        //?} elif >=1.21 {
         /*@Override public VertexConsumer addVertex(float x, float y, float z) { start(x, y, z); return this; }
         @Override public VertexConsumer setColor(int r, int g, int b, int a) { putColour(argb(r, g, b, a)); return this; }
         @Override public VertexConsumer setUv(float u, float v) { putUv(u, v); return this; }
@@ -324,7 +324,7 @@ public final class StaticMeshes {
         @Override public VertexConsumer addVertex(org.joml.Matrix4f pose, float x, float y, float z) { start(x, y, z); return this; }
         @Override public VertexConsumer setNormal(PoseStack.Pose pose, float x, float y, float z) { putNormal(x, y, z); return this; }
         *///?} else {
-        @Override public VertexConsumer vertex(double x, double y, double z) { start((float) x, (float) y, (float) z); return this; }
+        /*@Override public VertexConsumer vertex(double x, double y, double z) { start((float) x, (float) y, (float) z); return this; }
         @Override public VertexConsumer color(int r, int g, int b, int a) { putColour(argb(r, g, b, a)); return this; }
         @Override public VertexConsumer uv(float u, float v) { putUv(u, v); return this; }
         @Override public VertexConsumer overlayCoords(int u, int v) { putOverlay(u, v); return this; }
@@ -335,7 +335,7 @@ public final class StaticMeshes {
         @Override public void unsetDefaultColor() {}
         @Override public VertexConsumer vertex(org.joml.Matrix4f pose, float x, float y, float z) { start(x, y, z); return this; }
         @Override public VertexConsumer normal(org.joml.Matrix3f matrix, float x, float y, float z) { putNormal(x, y, z); return this; }
-        //?}
+        *///?}
     }
 
     // Harness
@@ -379,9 +379,9 @@ public final class StaticMeshes {
         final int vertices;
         long lastUsed;
         //? if >=1.21.11 {
-        /*final com.mojang.blaze3d.buffers.GpuBuffer buffer;
+        final com.mojang.renderpearl.api.buffers.GpuBuffer buffer;
 
-        Mesh(com.mojang.blaze3d.buffers.GpuBuffer buffer, int vertices) {
+        Mesh(com.mojang.renderpearl.api.buffers.GpuBuffer buffer, int vertices) {
             this.buffer = buffer;
             this.vertices = vertices;
         }
@@ -389,8 +389,8 @@ public final class StaticMeshes {
         void close() {
             buffer.close();
         }
-        *///?} else {
-        final com.mojang.blaze3d.vertex.VertexBuffer buffer;
+        //?} else {
+        /*final com.mojang.blaze3d.vertex.VertexBuffer buffer;
 
         Mesh(com.mojang.blaze3d.vertex.VertexBuffer buffer, int vertices) {
             this.buffer = buffer;
@@ -400,7 +400,7 @@ public final class StaticMeshes {
         void close() {
             buffer.close();
         }
-        //?}
+        *///?}
     }
 
     /** The era-specific upload and draw. */
@@ -428,21 +428,21 @@ public final class StaticMeshes {
          */
         private static boolean normalises(PoseStack.Pose pose) {
             //? if >=1.21 {
-            /*return Float.isNaN(pose.transformNormal(0F, 0F, 0F, new org.joml.Vector3f()).x);
-            *///?} else {
-            return false; // 1.20.1 VertexConsumer.normal(Matrix3f, ...) never normalises
-            //?}
+            return Float.isNaN(pose.transformNormal(0F, 0F, 0F, new org.joml.Vector3f()).x);
+            //?} else {
+            /*return false; // 1.20.1 VertexConsumer.normal(Matrix3f, ...) never normalises
+            *///?}
         }
 
         //? if >=1.21.11 {
-        /*static final String NAME = "gpu-buffer";
+        static final String NAME = "gpu-buffer";
         private static final int BLOCK_BYTES = 176;
         private static final int RING_SLOTS = 256;
-        private static com.mojang.blaze3d.vertex.@Nullable VertexFormat format;
-        private static com.mojang.blaze3d.pipeline.@Nullable RenderPipeline pipeline;
-        private static com.mojang.blaze3d.pipeline.@Nullable RenderPipeline litPipeline;
+        private static com.mojang.renderpearl.api.vertex.@Nullable VertexFormat format;
+        private static com.mojang.renderpearl.api.pipeline.@Nullable RenderPipeline pipeline;
+        private static com.mojang.renderpearl.api.pipeline.@Nullable RenderPipeline litPipeline;
         private static @Nullable Boolean gemRenderLights;
-        private static com.mojang.blaze3d.buffers.@Nullable GpuBuffer ring;
+        private static com.mojang.renderpearl.api.buffers.@Nullable GpuBuffer ring;
         private static int slotBytes;
         private static int slot;
         private static final java.nio.ByteBuffer BLOCK = org.lwjgl.system.MemoryUtil.memAlloc(BLOCK_BYTES);
@@ -450,61 +450,61 @@ public final class StaticMeshes {
         private static final org.joml.Vector4f WHITE = new org.joml.Vector4f(1F, 1F, 1F, 1F);
         private static final org.joml.Vector3f NO_OFFSET = new org.joml.Vector3f();
 
-        private static com.mojang.blaze3d.vertex.VertexFormat format() {
+        private static com.mojang.renderpearl.api.vertex.VertexFormat format() {
             if (format == null) {
                 // Model-space normals stay floats: vanilla's NORMAL element is the byte the immediate path writes
                 // after transforming, and quantising before the transform would round a different value.
                 //? if >=26.2 {
-                /^format = com.mojang.blaze3d.vertex.VertexFormat.builder(0)
-                        .addAttribute("Position", com.mojang.blaze3d.GpuFormat.RGB32_FLOAT)
-                        .addAttribute("UV0", com.mojang.blaze3d.GpuFormat.RG32_FLOAT)
-                        .addAttribute("Normal", com.mojang.blaze3d.GpuFormat.RGB32_FLOAT)
+                format = com.mojang.renderpearl.api.vertex.VertexFormat.builder(0)
+                        .addAttribute("Position", com.mojang.renderpearl.api.GpuFormat.RGB32_FLOAT)
+                        .addAttribute("UV0", com.mojang.renderpearl.api.GpuFormat.RG32_FLOAT)
+                        .addAttribute("Normal", com.mojang.renderpearl.api.GpuFormat.RGB32_FLOAT)
                         .build();
-                ^///?} else {
-                int id = com.mojang.blaze3d.vertex.VertexFormatElement.MAX_COUNT - 1; // highest free id, far from others
-                while (id >= 0 && com.mojang.blaze3d.vertex.VertexFormatElement.byId(id) != null) id--;
+                //?} else {
+                /*int id = com.mojang.renderpearl.api.vertex.VertexFormatElement.MAX_COUNT - 1; // highest free id, far from others
+                while (id >= 0 && com.mojang.renderpearl.api.vertex.VertexFormatElement.byId(id) != null) id--;
                 if (id < 0) throw new IllegalStateException("No free vertex format element id");
-                com.mojang.blaze3d.vertex.VertexFormatElement normal = com.mojang.blaze3d.vertex.VertexFormatElement.register(
+                com.mojang.renderpearl.api.vertex.VertexFormatElement normal = com.mojang.renderpearl.api.vertex.VertexFormatElement.register(
                         id, 0,
                         //? if >=26.1 {
-                        /^com.mojang.blaze3d.vertex.VertexFormatElement.Type.FLOAT, false, 3);
-                        ^///?} else {
-                        com.mojang.blaze3d.vertex.VertexFormatElement.Type.FLOAT,
-                        com.mojang.blaze3d.vertex.VertexFormatElement.Usage.NORMAL, 3);
-                        //?}
-                format = com.mojang.blaze3d.vertex.VertexFormat.builder()
-                        .add("Position", com.mojang.blaze3d.vertex.VertexFormatElement.POSITION)
-                        .add("UV0", com.mojang.blaze3d.vertex.VertexFormatElement.UV0)
+                        com.mojang.renderpearl.api.vertex.VertexFormatElement.Type.FLOAT, false, 3);
+                        //?} else {
+                        /^com.mojang.renderpearl.api.vertex.VertexFormatElement.Type.FLOAT,
+                        com.mojang.renderpearl.api.vertex.VertexFormatElement.Usage.NORMAL, 3);
+                        ^///?}
+                format = com.mojang.renderpearl.api.vertex.VertexFormat.builder()
+                        .add("Position", com.mojang.renderpearl.api.vertex.VertexFormatElement.POSITION)
+                        .add("UV0", com.mojang.renderpearl.api.vertex.VertexFormatElement.UV0)
                         .add("Normal", normal)
                         .build();
-                //?}
+                *///?}
             }
             return format;
         }
 
-        /^*
+        /**
          * {@code RenderPipelines.ENTITY_CUTOUT_CULL} with only the vertex shader, its input format and the one extra
          * uniform block changed, checked against the live vanilla pipeline so a patched one is never imitated.
-         ^/
-        private static com.mojang.blaze3d.pipeline.RenderPipeline pipeline() throws IOException {
+         */
+        private static com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline() throws IOException {
             if (pipeline == null) {
-                com.mojang.blaze3d.pipeline.RenderPipeline vanilla = VanillaPipelines.ENTITY_CUTOUT_CULL;
-                com.mojang.blaze3d.pipeline.RenderPipeline built = builder("pipeline/static_mesh_entity_cutout_cull").build();
+                com.mojang.renderpearl.api.pipeline.RenderPipeline vanilla = VanillaPipelines.ENTITY_CUTOUT_CULL;
+                com.mojang.renderpearl.api.pipeline.RenderPipeline built = builder("pipeline/static_mesh_entity_cutout_cull").build();
                 if (!PipelineStates.fragmentShader(built).equals(PipelineStates.fragmentShader(vanilla))
                         || !built.getShaderDefines().equals(vanilla.getShaderDefines())
                         || built.isCull() != vanilla.isCull()
                         //? if >=26.1 {
-                        /^|| !PipelineStates.colorTargets(built).equals(PipelineStates.colorTargets(vanilla))
+                        || !PipelineStates.colorTargets(built).equals(PipelineStates.colorTargets(vanilla))
                         || !java.util.Objects.equals(built.getDepthStencilState(), vanilla.getDepthStencilState())
-                        ^///?} else {
-                        || !built.getBlendFunction().equals(vanilla.getBlendFunction())
+                        //?} else {
+                        /*|| !built.getBlendFunction().equals(vanilla.getBlendFunction())
                         || built.isWriteColor() != vanilla.isWriteColor() || built.isWriteAlpha() != vanilla.isWriteAlpha()
                         || built.getDepthTestFunction() != vanilla.getDepthTestFunction()
                         || built.isWriteDepth() != vanilla.isWriteDepth()
-                        //?}
+                        *///?}
                         || built.getPolygonMode() != vanilla.getPolygonMode()
                         || !PipelineStates.samplers(built).equals(PipelineStates.samplers(vanilla))
-                        || vanilla.getVertexFormatMode() != VertexFormat.Mode.QUADS
+                        || vanilla.getPrimitiveTopology() != com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS
                         || !PipelineStates.vertexShader(vanilla).equals(net.minecraft.resources.Identifier.withDefaultNamespace("core/entity"))) {
                     throw new IllegalStateException("entity_cutout_cull is not the pipeline this mirror was written for: " + vanilla);
                 }
@@ -517,18 +517,18 @@ public final class StaticMeshes {
             return litPipeline;
         }
 
-        private static com.mojang.blaze3d.pipeline.RenderPipeline.Builder builder(String location) {
-            return PipelineStates.depth(PipelineStates.vertices(com.mojang.blaze3d.pipeline.RenderPipeline
+        private static com.mojang.renderpearl.api.pipeline.RenderPipeline.Builder builder(String location) {
+            return PipelineStates.depth(PipelineStates.vertices(com.mojang.renderpearl.api.pipeline.RenderPipeline
                     .builder(VanillaPipelines.MATRICES_FOG_LIGHT_DIR_SNIPPET)
                     .withLocation(fr.geoventure.geocore.Ids.of("geocore", location))
                     .withVertexShader(fr.geoventure.geocore.Ids.of("geocore", "core/static_mesh"))
                     .withFragmentShader("core/entity")
-                    .withSampler("Sampler0")
-                    .withSampler("Sampler2")
-                    .withSampler("Sampler1")
+                    .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0)
+                    .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER2)
+                    .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER1)
                     .withShaderDefine("ALPHA_CUTOUT", 0.1F)
-                    .withUniform("StaticMesh", com.mojang.blaze3d.shaders.UniformType.UNIFORM_BUFFER)
-                    , format(), VertexFormat.Mode.QUADS),
+                    .withBindGroupLayout(fr.geoventure.geocore.render.PipelineStates.uniform("StaticMesh"))
+                    , format(), com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS),
                     PipelineStates.Depth.LESS_OR_EQUAL, true);
         }
 
@@ -536,21 +536,21 @@ public final class StaticMeshes {
             java.nio.ByteBuffer bytes = org.lwjgl.system.MemoryUtil.memAlloc(data.length * 4);
             try {
                 bytes.asFloatBuffer().put(data);
-                com.mojang.blaze3d.buffers.GpuBuffer buffer = com.mojang.blaze3d.systems.RenderSystem.getDevice()
-                        .createBuffer(() -> "GeoCore static mesh " + name, com.mojang.blaze3d.buffers.GpuBuffer.USAGE_VERTEX, bytes);
+                com.mojang.renderpearl.api.buffers.GpuBuffer buffer = com.mojang.blaze3d.systems.RenderSystem.getDevice()
+                        .createBuffer(() -> "GeoCore static mesh " + name, com.mojang.renderpearl.api.buffers.GpuBuffer.USAGE_VERTEX, bytes);
                 return new Mesh(buffer, vertices);
             } finally {
                 org.lwjgl.system.MemoryUtil.memFree(bytes);
             }
         }
 
-        private static com.mojang.blaze3d.buffers.GpuBufferSlice block(PoseStack.Pose pose, int light, int overlay, int color) {
-            com.mojang.blaze3d.systems.GpuDevice device = com.mojang.blaze3d.systems.RenderSystem.getDevice();
+        private static com.mojang.renderpearl.api.buffers.GpuBufferSlice block(PoseStack.Pose pose, int light, int overlay, int color) {
+            com.mojang.renderpearl.api.device.GpuDevice device = com.mojang.blaze3d.systems.RenderSystem.getDevice();
             if (ring == null) {
-                int alignment = Math.max(1, device.getUniformOffsetAlignment());
+                int alignment = Math.max(1, device.getDeviceInfo().limits().minUniformOffsetAlignment());
                 slotBytes = (BLOCK_BYTES + alignment - 1) / alignment * alignment;
                 ring = device.createBuffer(() -> "GeoCore static mesh parts",
-                        com.mojang.blaze3d.buffers.GpuBuffer.USAGE_UNIFORM | com.mojang.blaze3d.buffers.GpuBuffer.USAGE_COPY_DST,
+                        com.mojang.renderpearl.api.buffers.GpuBuffer.USAGE_UNIFORM | com.mojang.renderpearl.api.buffers.GpuBuffer.USAGE_COPY_DST,
                         (long) slotBytes * RING_SLOTS);
             }
             NORMAL.set(pose.normal());
@@ -564,34 +564,34 @@ public final class StaticMeshes {
                             (short) (overlay & 0xFFFF), (short) ((overlay >> 16) & 0xFFFF))
                     .putIVec4(normalises(pose) ? 1 : 0, 0, 0, 0);
             BLOCK.rewind();
-            com.mojang.blaze3d.buffers.GpuBufferSlice slice = ring.slice((long) slot * slotBytes, BLOCK_BYTES);
+            com.mojang.renderpearl.api.buffers.GpuBufferSlice slice = ring.slice((long) slot * slotBytes, BLOCK_BYTES);
             slot = (slot + 1) % RING_SLOTS;
             device.createCommandEncoder().writeToBuffer(slice, BLOCK);
             return slice;
         }
 
-        /^* {@code RenderType.draw} for {@code entity_cutout_cull}, with the resident mesh as the vertex buffer. ^/
+        /** {@code RenderType.draw} for {@code entity_cutout_cull}, with the resident mesh as the vertex buffer. */
         static void draw(PoseStack.Pose pose, Mesh mesh, Surface surface, int light, int overlay, int color)
                 throws IOException {
-            com.mojang.blaze3d.pipeline.RenderPipeline pipeline = pipeline();
+            com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline = pipeline();
             net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
-            com.mojang.blaze3d.buffers.GpuBufferSlice part = block(pose, light, overlay, color);
-            com.mojang.blaze3d.buffers.GpuBufferSlice transforms = com.mojang.blaze3d.systems.RenderSystem.getDynamicUniforms()
-                    .writeTransform(com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrix(), WHITE, NO_OFFSET,
-                            net.minecraft.client.renderer.rendertype.TextureTransform.DEFAULT_TEXTURING.getMatrix());
+            com.mojang.renderpearl.api.buffers.GpuBufferSlice part = block(pose, light, overlay, color);
+            com.mojang.renderpearl.api.buffers.GpuBufferSlice transforms = com.mojang.blaze3d.systems.RenderSystem.getDynamicUniforms()
+                    .writeTransform(com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrixCopy(), WHITE, NO_OFFSET,
+                            net.minecraft.client.renderer.rendertype.TextureTransform.DEFAULT_TEXTURING.createMatrix());
             int indexCount = mesh.vertices / 4 * 6;
             com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer indices =
-                    com.mojang.blaze3d.systems.RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-            com.mojang.blaze3d.buffers.GpuBuffer indexBuffer = indices.getBuffer(indexCount);
-            com.mojang.blaze3d.textures.GpuTextureView colorTexture = Passes.outputColor();
-            com.mojang.blaze3d.textures.GpuTextureView depthTexture = Passes.outputDepth();
+                    com.mojang.blaze3d.systems.RenderSystem.getSequentialBuffer(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS);
+            com.mojang.renderpearl.api.buffers.GpuBuffer indexBuffer = indices.getBuffer(indexCount);
+            com.mojang.renderpearl.api.textures.GpuTextureView colorTexture = Passes.outputColor();
+            com.mojang.renderpearl.api.textures.GpuTextureView depthTexture = Passes.outputDepth();
             net.minecraft.resources.Identifier texture = fr.geoventure.geocore.Ids.parse(surface.texture());
-            com.mojang.blaze3d.textures.GpuSampler linear = com.mojang.blaze3d.systems.RenderSystem.getSamplerCache()
-                    .getClampToEdge(com.mojang.blaze3d.textures.FilterMode.LINEAR);
+            com.mojang.renderpearl.api.textures.GpuSampler linear = com.mojang.blaze3d.systems.RenderSystem.getSamplerCache()
+                    .getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.LINEAR);
             // a texture's first use uploads it, which 26.1 refuses inside an open render pass
-            com.mojang.blaze3d.textures.GpuTextureView textureView = TextureHandles.view(texture);
-            com.mojang.blaze3d.textures.GpuSampler textureSampler = TextureHandles.sampler(texture);
-            try (com.mojang.blaze3d.systems.RenderPass pass = Passes.open(() -> "GeoCore static mesh", colorTexture, depthTexture)) {
+            com.mojang.renderpearl.api.textures.GpuTextureView textureView = TextureHandles.view(texture);
+            com.mojang.renderpearl.api.textures.GpuSampler textureSampler = TextureHandles.sampler(texture);
+            try (com.mojang.renderpearl.api.commands.RenderPass pass = Passes.open(() -> "GeoCore static mesh", colorTexture, depthTexture)) {
                 Passes.pipeline(pass, pipeline);
                 Passes.renderTypeScissor(pass);
                 com.mojang.blaze3d.systems.RenderSystem.bindDefaultUniforms(pass);
@@ -599,7 +599,7 @@ public final class StaticMeshes {
                 pass.setUniform("StaticMesh", part);
                 Passes.vertices(pass, mesh.buffer);
                 Passes.texture(pass, "Sampler1", minecraft.gameRenderer.overlayTexture().getTextureView(), linear);
-                Passes.texture(pass, "Sampler2", minecraft.gameRenderer.lightTexture().getTextureView(), linear);
+                Passes.texture(pass, "Sampler2", minecraft.gameRenderer.lightmap(), linear);
                 Passes.texture(pass, "Sampler0", textureView, textureSampler);
                 pass.setIndexBuffer(indexBuffer, indices.type());
                 Passes.drawIndexed(pass, 0, indexCount);
@@ -610,34 +610,34 @@ public final class StaticMeshes {
             // 26.1 recompiles pipelines itself after a shader reload; a resource pack may change GemRender's patch
             gemRenderLights = null;
         }
-        *///?} else {
-        static final String NAME = "vertex-buffer";
-        private static com.mojang.blaze3d.vertex.@Nullable VertexFormat format;
+        //?} else {
+        /*static final String NAME = "vertex-buffer";
+        private static com.mojang.renderpearl.api.vertex.@Nullable VertexFormat format;
         private static net.minecraft.client.renderer.@Nullable ShaderInstance shader;
 
-        private static com.mojang.blaze3d.vertex.VertexFormat format() {
+        private static com.mojang.renderpearl.api.vertex.VertexFormat format() {
             if (format == null) {
                 //? if >=1.21 {
-                /*int id = 31;
-                while (id >= 0 && com.mojang.blaze3d.vertex.VertexFormatElement.byId(id) != null) id--;
+                int id = 31;
+                while (id >= 0 && com.mojang.renderpearl.api.vertex.VertexFormatElement.byId(id) != null) id--;
                 if (id < 0) throw new IllegalStateException("No free vertex format element id");
-                com.mojang.blaze3d.vertex.VertexFormatElement normal = com.mojang.blaze3d.vertex.VertexFormatElement.register(
-                        id, 0, com.mojang.blaze3d.vertex.VertexFormatElement.Type.FLOAT,
-                        com.mojang.blaze3d.vertex.VertexFormatElement.Usage.GENERIC, 3);
-                format = com.mojang.blaze3d.vertex.VertexFormat.builder()
-                        .add("Position", com.mojang.blaze3d.vertex.VertexFormatElement.POSITION)
-                        .add("UV0", com.mojang.blaze3d.vertex.VertexFormatElement.UV0)
+                com.mojang.renderpearl.api.vertex.VertexFormatElement normal = com.mojang.renderpearl.api.vertex.VertexFormatElement.register(
+                        id, 0, com.mojang.renderpearl.api.vertex.VertexFormatElement.Type.FLOAT,
+                        com.mojang.renderpearl.api.vertex.VertexFormatElement.Usage.GENERIC, 3);
+                format = com.mojang.renderpearl.api.vertex.VertexFormat.builder()
+                        .add("Position", com.mojang.renderpearl.api.vertex.VertexFormatElement.POSITION)
+                        .add("UV0", com.mojang.renderpearl.api.vertex.VertexFormatElement.UV0)
                         .add("Normal", normal)
                         .build();
-                *///?} else {
-                com.mojang.blaze3d.vertex.VertexFormatElement normal = new com.mojang.blaze3d.vertex.VertexFormatElement(
-                        0, com.mojang.blaze3d.vertex.VertexFormatElement.Type.FLOAT,
-                        com.mojang.blaze3d.vertex.VertexFormatElement.Usage.GENERIC, 3);
-                format = new com.mojang.blaze3d.vertex.VertexFormat(com.google.common.collect.ImmutableMap.of(
+                //?} else {
+                /^com.mojang.renderpearl.api.vertex.VertexFormatElement normal = new com.mojang.renderpearl.api.vertex.VertexFormatElement(
+                        0, com.mojang.renderpearl.api.vertex.VertexFormatElement.Type.FLOAT,
+                        com.mojang.renderpearl.api.vertex.VertexFormatElement.Usage.GENERIC, 3);
+                format = new com.mojang.renderpearl.api.vertex.VertexFormat(com.google.common.collect.ImmutableMap.of(
                         "Position", com.mojang.blaze3d.vertex.DefaultVertexFormat.ELEMENT_POSITION,
                         "UV0", com.mojang.blaze3d.vertex.DefaultVertexFormat.ELEMENT_UV0,
                         "Normal", normal));
-                //?}
+                ^///?}
             }
             return format;
         }
@@ -645,10 +645,10 @@ public final class StaticMeshes {
         private static net.minecraft.client.renderer.ShaderInstance shader() throws IOException {
             if (shader == null) {
                 //? if >=1.21 {
-                /*String name = "static_mesh_legacy";
-                *///?} else {
-                String name = "static_mesh_legacy120";
-                //?}
+                String name = "static_mesh_legacy";
+                //?} else {
+                /^String name = "static_mesh_legacy120";
+                ^///?}
                 net.minecraft.server.packs.resources.ResourceManager resources =
                         net.minecraft.client.Minecraft.getInstance().getResourceManager();
                 net.minecraft.server.packs.resources.ResourceProvider provider = !gemRenderLights() ? resources
@@ -680,22 +680,22 @@ public final class StaticMeshes {
             com.mojang.blaze3d.vertex.VertexBuffer buffer =
                     new com.mojang.blaze3d.vertex.VertexBuffer(com.mojang.blaze3d.vertex.VertexBuffer.Usage.STATIC);
             //? if >=1.21 {
-            /*try (com.mojang.blaze3d.vertex.ByteBufferBuilder bytes = new com.mojang.blaze3d.vertex.ByteBufferBuilder(data.length * 4)) {
+            try (com.mojang.blaze3d.vertex.ByteBufferBuilder bytes = new com.mojang.blaze3d.vertex.ByteBufferBuilder(data.length * 4)) {
                 long pointer = bytes.reserve(data.length * 4);
                 for (int i = 0; i < data.length; i++) org.lwjgl.system.MemoryUtil.memPutFloat(pointer + 4L * i, data[i]);
                 try (com.mojang.blaze3d.vertex.MeshData mesh = new com.mojang.blaze3d.vertex.MeshData(bytes.build(),
                         new com.mojang.blaze3d.vertex.MeshData.DrawState(format(), vertices, vertices / 4 * 6,
-                                VertexFormat.Mode.QUADS,
-                                VertexFormat.IndexType.least(vertices)))) {
+                                com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS,
+                                com.mojang.renderpearl.api.pipeline.IndexType.least(vertices)))) {
                     buffer.bind();
                     buffer.upload(mesh);
                     com.mojang.blaze3d.vertex.VertexBuffer.unbind();
                 }
             }
-            *///?} else {
-            com.mojang.blaze3d.vertex.BufferBuilder builder = com.mojang.blaze3d.vertex.Tesselator.getInstance().getBuilder();
+            //?} else {
+            /^com.mojang.blaze3d.vertex.BufferBuilder builder = com.mojang.blaze3d.vertex.Tesselator.getInstance().getBuilder();
             if (builder.building()) throw new IllegalStateException("the tesselator is in use");
-            builder.begin(VertexFormat.Mode.QUADS, format());
+            builder.begin(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, format());
             for (int at = 0; at < data.length; at += Capture.FLOATS) {
                 builder.vertex(data[at], data[at + 1], data[at + 2]);
                 builder.uv(data[at + 3], data[at + 4]);
@@ -708,7 +708,7 @@ public final class StaticMeshes {
             buffer.bind();
             buffer.upload(builder.end());
             com.mojang.blaze3d.vertex.VertexBuffer.unbind();
-            //?}
+            ^///?}
             return new Mesh(buffer, vertices);
         }
 
@@ -736,7 +736,7 @@ public final class StaticMeshes {
                 uniform = program.getUniform("MeshNormalize");
                 if (uniform != null) uniform.set(normalises(pose) ? 1 : 0);
                 mesh.buffer.bind();
-                mesh.buffer.drawWithShader(com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrix(),
+                mesh.buffer.drawWithShader(com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrixCopy(),
                         com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix(), program);
                 com.mojang.blaze3d.vertex.VertexBuffer.unbind();
             } finally {
@@ -748,6 +748,6 @@ public final class StaticMeshes {
             if (shader != null) shader.close();
             shader = null;
         }
-        //?}
+        *///?}
     }
 }

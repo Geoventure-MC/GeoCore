@@ -12,13 +12,13 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
 //? if >=1.21.11 {
-/*import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-*///?} else {
-import net.minecraft.client.gui.GuiGraphics;
-//?}
+//?} else {
+/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+*///?}
 
 /**
  * A container screen that behaves like 26.1's on every version.
@@ -63,9 +63,9 @@ public abstract class CompatContainerScreen<T extends AbstractContainerMenu> ext
     /** The sized constructor, which 26.1 has natively and older versions reproduce field by field. */
     protected CompatContainerScreen(T menu, Inventory inventory, Component title, int imageWidth, int imageHeight) {
         //? if >=26.1 {
-        /*super(menu, inventory, title, imageWidth, imageHeight);
-        *///?} else {
-        super(menu, inventory, title);
+        super(menu, inventory, title, imageWidth, imageHeight);
+        //?} else {
+        /*super(menu, inventory, title);
         // Exactly what 26.1's sized constructor does, in the same order.
         this.imageWidth = imageWidth;
         this.imageHeight = imageHeight;
@@ -73,16 +73,16 @@ public abstract class CompatContainerScreen<T extends AbstractContainerMenu> ext
         this.titleLabelY = 6;
         this.inventoryLabelX = 8;
         this.inventoryLabelY = imageHeight - 94;
-        //?}
+        *///?}
     }
 
     /** The 26.1 background hook, backported for subclasses. */
     public void extractBackground(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics,
-            *///?} else {
-            GuiGraphics graphics,
-            //?}
+            GuiGraphicsExtractor graphics,
+            //?} else {
+            /*GuiGraphicsExtractor graphics,
+            *///?}
             int mouseX, int mouseY, float partialTick) {}
 
     /**
@@ -93,18 +93,18 @@ public abstract class CompatContainerScreen<T extends AbstractContainerMenu> ext
      */
     protected void extractLabels(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics,
-            *///?} else {
-            GuiGraphics graphics,
-            //?}
+            GuiGraphicsExtractor graphics,
+            //?} else {
+            /*GuiGraphicsExtractor graphics,
+            *///?}
             int mouseX, int mouseY) {
         //? if >=26.4 {
         /*super.extractLabels(graphics);
         *///?} elif >=26.1 {
-        /*super.extractLabels(graphics, mouseX, mouseY);
-        *///?} else {
-        super.renderLabels(graphics, mouseX, mouseY);
-        //?}
+        super.extractLabels(graphics, mouseX, mouseY);
+        //?} else {
+        /*super.renderLabels(graphics, mouseX, mouseY);
+        *///?}
     }
 
     /**
@@ -121,10 +121,10 @@ public abstract class CompatContainerScreen<T extends AbstractContainerMenu> ext
      */
     protected void extractOwnTooltip(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics,
-            *///?} else {
-            GuiGraphics graphics,
-            //?}
+            GuiGraphicsExtractor graphics,
+            //?} else {
+            /*GuiGraphicsExtractor graphics,
+            *///?}
             int mouseX, int mouseY) {}
 
     /**
@@ -158,7 +158,7 @@ public abstract class CompatContainerScreen<T extends AbstractContainerMenu> ext
     //? if >=26.4 {
     /*/^* Slots are widgets on 26.4 and set their item tooltip while drawn, so this screen's own run first. ^/
     @Override
-    public void extractRenderState(GuiGraphics graphics) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         this.prepareFrame(graphics.mouseX(), graphics.mouseY());
         GuiDraw.beginOwnTooltips();
         this.extractOwnTooltip(graphics, graphics.mouseX(), graphics.mouseY());
@@ -166,24 +166,24 @@ public abstract class CompatContainerScreen<T extends AbstractContainerMenu> ext
     }
 
     @Override
-    protected final void extractLabels(GuiGraphics graphics) {
+    protected final void extractLabels(GuiGraphicsExtractor graphics) {
         this.extractLabels(graphics, graphics.mouseX(), graphics.mouseY());
     }
     *///?} elif >=26.1 {
-    /*@Override
-    public void extractRenderState(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         this.prepareFrame(mouseX, mouseY);
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
-    /^* Runs this screen's own tooltips, then vanilla's hovered-item one. See {@link #extractOwnTooltip}. ^/
+    /** Runs this screen's own tooltips, then vanilla's hovered-item one. See {@link #extractOwnTooltip}. */
     @Override
-    protected final void extractTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+    protected final void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         GuiDraw.beginOwnTooltips();
         this.extractOwnTooltip(graphics, mouseX, mouseY);
         super.extractTooltip(graphics, mouseX, mouseY);
     }
-    *///?}
+    //?}
 
     /** Version-neutral click hook. */
     protected boolean mouseClicked(MouseInput event, boolean doubleClick) { return false; }
@@ -214,7 +214,7 @@ public abstract class CompatContainerScreen<T extends AbstractContainerMenu> ext
     protected boolean mouseScrolledCompat(double mouseX, double mouseY, double scrollX, double scrollY) { return false; }
 
     //? if >=1.21.11 {
-    /*@Override
+    @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         boolean handled = this.mouseClicked(new MouseInput(event), doubleClick)
                 || super.mouseClicked(event, doubleClick);
@@ -260,8 +260,8 @@ public abstract class CompatContainerScreen<T extends AbstractContainerMenu> ext
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         return this.mouseScrolledCompat(mouseX, mouseY, scrollX, scrollY) || super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         boolean handled = this.mouseClicked(new MouseInput(mouseX, mouseY, button), false)
                 || super.mouseClicked(mouseX, mouseY, button);
@@ -306,7 +306,7 @@ public abstract class CompatContainerScreen<T extends AbstractContainerMenu> ext
         this.updateFocusedEditBox();
         return handled;
     }
-    //?}
+    *///?}
 
     //? if >=1.21 && <1.21.11 {
     /*@Override
@@ -315,26 +315,26 @@ public abstract class CompatContainerScreen<T extends AbstractContainerMenu> ext
                 || super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
     *///?} elif <1.21 {
-    @Override
+    /*@Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollDelta) {
         return this.mouseScrolledCompat(mouseX, mouseY, 0.0D, scrollDelta)
                 || super.mouseScrolled(mouseX, mouseY, scrollDelta);
     }
-    //?}
+    *///?}
 
     //? if <26.1 {
-    @Override
-    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+    /*@Override
+    protected void renderBg(GuiGraphicsExtractor graphics, float partialTick, int mouseX, int mouseY) {
         this.extractBackground(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+    protected void renderLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         this.extractLabels(graphics, mouseX, mouseY);
     }
 
     @Override
-    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+    protected void renderTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         // This era draws immediately rather than deferring, so the later call wins the z-order: the
         // item tooltip first, this screen's own over it. The net effect matches 26.1's first-writer
         // rule for the only case that arises in practice, a region tooltip over a slot.
@@ -344,14 +344,14 @@ public abstract class CompatContainerScreen<T extends AbstractContainerMenu> ext
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         this.prepareFrame(mouseX, mouseY);
         super.render(graphics, mouseX, mouseY, partialTick);
         // 26.1 calls this from extractRenderState; here it is on us. After super.render so it draws over
         // the slots, matching the order the tooltip hooks run in.
         this.renderTooltip(graphics, mouseX, mouseY);
     }
-    //?}
+    *///?}
 
     @Override
     protected void init() {

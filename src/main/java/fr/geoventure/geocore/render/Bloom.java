@@ -2,16 +2,16 @@ package fr.geoventure.geocore.render;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 
 //? if >=1.21.11 {
-/*import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.RenderPipelines;
 //? if <26.3 {
-import net.minecraft.client.renderer.rendertype.OutputTarget;
-//?}
+/*import net.minecraft.client.renderer.rendertype.OutputTarget;
+*///?}
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -19,13 +19,13 @@ import net.minecraft.util.Util;
 
 import java.util.Optional;
 import java.util.function.Function;
-*///?} else {
-import net.minecraft.client.renderer.RenderType;
+//?} else {
+/*import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.Util;
 
 import java.util.function.Function;
-//?}
+*///?}
 
 /**
  * HBM 1.12's bloom: geometry drawn into a full-size layer during the hand pass, then blurred through a four-level
@@ -58,20 +58,20 @@ public final class Bloom {
      * writing it, back faces culled. Submit it after the surface it glows over.
      */
     //? if >=1.21.11 {
-    /*public static RenderType of(Identifier texture) {
+    public static RenderType of(Identifier texture) {
         return BY_TEXTURE.apply(texture);
     }
 
     //? if <26.3 {
-    private static final OutputTarget OUTPUT = new OutputTarget("golem_bloom_layer", LAYER::drawTarget);
-    //?}
+    /*private static final OutputTarget OUTPUT = new OutputTarget("golem_bloom_layer", LAYER::drawTarget);
+    *///?}
 
-    private static final RenderPipeline PIPELINE = PipelineStates.blend(PipelineStates.depth(PipelineStates.vertices(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+    private static final RenderPipeline PIPELINE = PipelineStates.blend(PipelineStates.depth(PipelineStates.vertices(RenderPipeline.builder(fr.geoventure.geocore.render.PipelineStates.MATRICES_PROJECTION_SNIPPET)
             .withLocation(fr.geoventure.geocore.Ids.of("geocore", "pipeline/screen_bloom_layer"))
             .withVertexShader(fr.geoventure.geocore.Ids.of("geocore", "core/screen_layer"))
             .withFragmentShader(fr.geoventure.geocore.Ids.of("geocore", "core/screen_bloom_layer"))
-            .withSampler("Sampler0")
-            , DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS),
+            .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0)
+            , DefaultVertexFormat.ENTITY, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS),
             PipelineStates.Depth.LESS_OR_EQUAL, false), BlendFunction.LIGHTNING)
             .withCull(true)
             .build();
@@ -79,10 +79,10 @@ public final class Bloom {
     private static final Function<Identifier, RenderType> BY_TEXTURE = Util.memoize(texture -> {
         RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(PIPELINE).withTexture("Sampler0", texture);
         //? if >=26.3 {
-        /^return LAYER.register(RenderType.create("golem_bloom_layer", setup.createRenderSetup()));
-        ^///?} else {
-        return RenderType.create("golem_bloom_layer", setup.setOutputTarget(OUTPUT).createRenderSetup());
-        //?}
+        return LAYER.register(RenderType.create("golem_bloom_layer", setup.createRenderSetup()));
+        //?} else {
+        /*return RenderType.create("golem_bloom_layer", setup.setOutputTarget(OUTPUT).createRenderSetup());
+        *///?}
     });
 
     private static final RenderPipeline DOWNSAMPLE = ScreenEffects.fullscreenPipeline("screen_downsample", 1, Optional.empty());
@@ -99,7 +99,7 @@ public final class Bloom {
     private static int chainWidth = -1;
     private static int chainHeight = -1;
 
-    /^* (Re)builds the level targets when the screen size changed (a window resize; the GUI scale does not resize them). ^/
+    /** (Re)builds the level targets when the screen size changed (a window resize; the GUI scale does not resize them). */
     private static void ensureChain(RenderTarget main) {
         if (chainWidth == main.width && chainHeight == main.height && DATA[0] != null) return;
         for (int level = 0; level < LEVELS; level++) {
@@ -124,7 +124,7 @@ public final class Bloom {
 
     static void apply() {
         if (!LAYER.consumeUsed()) return;
-        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         ensureChain(main);
         var sampler = ScreenEffects.linearClamp();
         float time = ScreenEffects.wallClockSeconds();
@@ -151,8 +151,8 @@ public final class Bloom {
         ScreenEffects.report("bloom", LAYER.target());
         LAYER.clear();
     }
-    *///?} else {
-    public static RenderType of(ResourceLocation texture) {
+    //?} else {
+    /*public static RenderType of(ResourceLocation texture) {
         return BY_TEXTURE.apply(texture);
     }
 
@@ -170,7 +170,7 @@ public final class Bloom {
                 // 1.20.1's apply() re-applies the program JSON's blend (none: opaque) after the render type set its
                 // own; put SRC_ALPHA / ONE back at the draw, as PlasmaGlowRenderType does.
                 shader = ShaderLoader.load(Minecraft.getInstance().getResourceManager(), "geocore:screen_bloom_layer",
-                        DefaultVertexFormat.NEW_ENTITY, () -> {
+                        DefaultVertexFormat.ENTITY, () -> {
                             com.mojang.blaze3d.systems.RenderSystem.enableBlend();
                             com.mojang.blaze3d.systems.RenderSystem.blendFunc(
                                     com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
@@ -187,10 +187,10 @@ public final class Bloom {
         private Factory() { super(null, null, null, 0, false, false, null, null); }
 
         private static final OutputStateShard OUTPUT = new OutputStateShard("golem_bloom_layer",
-                LAYER::bindForDraw, () -> Minecraft.getInstance().getMainRenderTarget().bindWrite(false));
+                LAYER::bindForDraw, () -> Minecraft.getInstance().gameRenderer.mainRenderTarget().bindWrite(false));
 
         static RenderType bloom(ResourceLocation texture) {
-            return ScreenEffects.skipEmpty(create("golem_bloom_layer", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, false,
+            return ScreenEffects.skipEmpty(create("golem_bloom_layer", DefaultVertexFormat.ENTITY, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, 256, false, false,
                     CompositeState.builder()
                             .setShaderState(new ShaderStateShard(Bloom::shader))
                             .setTextureState(new TextureStateShard(texture, false, false))
@@ -208,7 +208,7 @@ public final class Bloom {
     private static int chainWidth = -1;
     private static int chainHeight = -1;
 
-    /** (Re)builds the level targets when the screen size changed (a window resize; the GUI scale does not resize them). */
+    /^* (Re)builds the level targets when the screen size changed (a window resize; the GUI scale does not resize them). ^/
     private static void ensureChain(RenderTarget main) {
         if (chainWidth == main.width && chainHeight == main.height && DATA[0] != null) return;
         for (int level = 0; level < LEVELS; level++) {
@@ -227,7 +227,7 @@ public final class Bloom {
 
     static void apply() {
         if (!LAYER.consumeUsed()) return;
-        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         try (ScreenEffects.SavedState ignored = new ScreenEffects.SavedState()) {
             ensureChain(main);
             float time = ScreenEffects.wallClockSeconds();
@@ -249,7 +249,7 @@ public final class Bloom {
             LAYER.clear();
         }
     }
-    //?}
+    *///?}
 
     /** The combined level now lives in the spare target: make it the level's data. */
     private static void swap(int level) {

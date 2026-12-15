@@ -1,8 +1,8 @@
 package fr.geoventure.geocore.world;
 
 //? if <26.3 {
-import net.minecraft.world.item.HoeItem;
-//?}
+/*import net.minecraft.world.item.HoeItem;
+*///?}
 import net.minecraft.world.item.Item;
 
 /**
@@ -13,26 +13,26 @@ import net.minecraft.world.item.Item;
  * with an integer damage baseline. {@code attackDamage} here is the absolute main-hand modifier.
  */
 //? if >=26.3 {
-/*public class CompatHoeItem extends Item {
-*///?} else {
-public class CompatHoeItem extends HoeItem {
-//?}
+public class CompatHoeItem extends Item {
+//?} else {
+/*public class CompatHoeItem extends HoeItem {
+*///?}
 
     protected final ToolTier toolTier;
 
     public CompatHoeItem(Item.Properties properties, ToolTier tier, float attackDamage, float attackSpeed) {
         //? if >=26.3 {
-        /*super(Tools.unbreakableIfWorn(properties, tier).hoe(Tools.material(tier), attackDamage - tier.attackDamageBonus(),
+        super(Tools.unbreakableIfWorn(properties, tier).hoe(Tools.material(tier), attackDamage - tier.attackDamageBonus(),
                 attackSpeed));
-        *///?} elif >=1.21.11 {
+        //?} elif >=1.21.11 {
         /*super(Tools.material(tier), attackDamage - tier.attackDamageBonus(), attackSpeed,
                 Tools.unbreakableIfWorn(properties, tier));
         *///?} else if >=1.21.1 {
         /*super(Tools.vanillaTier(tier), Tools.unbreakableIfWorn(properties, tier).attributes(
                 HoeItem.createAttributes(Tools.vanillaTier(tier), attackDamage - tier.attackDamageBonus(), attackSpeed)));
         *///?} else {
-        super(Tools.vanillaTier(tier), Math.round(attackDamage - tier.attackDamageBonus()), attackSpeed, properties);
-        //?}
+        /*super(Tools.vanillaTier(tier), Math.round(attackDamage - tier.attackDamageBonus()), attackSpeed, properties);
+        *///?}
         this.toolTier = tier;
     }
 

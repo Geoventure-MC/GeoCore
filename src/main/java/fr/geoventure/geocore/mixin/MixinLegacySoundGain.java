@@ -1,7 +1,7 @@
 package fr.geoventure.geocore.mixin;
 
 //? if <1.21.11 {
-import fr.geoventure.geocore.client.CategoryGains;
+/*import fr.geoventure.geocore.client.CategoryGains;
 import java.util.Map;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.ChannelAccess;
@@ -14,12 +14,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
+/^*
  * {@code Sounds.setCategoryGain} below 1.21.11, which has no per-category gain. The vanilla {@code updateCategoryVolume}
  * cannot stand in: it re-reads the option and stops a channel at 0, where 1.21.11 keeps it playing silently. An
  * access widener cannot add the multiplication, so this is a mixin; {@code getVolume} is the one place every channel
  * volume is computed from.
- */
+ ^/
 @Mixin(SoundEngine.class)
 public abstract class MixinLegacySoundGain implements CategoryGains.Refresh {
 
@@ -45,4 +45,4 @@ public abstract class MixinLegacySoundGain implements CategoryGains.Refresh {
         });
     }
 }
-//?}
+*///?}

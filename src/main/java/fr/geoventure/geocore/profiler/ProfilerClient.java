@@ -31,7 +31,7 @@ final class ProfilerClient {
                     @Override
                     public void writing() {
                         minecraft.execute(() -> {
-                            minecraft.gui.setOverlayMessage(ProfilerCommands.writingNotice(), false);
+                            minecraft.gui.hud.setOverlayMessage(ProfilerCommands.writingNotice(), false);
                             feedback.success(source, Component.literal(
                                     "[GeoCore] Capture finished, writing the report. Keep the game open until it is saved."));
                         });
@@ -79,26 +79,26 @@ final class ProfilerClient {
             return 0;
         }
         //? if >=1.21.11 {
-        /*//? if >=26.3 {
-        /^com.mojang.blaze3d.Blaze3D.openPath(dir);
-        ^///?} else {
-        net.minecraft.util.Util.getPlatform().openPath(dir);
-        //?}
-        *///?} elif >=1.21 {
+        //? if >=26.3 {
+        com.mojang.blaze3d.Blaze3D.openPath(dir);
+        //?} else {
+        /*net.minecraft.util.Util.getPlatform().openPath(dir);
+        *///?}
+        //?} elif >=1.21 {
         /*net.minecraft.Util.getPlatform().openPath(dir);
         *///?} else {
-        net.minecraft.Util.getPlatform().openFile(dir.toFile());
-        //?}
+        /*net.minecraft.Util.getPlatform().openFile(dir.toFile());
+        *///?}
         return 1;
     }
 
     private static MutableComponent fileLink(Path report) {
         String name = report.getFileName().toString();
         //? if >=1.21.5 {
-        /*ClickEvent click = new ClickEvent.OpenFile(report.toAbsolutePath());
-        *///?} else {
-        ClickEvent click = new ClickEvent(ClickEvent.Action.OPEN_FILE, report.toAbsolutePath().toString());
-        //?}
+        ClickEvent click = new ClickEvent.OpenFile(report.toAbsolutePath());
+        //?} else {
+        /*ClickEvent click = new ClickEvent(ClickEvent.Action.OPEN_FILE, report.toAbsolutePath().toString());
+        *///?}
         return Component.literal(name).withStyle(style -> style.withClickEvent(click)
                 .withUnderlined(true).withColor(ChatFormatting.AQUA));
     }

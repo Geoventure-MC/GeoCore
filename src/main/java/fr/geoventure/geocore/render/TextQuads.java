@@ -9,10 +9,10 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.gui.Font;
 //? if >=1.21.11 {
-/*import net.minecraft.client.renderer.rendertype.RenderType;
-*///?} else {
-import net.minecraft.client.renderer.RenderType;
-//?}
+import net.minecraft.client.renderer.rendertype.RenderType;
+//?} else {
+/*import net.minecraft.client.renderer.RenderType;
+*///?}
 import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -101,7 +101,7 @@ public final class TextQuads {
         Recorder recorder = new Recorder(sink);
         Matrix4f identity = new Matrix4f();
         //? if >=1.21.11 {
-        /*font.prepareText(text, x, y, argb, shadow, false, 0).visit(new Font.GlyphVisitor() {
+        font.prepareText(text, x, y, argb, shadow, false, 0).visit(new Font.GlyphVisitor() {
             @Override
             public void acceptGlyph(net.minecraft.client.gui.font.TextRenderable.Styled glyph) {
                 record(glyph);
@@ -117,12 +117,12 @@ public final class TextQuads {
                 glyph.render(identity, recorder, 0xF000F0, flat);
             }
         });
-        *///?} else {
-        font.drawInBatch(text, x, y, argb, shadow, identity, type -> {
+        //?} else {
+        /*font.drawInBatch(text, x, y, argb, shadow, identity, type -> {
             recorder.sheet(SHEETS.get(type));
             return recorder;
         }, Font.DisplayMode.NORMAL, 0, 0xF000F0);
-        //?}
+        *///?}
         recorder.flush();
     }
 
@@ -173,7 +173,7 @@ public final class TextQuads {
         }
 
         //? if >=1.21 {
-        /*@Override public VertexConsumer addVertex(float px, float py, float pz) {
+        @Override public VertexConsumer addVertex(float px, float py, float pz) {
             start(px, py, pz);
             return this;
         }
@@ -196,15 +196,15 @@ public final class TextQuads {
         @Override public VertexConsumer setUv1(int pu, int pv) { return this; }
         @Override public VertexConsumer setUv2(int pu, int pv) { return this; }
         //? if >=26.3 {
-        /^@Override public VertexConsumer setUv3(float pu, float pv) { return this; }
-        ^///?}
+        @Override public VertexConsumer setUv3(float pu, float pv) { return this; }
+        //?}
         @Override public VertexConsumer setNormal(float nx, float ny, float nz) { return this; }
-        *///?}
+        //?}
         //? if >=1.21.11 {
-        /*@Override public VertexConsumer setLineWidth(float width) { return this; }
-        *///?}
+        @Override public VertexConsumer setLineWidth(float width) { return this; }
+        //?}
         //? if <1.21 {
-        @Override public VertexConsumer vertex(double px, double py, double pz) {
+        /*@Override public VertexConsumer vertex(double px, double py, double pz) {
             start((float) px, (float) py, (float) pz);
             return this;
         }
@@ -226,6 +226,6 @@ public final class TextQuads {
         @Override public void endVertex() {}
         @Override public void defaultColor(int r, int g, int b, int a) {}
         @Override public void unsetDefaultColor() {}
-        //?}
+        *///?}
     }
 }

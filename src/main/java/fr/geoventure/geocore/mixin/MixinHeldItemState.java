@@ -4,7 +4,7 @@ import fr.geoventure.geocore.world.HeldItemState;
 import fr.geoventure.geocore.world.HeldItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.player.FirstPersonHandsAndItems;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -33,7 +33,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * renderer runs and the next tick lowers it again, so the hand dips on the first frame of every tick. This
  * class is the hand renderer's tick hook; the tail adds no target.
  */
-@Mixin(ItemInHandRenderer.class)
+@Mixin(FirstPersonHandsAndItems.class)
 public abstract class MixinHeldItemState {
 
     @Shadow
@@ -54,11 +54,11 @@ public abstract class MixinHeldItemState {
 
     @Inject(method = "tick", at = @At("HEAD"))
     //? if >=26.3 {
-    /*private void geocore$keepStatefulItemRaised(LocalPlayer player, CallbackInfo callback) {
-    *///?} else {
-    private void geocore$keepStatefulItemRaised(CallbackInfo callback) {
+    private void geocore$keepStatefulItemRaised(LocalPlayer player, CallbackInfo callback) {
+    //?} else {
+    /*private void geocore$keepStatefulItemRaised(CallbackInfo callback) {
         LocalPlayer player = Minecraft.getInstance().player;
-    //?}
+    *///?}
         if (player == null) return;
         this.mainHandItem = geocore$shown(this.mainHandItem, player.getMainHandItem());
         this.offHandItem = geocore$shown(this.offHandItem, player.getOffhandItem());
@@ -71,11 +71,11 @@ public abstract class MixinHeldItemState {
      */
     @Inject(method = "tick", at = @At("TAIL"))
     //? if >=26.3 {
-    /*private void geocore$holdLegacyRaise(LocalPlayer player, CallbackInfo callback) {
-    *///?} else {
-    private void geocore$holdLegacyRaise(CallbackInfo callback) {
+    private void geocore$holdLegacyRaise(LocalPlayer player, CallbackInfo callback) {
+    //?} else {
+    /*private void geocore$holdLegacyRaise(CallbackInfo callback) {
         LocalPlayer player = Minecraft.getInstance().player;
-    //?}
+    *///?}
         if (player == null || !this.geocore$sameItemAtHead || player.isHandsBusy()) return;
         ItemStack held = player.getMainHandItem();
         if (this.mainHandItem == held && held.getItem() instanceof HeldItemState state && state.compatHoldsRaised(held)) {

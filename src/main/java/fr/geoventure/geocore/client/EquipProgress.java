@@ -1,14 +1,14 @@
 package fr.geoventure.geocore.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.player.FirstPersonHandsAndItems;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
 /**
  * The first-person hand's raise, legacy {@code ItemRenderer.equippedProgress}: 0 fully lowered, 1 fully raised.
  *
- * <p>Vanilla keeps it in {@link ItemInHandRenderer}'s {@code mainHandHeight}/{@code oMainHandHeight} (the previous
+ * <p>Vanilla keeps it in {@link FirstPersonHandsAndItems}'s {@code mainHandHeight}/{@code oMainHandHeight} (the previous
  * tick's value, for interpolation), widened by Core's access transformers and wideners. A 1.7 item renderer wrote
  * these fields to pin the raise (the crucible snapped it to 0 or 1 so its blade never showed half-drawn);
  * {@link #pinMainHand} is that write.
@@ -23,12 +23,12 @@ public final class EquipProgress {
 
     private EquipProgress() {}
 
-    private static ItemInHandRenderer hands() {
+    private static FirstPersonHandsAndItems hands() {
         //? if >=26.3 {
-        /*return Minecraft.getInstance().player.firstPersonHandsAndItems();
-        *///?} else {
-        return Minecraft.getInstance().gameRenderer.itemInHandRenderer;
-        //?}
+        return Minecraft.getInstance().player.firstPersonHandsAndItems();
+        //?} else {
+        /*return Minecraft.getInstance().gameRenderer.itemInHandRenderer;
+        *///?}
     }
 
     /** This tick's main-hand raise. */
@@ -49,7 +49,7 @@ public final class EquipProgress {
      * that wants 1.7's undipped raise answers {@link fr.geoventure.geocore.world.HeldItemState#compatHoldsRaised} instead.
      */
     public static void pinMainHand(float current, float previous) {
-        ItemInHandRenderer hands = hands();
+        FirstPersonHandsAndItems hands = hands();
         hands.mainHandHeight = current;
         hands.oMainHandHeight = previous;
     }

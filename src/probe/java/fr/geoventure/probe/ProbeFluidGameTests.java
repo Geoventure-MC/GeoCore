@@ -185,16 +185,16 @@ public final class ProbeFluidGameTests {
     private static final int CURRENT_PROBE_AIR = 8;
     private static final int TRAVEL_Z = 12;
     //? if >=26.2 {
-    /*private static final EntityType<? extends Mob> ZOMBIE = net.minecraft.world.entity.EntityTypes.ZOMBIE;
+    private static final EntityType<? extends Mob> ZOMBIE = net.minecraft.world.entity.EntityTypes.ZOMBIE;
     private static final EntityType<? extends Mob> PIG = net.minecraft.world.entity.EntityTypes.PIG;
     private static final EntityType<? extends Mob> ALLAY = net.minecraft.world.entity.EntityTypes.ALLAY;
     private static final EntityType<? extends Mob> HORSE = net.minecraft.world.entity.EntityTypes.HORSE;
-    *///?} else {
-    private static final EntityType<? extends Mob> ZOMBIE = EntityType.ZOMBIE;
+    //?} else {
+    /*private static final EntityType<? extends Mob> ZOMBIE = EntityType.ZOMBIE;
     private static final EntityType<? extends Mob> PIG = EntityType.PIG;
     private static final EntityType<? extends Mob> ALLAY = EntityType.ALLAY;
     private static final EntityType<? extends Mob> HORSE = EntityType.HORSE;
-    //?}
+    *///?}
 
     /**
      * Zombies dropped ten blocks take the fall damage of the vanilla pool beside them (probe water as water, probe lava

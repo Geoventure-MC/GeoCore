@@ -1,14 +1,14 @@
 package fr.geoventure.geocore.client;
 
 import fr.geoventure.geocore.render.Passes;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import fr.geoventure.geocore.render.CompatTesselator;
 import fr.geoventure.geocore.render.PipelineStates;
 import fr.geoventure.geocore.world.Skies;
 //? if >=1.21.11 {
-/*import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import net.minecraft.world.attribute.EnvironmentAttributes;
-*///?}
+//?}
 
 import fr.geoventure.geocore.hook.Hook;
 import java.util.List;
@@ -49,11 +49,11 @@ public final class Lightmaps {
     // port: Older nodes retain native brightness and classic lightmap cells for their rendering API.
     public static float skyInput(ClientLevel level, float partialTick) {
         //? if >=1.21.11 {
-        /*return Minecraft.getInstance().gameRenderer.getMainCamera().attributeProbe()
+        return Minecraft.getInstance().gameRenderer.mainCamera().attributeProbe()
                 .getValue(EnvironmentAttributes.SKY_LIGHT_FACTOR, partialTick);
-        *///?} else {
-        return level.getSkyDarken(partialTick);
-        //?}
+        //?} else {
+        /*return level.getSkyDarken(partialTick);
+        *///?}
     }
 
     public interface Modifier {
@@ -207,33 +207,33 @@ public final class Lightmaps {
     // Per-version application
 
     //? if >=1.21.11 {
-    /*private static final com.mojang.blaze3d.pipeline.RenderPipeline PIPELINE =
-            PipelineStates.color(PipelineStates.vertices(com.mojang.blaze3d.pipeline.RenderPipeline.builder()
+    private static final com.mojang.renderpearl.api.pipeline.RenderPipeline PIPELINE =
+            PipelineStates.color(PipelineStates.vertices(com.mojang.renderpearl.api.pipeline.RenderPipeline.builder()
                     .withLocation(fr.geoventure.geocore.Ids.of("geocore", "pipeline/lightmap_tint"))
                     .withVertexShader(fr.geoventure.geocore.Ids.of("geocore", "core/lightmap_tint"))
                     .withFragmentShader(fr.geoventure.geocore.Ids.of("geocore", "core/lightmap_tint"))
                     , com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR,
-                            VertexFormat.Mode.TRIANGLES),
+                            com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES),
                     BlendFunction.ADDITIVE, true, false)
                     .withCull(false).build();
 
-    /^* {@link #PIPELINE} without blending: the classic formula's cells replace vanilla's. ^/
-    private static final com.mojang.blaze3d.pipeline.RenderPipeline CLASSIC_PIPELINE =
-            PipelineStates.color(PipelineStates.vertices(com.mojang.blaze3d.pipeline.RenderPipeline.builder()
+    /** {@link #PIPELINE} without blending: the classic formula's cells replace vanilla's. */
+    private static final com.mojang.renderpearl.api.pipeline.RenderPipeline CLASSIC_PIPELINE =
+            PipelineStates.color(PipelineStates.vertices(com.mojang.renderpearl.api.pipeline.RenderPipeline.builder()
                     .withLocation(fr.geoventure.geocore.Ids.of("geocore", "pipeline/lightmap_classic"))
                     .withVertexShader(fr.geoventure.geocore.Ids.of("geocore", "core/lightmap_tint"))
                     .withFragmentShader(fr.geoventure.geocore.Ids.of("geocore", "core/lightmap_tint"))
                     , com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR,
-                            VertexFormat.Mode.TRIANGLES),
+                            com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES),
                     null, true, false)
                     .withCull(false).build();
 
-    /^*
+    /**
      * 26.1, after vanilla's light-map pass: for a {@link #classic} level the classic formula's 256 cells (with the
      * additions, clamped to 255 as before 26.1) drawn over vanilla's; otherwise one additive quad per changed cell, in
      * the light map's own 16 x 16.
-     ^/
-    public static void apply(com.mojang.blaze3d.textures.GpuTextureView lightmap, Frame state) {
+     */
+    public static void apply(com.mojang.renderpearl.api.textures.GpuTextureView lightmap, Frame state) {
         ClientLevel level = Minecraft.getInstance().level;
         if (classic(level)) {
             float sun = fr.geoventure.geocore.world.Skies.clientSkyLight;
@@ -255,15 +255,15 @@ public final class Lightmaps {
         draw(lightmap, PIPELINE, add, true);
     }
 
-    /^* The light-map factors vanilla used this frame; {@code blockFactor} is 26.1's (the flicker plus 1.4). ^/
+    /** The light-map factors vanilla used this frame; {@code blockFactor} is 26.1's (the flicker plus 1.4). */
     public record Frame(float skyFactor, float blockFactor, float brightness, float darknessScale, float nightVision,
                         float bossDarkening) {}
 
-    /^* One quad per cell of {@code add} (0..255 per channel; above 255 drawn as 255), skipping black cells if asked. ^/
-    private static void draw(com.mojang.blaze3d.textures.GpuTextureView lightmap,
-            com.mojang.blaze3d.pipeline.RenderPipeline pipeline, int[] add, boolean skipBlack) {
+    /** One quad per cell of {@code add} (0..255 per channel; above 255 drawn as 255), skipping black cells if asked. */
+    private static void draw(com.mojang.renderpearl.api.textures.GpuTextureView lightmap,
+            com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline, int[] add, boolean skipBlack) {
         var builder = CompatTesselator.begin(
-                VertexFormat.Mode.TRIANGLES, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR);
+                com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR);
         int vertices = 0;
         for (int sky = 0; sky < 16; sky++) {
             for (int block = 0; block < 16; block++) {
@@ -292,8 +292,8 @@ public final class Lightmaps {
             }
         }
     }
-    *///?} else {
-    /** Before 26.1, before the light map is uploaded: the additions made to its pixels (ABGR, red in the low byte). */
+    //?} else {
+    /*/^* Before 26.1, before the light map is uploaded: the additions made to its pixels (ABGR, red in the low byte). ^/
     public static void apply(com.mojang.blaze3d.platform.NativeImage pixels) {
         int[] add = additions();
         if (add == null) return;
@@ -309,5 +309,5 @@ public final class Lightmaps {
             }
         }
     }
-    //?}
+    *///?}
 }

@@ -9,20 +9,20 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface HarnessMouseHandlerAccessor {
 
     //? if >=1.21.11 {
-    /*@Invoker("onButton")
+    @Invoker("onButton")
     void geocore$onButton(long window, net.minecraft.client.input.MouseButtonInfo button, int action);
-    *///?} else {
-    @Invoker("onPress")
+    //?} else {
+    /*@Invoker("onPress")
     void geocore$onPress(long window, int button, int action, int modifiers);
-    //?}
+    *///?}
 
     //? if >=26.3 {
-    /*@Invoker("onMove")
-    void geocore$onMove(long window, double x, double y, double dx, double dy);
-    *///?} else {
     @Invoker("onMove")
+    void geocore$onMove(long window, double x, double y, double dx, double dy);
+    //?} else {
+    /*@Invoker("onMove")
     void geocore$onMove(long window, double x, double y);
-    //?}
+    *///?}
 
     @Invoker("onScroll")
     void geocore$onScroll(long window, double xOffset, double yOffset);

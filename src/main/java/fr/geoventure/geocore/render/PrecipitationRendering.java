@@ -1,6 +1,6 @@
 package fr.geoventure.geocore.render;
 
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import fr.geoventure.geocore.client.Precipitation;
 import java.util.HashSet;
 import java.util.Set;
@@ -11,8 +11,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 //? if >=1.21.11 {
-/*import com.mojang.blaze3d.pipeline.BlendFunction;
-*///?}
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+//?}
 
 /**
  * Client half of {@link Precipitation}: installs each node's hook and draws a registered level's weather quads in
@@ -51,60 +51,60 @@ public final class PrecipitationRendering {
                         fr.geoventure.geocore.Ids.of(NAMESPACE, PATH),
                         () -> new net.neoforged.neoforge.client.CustomWeatherEffectRenderer() {
                             @Override
-                            public void prepare(net.minecraft.client.renderer.state.LevelRenderState state,
-                                                net.minecraft.client.renderer.state.WeatherRenderState weather, Vec3 camera) {
+                            public void prepare(net.minecraft.client.renderer.state.level.LevelRenderState state,
+                                                net.minecraft.client.renderer.state.level.WeatherRenderState weather, Vec3 camera) {
                                 prepareFrame(camera);
                             }
 
                             @Override
-                            public boolean renderSnowAndRain(net.minecraft.client.renderer.state.LevelRenderState state,
-                                                             net.minecraft.client.renderer.state.WeatherRenderState weather,
+                            public boolean renderSnowAndRain(net.minecraft.client.renderer.state.level.LevelRenderState state,
+                                                             net.minecraft.client.renderer.state.level.WeatherRenderState weather,
                                                              Vec3 camera,
                                                              net.minecraft.client.renderer.oit.@org.jspecify.annotations.Nullable OitStage stage,
-                                                             com.mojang.blaze3d.systems.RenderPass pass) {
+                                                             com.mojang.renderpearl.api.commands.RenderPass pass) {
                                 return drawPending(pass, stage);
                             }
                         }));
         *///?} elif neoforge && >=1.21.11 {
-        /*fr.geoventure.geocore.platform.NeoForgeEntrypoint.modBus().addListener(
+        fr.geoventure.geocore.platform.NeoForgeEntrypoint.modBus().addListener(
                 (net.neoforged.neoforge.client.event.RegisterCustomEnvironmentEffectRendererEvent event) ->
                         event.registerWeatherEffectRenderer(fr.geoventure.geocore.Ids.of(NAMESPACE, PATH),
                                 new net.neoforged.neoforge.client.CustomWeatherEffectRenderer() {
                                     //? if >=26.3 {
-                                    /^@Override
-                                    public void prepare(net.minecraft.client.renderer.state.LevelRenderState state,
-                                                        net.minecraft.client.renderer.state.WeatherRenderState weather,
+                                    @Override
+                                    public void prepare(net.minecraft.client.renderer.state.level.LevelRenderState state,
+                                                        net.minecraft.client.renderer.state.level.WeatherRenderState weather,
                                                         Vec3 camera) {
                                         prepareFrame(camera);
                                     }
 
                                     @Override
-                                    public boolean renderSnowAndRain(net.minecraft.client.renderer.state.LevelRenderState state,
-                                                                     net.minecraft.client.renderer.state.WeatherRenderState weather,
-                                                                     Vec3 camera, com.mojang.blaze3d.systems.RenderPass pass) {
+                                    public boolean renderSnowAndRain(net.minecraft.client.renderer.state.level.LevelRenderState state,
+                                                                     net.minecraft.client.renderer.state.level.WeatherRenderState weather,
+                                                                     Vec3 camera, com.mojang.renderpearl.api.commands.RenderPass pass) {
                                         return drawPending(pass);
                                     }
 
                                     @Override
-                                    public boolean renderSnowAndRainOit(net.minecraft.client.renderer.state.LevelRenderState state,
-                                                                        net.minecraft.client.renderer.state.WeatherRenderState weather,
+                                    public boolean renderSnowAndRainOit(net.minecraft.client.renderer.state.level.LevelRenderState state,
+                                                                        net.minecraft.client.renderer.state.level.WeatherRenderState weather,
                                                                         Vec3 camera, net.minecraft.client.renderer.oit.OitStage stage,
-                                                                        com.mojang.blaze3d.systems.RenderPass pass) {
+                                                                        com.mojang.renderpearl.api.commands.RenderPass pass) {
                                         return drawPendingOit(stage, pass);
                                     }
-                                    ^///?} else {
-                                    @Override
-                                    public boolean renderSnowAndRain(net.minecraft.client.renderer.state.LevelRenderState state,
-                                                                     net.minecraft.client.renderer.state.WeatherRenderState weather,
+                                    //?} else {
+                                    /*@Override
+                                    public boolean renderSnowAndRain(net.minecraft.client.renderer.state.level.LevelRenderState state,
+                                                                     net.minecraft.client.renderer.state.level.WeatherRenderState weather,
                                                                      //? if <26.2 {
-                                                                     net.minecraft.client.renderer.MultiBufferSource buffers,
-                                                                     //?}
+                                                                     /^net.minecraft.client.renderer.MultiBufferSource buffers,
+                                                                     ^///?}
                                                                      Vec3 camera) {
                                         return render(camera);
                                     }
-                                    //?}
+                                    *///?}
                                 }));
-        *///?}
+        //?}
     }
 
     /** NeoForge 26.1's custom weather renderer id for GeoCore's ({@code geocore:weather}). */
@@ -112,11 +112,11 @@ public final class PrecipitationRendering {
     public static final String PATH = "weather";
 
     //? if >=1.21.11 {
-    /*private static final java.util.Map<Boolean, com.mojang.blaze3d.pipeline.RenderPipeline> PIPELINES = new java.util.HashMap<>();
+    private static final java.util.Map<Boolean, com.mojang.renderpearl.api.pipeline.RenderPipeline> PIPELINES = new java.util.HashMap<>();
 
-    private static com.mojang.blaze3d.pipeline.RenderPipeline pipeline(boolean depthWrite) {
+    private static com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline(boolean depthWrite) {
         return PIPELINES.computeIfAbsent(depthWrite, write -> {
-            com.mojang.blaze3d.pipeline.RenderPipeline.Builder builder = PipelineStates.blend(com.mojang.blaze3d.pipeline.RenderPipeline
+            com.mojang.renderpearl.api.pipeline.RenderPipeline.Builder builder = PipelineStates.blend(com.mojang.renderpearl.api.pipeline.RenderPipeline
                     .builder(VanillaPipelines.PARTICLE_SNIPPET), BlendFunction.TRANSLUCENT)
                     // vanilla's WEATHER_SNIPPET (not visible on every loader): translucent blend, both faces
                     .withCull(false)
@@ -130,16 +130,16 @@ public final class PrecipitationRendering {
         });
     }
 
-    /^*
+    /**
      * 26.1: draws the client level's weather in place of vanilla's (inside vanilla's weather pass). False (vanilla draws)
      * when the level is not registered with {@link Precipitation}.
-     ^/
+     */
     public static boolean render(Vec3 camera) {
         Prepared prepared = prepare(camera);
         if (prepared == null) return false;
         if (prepared != EMPTY) {
             com.mojang.blaze3d.pipeline.RenderTarget target = WorldTargets.weather();
-            try (com.mojang.blaze3d.systems.RenderPass pass = Passes.open(() -> "GeoCore weather",
+            try (com.mojang.renderpearl.api.commands.RenderPass pass = Passes.open(() -> "GeoCore weather",
                     target.getColorTextureView(), target.getDepthTextureView())) {
                 prepared.draw(pass);
             }
@@ -148,20 +148,20 @@ public final class PrecipitationRendering {
         return true;
     }
 
-    /^* A frame's weather, uploaded and ready to draw into an open pass with its own pipeline or another. ^/
-    private record Prepared(int quads, com.mojang.blaze3d.pipeline.RenderPipeline pipeline,
-                            java.util.function.BiConsumer<com.mojang.blaze3d.systems.RenderPass, com.mojang.blaze3d.pipeline.RenderPipeline> drawWith) {
-        void draw(com.mojang.blaze3d.systems.RenderPass pass) {
+    /** A frame's weather, uploaded and ready to draw into an open pass with its own pipeline or another. */
+    private record Prepared(int quads, com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline,
+                            java.util.function.BiConsumer<com.mojang.renderpearl.api.commands.RenderPass, com.mojang.renderpearl.api.pipeline.RenderPipeline> drawWith) {
+        void draw(com.mojang.renderpearl.api.commands.RenderPass pass) {
             drawWith.accept(pass, pipeline);
         }
     }
 
     private static final Prepared EMPTY = new Prepared(0, null, (pass, pipeline) -> {});
 
-    /^*
+    /**
      * Uploads the frame's weather; null when the level is not registered with {@link Precipitation}. Uploads and first
      * texture loads go through the command encoder, which blaze3d refuses while a render pass is open.
-     ^/
+     */
     private static @org.jspecify.annotations.Nullable Prepared prepare(Vec3 camera) {
         ClientLevel level = Minecraft.getInstance().level;
         if (!Precipitation.has(level)) return null;
@@ -169,15 +169,15 @@ public final class PrecipitationRendering {
         if (frame == null || frame.batches().isEmpty()) return EMPTY;
         int quads = 0;
         for (Precipitation.Batch batch : frame.batches()) quads += batch.vertices().length / 40;
-        com.mojang.blaze3d.pipeline.RenderPipeline pipeline = pipeline(WorldTargets.fabulous());
-        com.mojang.blaze3d.vertex.VertexFormat format = com.mojang.blaze3d.vertex.DefaultVertexFormat.PARTICLE;
-        com.mojang.blaze3d.buffers.GpuBuffer vertexBuffer;
-        com.mojang.blaze3d.buffers.GpuBuffer indexBuffer;
-        VertexFormat.IndexType indexType;
+        com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline = pipeline(WorldTargets.fabulous());
+        com.mojang.renderpearl.api.vertex.VertexFormat format = com.mojang.blaze3d.vertex.DefaultVertexFormat.PARTICLE;
+        com.mojang.renderpearl.api.buffers.GpuBuffer vertexBuffer;
+        com.mojang.renderpearl.api.buffers.GpuBuffer indexBuffer;
+        com.mojang.renderpearl.api.pipeline.IndexType indexType;
         try (com.mojang.blaze3d.vertex.ByteBufferBuilder bytes =
                      com.mojang.blaze3d.vertex.ByteBufferBuilder.exactlySized(quads * format.getVertexSize() * 4)) {
             com.mojang.blaze3d.vertex.BufferBuilder builder = new com.mojang.blaze3d.vertex.BufferBuilder(bytes,
-                    VertexFormat.Mode.QUADS, format);
+                    com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, format);
             for (Precipitation.Batch batch : frame.batches()) {
                 float[] v = batch.vertices();
                 for (int i = 0; i < v.length / 40 * 4; i++) {
@@ -187,17 +187,17 @@ public final class PrecipitationRendering {
                 }
             }
             try (com.mojang.blaze3d.vertex.MeshData mesh = builder.buildOrThrow()) {
-                vertexBuffer = Passes.upload(pipeline.getVertexFormat(), mesh.vertexBuffer());
+                vertexBuffer = Passes.upload(pipeline.getVertexFormatBinding(0), mesh.vertexBuffer());
                 com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer indices =
-                        com.mojang.blaze3d.systems.RenderSystem.getSequentialBuffer(mesh.drawState().mode());
+                        com.mojang.blaze3d.systems.RenderSystem.getSequentialBuffer(mesh.drawState().primitiveTopology());
                 indexBuffer = indices.getBuffer(mesh.drawState().indexCount());
                 indexType = indices.type();
             }
         }
-        com.mojang.blaze3d.buffers.GpuBufferSlice transforms = com.mojang.blaze3d.systems.RenderSystem.getDynamicUniforms()
-                .writeTransform(com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrix(), new org.joml.Vector4f(1.0F, 1.0F, 1.0F, 1.0F),
+        com.mojang.renderpearl.api.buffers.GpuBufferSlice transforms = com.mojang.blaze3d.systems.RenderSystem.getDynamicUniforms()
+                .writeTransform(com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrixCopy(), new org.joml.Vector4f(1.0F, 1.0F, 1.0F, 1.0F),
                         new org.joml.Vector3f(), new org.joml.Matrix4f());
-        java.util.List<com.mojang.blaze3d.textures.GpuTextureView> views = new java.util.ArrayList<>();
+        java.util.List<com.mojang.renderpearl.api.textures.GpuTextureView> views = new java.util.ArrayList<>();
         for (Precipitation.Batch batch : frame.batches()) views.add(TextureHandles.view(fr.geoventure.geocore.Ids.parse(batch.texture())));
         final var vertices = vertexBuffer;
         final var indices = indexBuffer;
@@ -206,8 +206,8 @@ public final class PrecipitationRendering {
             Passes.pipeline(pass, drawn);
             com.mojang.blaze3d.systems.RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("DynamicTransforms", transforms);
-            Passes.texture(pass, "Sampler2", Minecraft.getInstance().gameRenderer.lightTexture().getTextureView(),
-                    com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(com.mojang.blaze3d.textures.FilterMode.LINEAR));
+            Passes.texture(pass, "Sampler2", Minecraft.getInstance().gameRenderer.lightmap(),
+                    com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.LINEAR));
             pass.setIndexBuffer(indices, type);
             Passes.vertices(pass, vertices);
             int first = 0;
@@ -216,7 +216,7 @@ public final class PrecipitationRendering {
                 int count = batch.vertices().length / 40;
                 // 1.7's texture-manager state: GL_REPEAT, GL_NEAREST
                 Passes.texture(pass, "Sampler0", views.get(index++),
-                        com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getRepeat(com.mojang.blaze3d.textures.FilterMode.NEAREST));
+                        com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getRepeat(com.mojang.renderpearl.api.textures.FilterMode.NEAREST));
                 Passes.drawIndexed(pass, first * 6, count * 6);
                 first += count;
             }
@@ -224,19 +224,19 @@ public final class PrecipitationRendering {
     }
 
     //? if >=26.3 {
-    /^private static @org.jspecify.annotations.Nullable Prepared pending;
+    private static @org.jspecify.annotations.Nullable Prepared pending;
 
-    /^¹* 26.3 hands the renderer vanilla's open weather pass; the upload happens in its prepare step. ¹^/
+    /** 26.3 hands the renderer vanilla's open weather pass; the upload happens in its prepare step. */
     public static void prepareFrame(Vec3 camera) {
         pending = prepare(camera);
     }
-    ^///?}
+    //?}
     //? if >=26.4 {
-    /^private static final java.util.Map<net.minecraft.client.renderer.oit.OitStage, com.mojang.blaze3d.pipeline.RenderPipeline> OIT =
+    /*private static final java.util.Map<net.minecraft.client.renderer.oit.OitStage, com.mojang.renderpearl.api.pipeline.RenderPipeline> OIT =
             new java.util.EnumMap<>(net.minecraft.client.renderer.oit.OitStage.class);
 
-    /^¹* Draws into vanilla's weather pass: once with a null stage, else once per OIT subpass. ¹^/
-    public static boolean drawPending(com.mojang.blaze3d.systems.RenderPass pass,
+    /^* Draws into vanilla's weather pass: once with a null stage, else once per OIT subpass. ^/
+    public static boolean drawPending(com.mojang.renderpearl.api.commands.RenderPass pass,
                                       net.minecraft.client.renderer.oit.@org.jspecify.annotations.Nullable OitStage stage) {
         Prepared prepared = pending;
         if (prepared == null) return false;
@@ -249,16 +249,16 @@ public final class PrecipitationRendering {
         return true;
     }
 
-    /^¹* Vanilla's weather particle pipeline for {@code stage} (RenderPipelines.particle), with Core's fragment shader. ¹^/
-    private static com.mojang.blaze3d.pipeline.RenderPipeline oitPipeline(net.minecraft.client.renderer.oit.OitStage stage) {
+    /^* Vanilla's weather particle pipeline for {@code stage} (RenderPipelines.particle), with Core's fragment shader. ^/
+    private static com.mojang.renderpearl.api.pipeline.RenderPipeline oitPipeline(net.minecraft.client.renderer.oit.OitStage stage) {
         return OIT.computeIfAbsent(stage, s -> {
-            com.mojang.blaze3d.pipeline.RenderPipeline.Builder builder = com.mojang.blaze3d.pipeline.RenderPipeline
+            com.mojang.renderpearl.api.pipeline.RenderPipeline.Builder builder = com.mojang.renderpearl.api.pipeline.RenderPipeline
                     .builder(VanillaPipelines.MATRICES_FOG)
                     .withVertexShader("core/particle")
                     .withFragmentShader(fr.geoventure.geocore.Ids.of("geocore", "core/weather_tint"))
-                    .withSampler("Sampler0")
+                    .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0)
                     .withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.PARTICLE)
-                    .withPrimitiveTopology(VertexFormat.Mode.QUADS)
+                    .withPrimitiveTopology(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS)
                     .withCull(net.minecraft.client.renderer.pipeline.variant.ParticleRenderPipelineVariant.WEATHER.cull())
                     .withSnippet(switch (s) {
                         case DEPTH_BOUNDS -> net.minecraft.client.renderer.RenderPipelines.OIT_DEPTH_BOUNDS_SNIPPET;
@@ -267,15 +267,15 @@ public final class PrecipitationRendering {
                     });
             // Only the accumulate stage samples the light map; the alpha-only stages' shaders declare no Sampler2.
             if (s == net.minecraft.client.renderer.oit.OitStage.ACCUMULATE) {
-                builder.withSampler("Sampler2");
+                builder.withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER2);
             }
             builder.withLocation(fr.geoventure.geocore.Ids.of("geocore",
                     "pipeline/oit_" + s.name().toLowerCase(java.util.Locale.ROOT) + "_weather_tint"));
             return WorldPipelines.add(builder.build());
         });
     }
-    ^///?} elif >=26.3 {
-    /^public static boolean drawPending(com.mojang.blaze3d.systems.RenderPass pass) {
+    *///?} elif >=26.3 {
+    public static boolean drawPending(com.mojang.renderpearl.api.commands.RenderPass pass) {
         Prepared prepared = pending;
         if (prepared == null) return false;
         if (prepared != EMPTY) {
@@ -287,8 +287,8 @@ public final class PrecipitationRendering {
 
     private static net.minecraft.client.renderer.oit.@org.jspecify.annotations.Nullable OitPipelineSet oit;
 
-    /^¹* Order-independent transparency draws weather once per stage, each with that stage's copy of the pipeline. ¹^/
-    public static boolean drawPendingOit(net.minecraft.client.renderer.oit.OitStage stage, com.mojang.blaze3d.systems.RenderPass pass) {
+    /** Order-independent transparency draws weather once per stage, each with that stage's copy of the pipeline. */
+    public static boolean drawPendingOit(net.minecraft.client.renderer.oit.OitStage stage, com.mojang.renderpearl.api.commands.RenderPass pass) {
         Prepared prepared = pending;
         if (prepared == null) return false;
         if (prepared != EMPTY) {
@@ -297,10 +297,10 @@ public final class PrecipitationRendering {
                 //? if neoforge {
                 var suffix = fr.geoventure.geocore.Ids.of("geocore", "weather_tint");
                 //?} else {
-                /^¹var suffix = "geocore_weather_tint";
-                ¹^///?}
+                /*var suffix = "geocore_weather_tint";
+                *///?}
                 oit = net.minecraft.client.renderer.oit.OitPipelineSet.builder(suffix,
-                        com.mojang.blaze3d.pipeline.RenderPipeline.builder(net.minecraft.client.renderer.RenderPipelines.OIT_PARTICLE_SNIPPET)
+                        com.mojang.renderpearl.api.pipeline.RenderPipeline.builder(net.minecraft.client.renderer.RenderPipelines.OIT_PARTICLE_SNIPPET)
                                 .withFragmentShader(fr.geoventure.geocore.Ids.of("geocore", "core/weather_tint"))
                                 .withCull(false)).build();
                 for (var stages : net.minecraft.client.renderer.oit.OitStage.values()) WorldPipelines.add(oit.getPipeline(stages));
@@ -310,9 +310,9 @@ public final class PrecipitationRendering {
         }
         return true;
     }
-    ^///?}
-    *///?} else {
-    private static net.minecraft.client.renderer.ShaderInstance shader;
+    //?}
+    //?} else {
+    /*private static net.minecraft.client.renderer.ShaderInstance shader;
 
     private static net.minecraft.client.renderer.ShaderInstance shader() {
         if (shader == null) {
@@ -326,7 +326,7 @@ public final class PrecipitationRendering {
         return shader;
     }
 
-    /** 1.7's {@code OpenGlHelper.glBlendFunc(770, 771, 1, 0)}, set again after every {@code apply()} (the 1.20.1 trap). */
+    /^* 1.7's {@code OpenGlHelper.glBlendFunc(770, 771, 1, 0)}, set again after every {@code apply()} (the 1.20.1 trap). ^/
     private static void blend() {
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         com.mojang.blaze3d.systems.RenderSystem.blendFuncSeparate(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
@@ -334,10 +334,10 @@ public final class PrecipitationRendering {
                 com.mojang.blaze3d.platform.GlStateManager.SourceFactor.ONE, com.mojang.blaze3d.platform.GlStateManager.DestFactor.ZERO);
     }
 
-    /**
+    /^*
      * 1.21.1 / 1.20.1: draws the client level's weather in place of vanilla's {@code renderSnowAndRain} (called where it
      * is, in its target and depth-mask state). False (vanilla draws) when the level is not registered.
-     */
+     ^/
     public static boolean renderLegacy(net.minecraft.client.renderer.LightTexture lightTexture, float partialTick, double camX,
                                        double camY, double camZ) {
         ClientLevel level = Minecraft.getInstance().level;
@@ -347,7 +347,7 @@ public final class PrecipitationRendering {
         lightTexture.turnOnLightLayer();
         com.mojang.blaze3d.systems.RenderSystem.disableCull();
         com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
-        com.mojang.blaze3d.systems.RenderSystem.depthMask(Minecraft.useShaderTransparency());
+        com.mojang.blaze3d.systems.RenderSystem.depthMask(Minecraft.getInstance().gameRenderer.gameRenderState().useShaderTransparency());
         net.minecraft.client.renderer.ShaderInstance program = shader();
         com.mojang.blaze3d.systems.RenderSystem.setShader(() -> program);
         com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -358,8 +358,8 @@ public final class PrecipitationRendering {
             int count = v.length / 40;
             com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, fr.geoventure.geocore.Ids.parse(batch.texture()));
             //? if >=1.21 {
-            /*com.mojang.blaze3d.vertex.BufferBuilder builder = CompatTesselator.begin(
-                    VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.PARTICLE);
+            com.mojang.blaze3d.vertex.BufferBuilder builder = CompatTesselator.begin(
+                    com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.PARTICLE);
             for (int i = 0; i < count * 4; i++) {
                 int o = i * 10;
                 builder.addVertex(v[o], v[o + 1], v[o + 2])
@@ -367,16 +367,16 @@ public final class PrecipitationRendering {
             }
             com.mojang.blaze3d.vertex.MeshData mesh = builder.build();
             if (mesh != null) com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(mesh);
-            *///?} else {
-            com.mojang.blaze3d.vertex.BufferBuilder builder = com.mojang.blaze3d.vertex.Tesselator.getInstance().getBuilder();
-            builder.begin(VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.PARTICLE);
+            //?} else {
+            /^com.mojang.blaze3d.vertex.BufferBuilder builder = com.mojang.blaze3d.vertex.Tesselator.getInstance().getBuilder();
+            builder.begin(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.PARTICLE);
             for (int i = 0; i < count * 4; i++) {
                 int o = i * 10;
                 builder.vertex(v[o], v[o + 1], v[o + 2]).uv(v[o + 3], v[o + 4])
                         .color(v[o + 5], v[o + 6], v[o + 7], v[o + 8]).uv2((int) v[o + 9]).endVertex();
             }
             com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(builder.end());
-            //?}
+            ^///?}
             quads += count;
         }
         com.mojang.blaze3d.systems.RenderSystem.enableCull();
@@ -386,5 +386,5 @@ public final class PrecipitationRendering {
         Precipitation.countDrawn(quads);
         return true;
     }
-    //?}
+    *///?}
 }

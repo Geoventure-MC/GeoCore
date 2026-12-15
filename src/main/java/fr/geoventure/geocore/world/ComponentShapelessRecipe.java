@@ -47,10 +47,10 @@ public class ComponentShapelessRecipe extends CompatCustomRecipe {
     }
 
     //? if >=1.21.11 {
-    /*public final fr.geoventure.geocore.world.StackTemplate resultTemplate() {
+    public final net.minecraft.world.item.ItemStackTemplate resultTemplate() {
         return result.template();
     }
-    *///?}
+    //?}
 
     @Override
     public boolean isSpecial() {
@@ -124,21 +124,21 @@ public class ComponentShapelessRecipe extends CompatCustomRecipe {
     }
 
     //? if >=1.21.1 {
-    /*@Override
+    @Override
     public NonNullList<ItemStack> getRemainingItems(net.minecraft.world.item.crafting.CraftingInput input) {
         return remaining(items(input));
     }
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     public NonNullList<ItemStack> getRemainingItems(net.minecraft.world.inventory.CraftingContainer input) {
         List<ItemStack> stacks = new ArrayList<>(input.getContainerSize());
         for (int slot = 0; slot < input.getContainerSize(); slot++) stacks.add(input.getItem(slot));
         return remaining(stacks);
     }
-    //?}
+    *///?}
 
     //? if >=1.21.11 {
-    /*@Override
+    @Override
     public net.minecraft.world.item.crafting.PlacementInfo placementInfo() {
         return net.minecraft.world.item.crafting.PlacementInfo.create(
                 ingredients.stream().map(ComponentIngredient::displayIngredient).toList());
@@ -148,19 +148,19 @@ public class ComponentShapelessRecipe extends CompatCustomRecipe {
     public List<net.minecraft.world.item.crafting.display.RecipeDisplay> display() {
         return List.of(new net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay(
                 ingredients.stream().map(ComponentIngredient::slotDisplay).toList(),
-                ItemStackSpec.slot(fr.geoventure.geocore.world.StackTemplate.fromNonEmptyStack(result())),
+                ItemStackSpec.slot(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(result())),
                 new net.minecraft.world.item.crafting.display.SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)));
     }
-    *///?}
+    //?}
 
     //? if <1.21.11 {
-    @Override
+    /*@Override
     public net.minecraft.core.NonNullList<Ingredient> getIngredients() {
         net.minecraft.core.NonNullList<Ingredient> copy = net.minecraft.core.NonNullList.create();
         for (ComponentIngredient ingredient : ingredients) copy.add(ingredient.displayIngredient());
         return copy;
     }
-    //?}
+    *///?}
 
     //? if >=1.21.1 && <1.21.11 {
     /*@Override
@@ -170,11 +170,11 @@ public class ComponentShapelessRecipe extends CompatCustomRecipe {
     *///?}
 
     //? if <1.21.1 {
-    @Override
+    /*@Override
     public ItemStack getResultItem(net.minecraft.core.RegistryAccess registries) {
         return result();
     }
-    //?}
+    *///?}
 
     @Override
     protected RecipeSerializer<?> serializer() {

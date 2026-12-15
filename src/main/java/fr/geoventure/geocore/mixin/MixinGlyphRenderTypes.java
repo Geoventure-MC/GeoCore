@@ -19,16 +19,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class MixinGlyphRenderTypes {
 
     //? if >=26.2 {
-    /*@Inject(method = "createForGrayscaleTexture", at = @At("RETURN"))
-    *///?} else {
-    @Inject(method = "createForIntensityTexture", at = @At("RETURN"))
-    //?}
+    @Inject(method = "createForGrayscaleTexture", at = @At("RETURN"))
+    //?} else {
+    /*@Inject(method = "createForIntensityTexture", at = @At("RETURN"))
+    *///?}
     private static void geocore$intensity(
             //? if >=1.21.11 {
-            /*net.minecraft.resources.Identifier
-            *///?} else {
-            net.minecraft.resources.ResourceLocation
-            //?}
+            net.minecraft.resources.Identifier
+            //?} else {
+            /*net.minecraft.resources.ResourceLocation
+            *///?}
             texture, CallbackInfoReturnable<GlyphRenderTypes> callback) {
         GlyphRenderTypes types = callback.getReturnValue();
         TextQuads.sheet(types.normal(), types.seeThrough(), types.polygonOffset(), texture.toString(), true);
@@ -37,10 +37,10 @@ public class MixinGlyphRenderTypes {
     @Inject(method = "createForColorTexture", at = @At("RETURN"))
     private static void geocore$color(
             //? if >=1.21.11 {
-            /*net.minecraft.resources.Identifier
-            *///?} else {
-            net.minecraft.resources.ResourceLocation
-            //?}
+            net.minecraft.resources.Identifier
+            //?} else {
+            /*net.minecraft.resources.ResourceLocation
+            *///?}
             texture, CallbackInfoReturnable<GlyphRenderTypes> callback) {
         GlyphRenderTypes types = callback.getReturnValue();
         TextQuads.sheet(types.normal(), types.seeThrough(), types.polygonOffset(), texture.toString(), false);

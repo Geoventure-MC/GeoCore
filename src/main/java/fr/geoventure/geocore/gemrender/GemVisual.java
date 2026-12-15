@@ -97,10 +97,10 @@ final class GemVisual<T extends BlockEntity, S extends CompatRenderState>
 
     private static Vec3 camera() {
         //? if >=1.21.11 {
-        /*return Minecraft.getInstance().gameRenderer.getMainCamera().position();
-        *///?} else {
-        return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        //?}
+        return Minecraft.getInstance().gameRenderer.mainCamera().position();
+        //?} else {
+        /*return Minecraft.getInstance().gameRenderer.mainCamera().getPosition();
+        *///?}
     }
 
     /** Visuals, healthy ones, instances, owning ones, animated ones, moving ones, writes, skipped parts. */

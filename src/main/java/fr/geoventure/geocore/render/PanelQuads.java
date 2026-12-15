@@ -4,22 +4,22 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fr.geoventure.geocore.Ids;
 //? if >=1.21.11 {
-/*import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import java.util.function.Function;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.util.Util;
-*///?} else {
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
+//?} else {
+/*import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import java.util.function.Function;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.RenderType;
-//?}
+*///?}
 import net.minecraft.client.renderer.texture.OverlayTexture;
 
 /**
@@ -32,11 +32,11 @@ public final class PanelQuads {
     public static final int FULL_BRIGHT = 0xF000F0;
 
     //? if >=26.2 {
-    /*private static final RenderPipeline GLYPHS = glyphPipeline("golem_panel_text", false, VanillaPipelines.TEXT);
+    private static final RenderPipeline GLYPHS = glyphPipeline("golem_panel_text", false, VanillaPipelines.TEXT);
     private static final RenderPipeline INTENSITY_GLYPHS = glyphPipeline("golem_panel_text_grayscale", true,
             VanillaPipelines.TEXT_GRAYSCALE);
 
-    /^* 26.2 draws all text with one program, grayscale sheets by a define, from the world text snippet. ^/
+    /** 26.2 draws all text with one program, grayscale sheets by a define, from the world text snippet. */
     private static RenderPipeline glyphPipeline(String name, boolean grayscale, RenderPipeline drawnLike) {
         RenderPipeline.Builder builder = RenderPipeline.builder(VanillaPipelines.WORLD_TEXT_SNIPPET)
                 .withLocation("pipeline/" + name).withVertexShader("core/text").withFragmentShader("core/text");
@@ -44,42 +44,42 @@ public final class PanelQuads {
         return WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(builder, BlendFunction.TRANSLUCENT),
                 PipelineStates.Depth.LESS_OR_EQUAL, false).withCull(false).build(), drawnLike);
     }
-    *///?} elif >=1.21.11 {
+    //?} elif >=1.21.11 {
     /*private static final RenderPipeline GLYPHS = glyphPipeline("golem_panel_text", "core/rendertype_text", RenderPipelines.TEXT);
     private static final RenderPipeline INTENSITY_GLYPHS = glyphPipeline("golem_panel_text_intensity",
             "core/rendertype_text_intensity", RenderPipelines.TEXT_INTENSITY);
 
     private static RenderPipeline glyphPipeline(String name, String shader, RenderPipeline drawnLike) {
         return WorldPipelines.add(PipelineStates.depth(PipelineStates.vertices(PipelineStates.blend(
-                RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET, RenderPipelines.FOG_SNIPPET)
+                RenderPipeline.builder(fr.geoventure.geocore.render.PipelineStates.MATRICES_PROJECTION_SNIPPET, fr.geoventure.geocore.render.PipelineStates.FOG_SNIPPET)
                         .withLocation("pipeline/" + name)
                         .withVertexShader(shader)
                         .withFragmentShader(shader)
-                        .withSampler("Sampler0")
-                        .withSampler("Sampler2"), BlendFunction.TRANSLUCENT),
-                DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS),
+                        .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0)
+                        .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER2), BlendFunction.TRANSLUCENT),
+                DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS),
                 PipelineStates.Depth.LESS_OR_EQUAL, false).withCull(false).build(), drawnLike);
     }
     *///?}
 
     //? if >=1.21.11 {
-    /*private static final Function<String, Layer> GLYPHS_BY_SHEET = Util.memoize(texture ->
+    private static final Function<String, Layer> GLYPHS_BY_SHEET = Util.memoize(texture ->
             new Layer(RenderType.create("golem_panel_text", RenderSetup.builder(GLYPHS)
                     .withTexture("Sampler0", Ids.parse(texture)).useLightmap().createRenderSetup())));
     private static final Function<String, Layer> INTENSITY_BY_SHEET = Util.memoize(texture ->
             new Layer(RenderType.create("golem_panel_text_intensity", RenderSetup.builder(INTENSITY_GLYPHS)
                     .withTexture("Sampler0", Ids.parse(texture)).useLightmap().createRenderSetup())));
-    *///?} else {
-    private static final Function<String, Layer> GLYPHS_BY_SHEET = Util.memoize(texture -> new Layer(Glyphs.create(texture, false)));
+    //?} else {
+    /*private static final Function<String, Layer> GLYPHS_BY_SHEET = Util.memoize(texture -> new Layer(Glyphs.create(texture, false)));
     private static final Function<String, Layer> INTENSITY_BY_SHEET = Util.memoize(texture -> new Layer(Glyphs.create(texture, true)));
 
-    /** The state shards are protected on {@code RenderType}, hence the subclass. */
+    /^* The state shards are protected on {@code RenderType}, hence the subclass. ^/
     private static final class Glyphs extends RenderType {
         private Glyphs() { super(null, null, null, 0, false, false, null, null); }
 
         static RenderType create(String texture, boolean intensity) {
             return RenderType.create(intensity ? "golem_panel_text_intensity" : "golem_panel_text",
-                    DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 256, false, false,
+                    DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, 256, false, false,
                     CompositeState.builder()
                             .setShaderState(intensity ? RENDERTYPE_TEXT_INTENSITY_SHADER : RENDERTYPE_TEXT_SHADER)
                             .setTextureState(new TextureStateShard(Ids.parse(texture), false, false))
@@ -90,7 +90,7 @@ public final class PanelQuads {
                             .createCompositeState(false));
         }
     }
-    //?}
+    *///?}
 
     /** A render type for panel geometry, held without naming {@code RenderType}, whose package moved at 1.21.11. */
     public record Layer(RenderType type) {}
@@ -136,9 +136,9 @@ public final class PanelQuads {
     /** One corner of a {@link #glyphs} quad in panel pixels, +Y down. */
     public static void glyph(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float u, float v, int argb) {
         //? if >=1.21 {
-        /*buffer.addVertex(pose, x, y, 0F).setColor(argb).setUv(u, v).setLight(FULL_BRIGHT);
-        *///?} else {
-        buffer.vertex(pose.pose(), x, y, 0F).color(argb).uv(u, v).uv2(FULL_BRIGHT).endVertex();
-        //?}
+        buffer.addVertex(pose, x, y, 0F).setColor(argb).setUv(u, v).setLight(FULL_BRIGHT);
+        //?} else {
+        /*buffer.vertex(pose.pose(), x, y, 0F).color(argb).uv(u, v).uv2(FULL_BRIGHT).endVertex();
+        *///?}
     }
 }

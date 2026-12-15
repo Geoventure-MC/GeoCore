@@ -178,43 +178,43 @@ final class HarnessInput {
         long window = HarnessWindow.handle(minecraft);
         int action = down ? InputConstants.PRESS : InputConstants.RELEASE;
         //? if >=26.3 {
-        /*int scancode = org.lwjgl.sdl.SDLKeyboard.SDL_GetKeyFromScancode(key, (short) 0, false);
-        *///?} else {
-        int scancode = org.lwjgl.glfw.GLFW.glfwGetKeyScancode(key);
-        //?}
+        int scancode = org.lwjgl.sdl.SDLKeyboard.SDL_GetKeyFromScancode(key, (short) 0, false);
+        //?} else {
+        /*int scancode = org.lwjgl.glfw.GLFW.glfwGetKeyScancode(key);
+        *///?}
         //? if >=26.4 {
         /*((HarnessKeyboardHandlerAccessor) minecraft.keyboardHandler).geocore$keyPress(window, action,
                 new net.minecraft.client.input.KeyEvent(key, scancode, mods, false));
         *///?} elif >=1.21.11 {
-        /*((HarnessKeyboardHandlerAccessor) minecraft.keyboardHandler).geocore$keyPress(window, action,
+        ((HarnessKeyboardHandlerAccessor) minecraft.keyboardHandler).geocore$keyPress(window, action,
                 new net.minecraft.client.input.KeyEvent(key, scancode, mods));
-        *///?} else {
-        minecraft.keyboardHandler.keyPress(window, key, scancode, action, mods);
-        //?}
+        //?} else {
+        /*minecraft.keyboardHandler.keyPress(window, key, scancode, action, mods);
+        *///?}
     }
 
     static void charTyped(Minecraft minecraft, int codepoint, int mods) {
         long window = HarnessWindow.handle(minecraft);
         //? if >=26.1 {
-        /*((HarnessKeyboardHandlerAccessor) minecraft.keyboardHandler).geocore$charTyped(window,
+        ((HarnessKeyboardHandlerAccessor) minecraft.keyboardHandler).geocore$charTyped(window,
                 new net.minecraft.client.input.CharacterEvent(codepoint));
-        *///?} elif >=1.21.11 {
+        //?} elif >=1.21.11 {
         /*((HarnessKeyboardHandlerAccessor) minecraft.keyboardHandler).geocore$charTyped(window,
                 new net.minecraft.client.input.CharacterEvent(codepoint, mods));
         *///?} else {
-        ((HarnessKeyboardHandlerAccessor) minecraft.keyboardHandler).geocore$charTyped(window, codepoint, mods);
-        //?}
+        /*((HarnessKeyboardHandlerAccessor) minecraft.keyboardHandler).geocore$charTyped(window, codepoint, mods);
+        *///?}
     }
 
     static void mouseButton(Minecraft minecraft, int button, boolean down, int mods) {
         long window = HarnessWindow.handle(minecraft);
         int action = down ? InputConstants.PRESS : InputConstants.RELEASE;
         //? if >=1.21.11 {
-        /*((HarnessMouseHandlerAccessor) minecraft.mouseHandler).geocore$onButton(window,
+        ((HarnessMouseHandlerAccessor) minecraft.mouseHandler).geocore$onButton(window,
                 new net.minecraft.client.input.MouseButtonInfo(button, mods), action);
-        *///?} else {
-        ((HarnessMouseHandlerAccessor) minecraft.mouseHandler).geocore$onPress(window, button, action, mods);
-        //?}
+        //?} else {
+        /*((HarnessMouseHandlerAccessor) minecraft.mouseHandler).geocore$onPress(window, button, action, mods);
+        *///?}
     }
 
     /** Moves the cursor to GUI-scaled coordinates (the space screens and slots are laid out in). */
@@ -223,11 +223,11 @@ final class HarnessInput {
         double px = guiX * minecraft.getWindow().getScreenWidth() / (double) minecraft.getWindow().getGuiScaledWidth();
         double py = guiY * minecraft.getWindow().getScreenHeight() / (double) minecraft.getWindow().getGuiScaledHeight();
         //? if >=26.3 {
-        /*((HarnessMouseHandlerAccessor) minecraft.mouseHandler).geocore$onMove(window, px, py,
+        ((HarnessMouseHandlerAccessor) minecraft.mouseHandler).geocore$onMove(window, px, py,
                 px - rawX(minecraft), py - rawY(minecraft));
-        *///?} else {
-        ((HarnessMouseHandlerAccessor) minecraft.mouseHandler).geocore$onMove(window, px, py);
-        //?}
+        //?} else {
+        /*((HarnessMouseHandlerAccessor) minecraft.mouseHandler).geocore$onMove(window, px, py);
+        *///?}
         return new double[] {px, py, rawX(minecraft), rawY(minecraft)};
     }
 

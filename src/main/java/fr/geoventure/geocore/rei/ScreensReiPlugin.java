@@ -88,7 +88,7 @@ public final class ScreensReiPlugin implements REIClientPlugin {
             registerHarnessQuery();
         }
         // A reload drops every click area, so a screen open through it registers again here.
-        if (Minecraft.getInstance().screen instanceof ViewerScreen) clickAreas(registry, Minecraft.getInstance().screen);
+        if (Minecraft.getInstance().gui.screen() instanceof ViewerScreen) clickAreas(registry, Minecraft.getInstance().gui.screen());
         registry.exclusionZones().register(Screen.class, (ExclusionZonesProvider<Screen>) screen -> {
             if (!(screen instanceof ViewerScreen viewer)) return List.of();
             List<Rectangle> out = new ArrayList<>();
@@ -126,14 +126,14 @@ public final class ScreensReiPlugin implements REIClientPlugin {
     private static void registerHarnessQuery() {
         fr.geoventure.geocore.harness.HarnessQueryRegistry.register("rei_screens", (mc, params) -> {
             com.google.gson.JsonObject out = new com.google.gson.JsonObject();
-            if (mc.screen == null) return out;
+            if (mc.gui.screen() == null) return out;
             if (params.has("drop_x")) {
                 // A cobblestone released at (drop_x, drop_y), handed to every drag visitor REI holds for this screen.
-                out.addProperty("result", drop(mc.screen, new Point(params.get("drop_x").getAsInt(), params.get("drop_y").getAsInt())));
+                out.addProperty("result", drop(mc.gui.screen(), new Point(params.get("drop_x").getAsInt(), params.get("drop_y").getAsInt())));
                 return out;
             }
             com.google.gson.JsonArray areas = new com.google.gson.JsonArray();
-            for (Rectangle r : ScreenRegistry.getInstance().exclusionZones().getExclusionZones(mc.screen)) {
+            for (Rectangle r : ScreenRegistry.getInstance().exclusionZones().getExclusionZones(mc.gui.screen())) {
                 com.google.gson.JsonArray a = new com.google.gson.JsonArray();
                 a.add(r.x);
                 a.add(r.y);

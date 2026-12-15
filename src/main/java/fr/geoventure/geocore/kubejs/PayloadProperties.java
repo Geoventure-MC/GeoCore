@@ -2,7 +2,7 @@ package fr.geoventure.geocore.kubejs;
 
 //? if kubejs {
 
-import java.lang.reflect.Method;
+/*import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
+/^*
  * A script event payload's readable properties ({@code event.radius}): a record's components, otherwise its public
  * {@code getX()} / {@code isX()} getters (as {@code x}). Read once per post, into an unmodifiable map.
  *
@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
  *
  * <p>Only the payload type's public API is read (no access checks are bypassed); a payload that is not public is
  * reported once and shows no properties. No KubeJS types: every API line's adapter shares this.
- */
+ ^/
 final class PayloadProperties {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("GeoCore scripts");
@@ -91,4 +91,4 @@ final class PayloadProperties {
         return Character.toLowerCase(name.charAt(0)) + name.substring(1);
     }
 }
-//?}
+*///?}

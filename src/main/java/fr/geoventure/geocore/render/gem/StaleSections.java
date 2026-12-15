@@ -1,7 +1,7 @@
 package fr.geoventure.geocore.render.gem;
 
 //? if >=1.21.11 {
-/*import fr.geoventure.geocore.GeoCore;
+import fr.geoventure.geocore.GeoCore;
 import fr.geoventure.geocore.client.ClientTicks;
 import fr.geoventure.geocore.platform.Platform;
 import fr.geoventure.geocore.render.Frustums;
@@ -14,11 +14,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/^*
+/**
  * Sodium draws block entities from lists built with each section, and a machine can be left out of them until that
  * section is rebuilt; vanilla draws the global set every frame. A {@link GemBER} machine in view that nobody has asked
  * to render for a while gets its section rebuilt, at most once per {@link #RETRY_NANOS}.
- ^/
+ */
 final class StaleSections {
 
     private static final long STALE_NANOS = 2_000_000_000L;
@@ -49,7 +49,7 @@ final class StaleSections {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.levelRenderer == null) return;
         long now = System.nanoTime();
-        Vec3 camera = minecraft.gameRenderer.getMainCamera().position();
+        Vec3 camera = minecraft.gameRenderer.mainCamera().position();
         double reach = minecraft.options.getEffectiveRenderDistance() * 16D;
         for (BlockEntity blockEntity : minecraft.level.getGloballyRenderedBlockEntities()) {
             if (blockEntity.isRemoved()
@@ -65,7 +65,7 @@ final class StaleSections {
                 continue;
             }
             if (now - ASKED.get(key) < STALE_NANOS || now - RETRIED.getOrDefault(key, 0L) < RETRY_NANOS) continue;
-            minecraft.levelRenderer.setSectionDirty(SectionPos.blockToSectionCoord(pos.getX()),
+            minecraft.levelExtractor.setSectionDirty(SectionPos.blockToSectionCoord(pos.getX()),
                     SectionPos.blockToSectionCoord(pos.getY()), SectionPos.blockToSectionCoord(pos.getZ()));
             RETRIED.put(key, now);
             GeoCore.LOG.debug("Rebuilding the section of {} at {}: not offered to its renderer for {} ms",
@@ -75,4 +75,4 @@ final class StaleSections {
         RETRIED.long2LongEntrySet().removeIf(entry -> now - entry.getLongValue() > FORGET_NANOS);
     }
 }
-*///?}
+//?}

@@ -6,7 +6,7 @@ plugins {
     id("net.neoforged.moddev.legacyforge") version "2.0.148" apply false
 }
 
-stonecutter active "1.20.1-forge" /* [SC] DO NOT EDIT */
+stonecutter active "26.3-neoforge" /* [SC] DO NOT EDIT */
 
 // Builds every node in one invocation. Stonecutter 0.9 replaced the old `registerChiseled` API with
 // task aggregation: `stonecutter.tasks.named` returns a lazy collection of that task across all nodes.

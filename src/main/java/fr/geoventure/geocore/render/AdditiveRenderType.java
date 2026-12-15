@@ -1,18 +1,18 @@
 package fr.geoventure.geocore.render;
 
 //? if >=1.21.11 {
-/*import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
-*///?} else {
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
+//?} else {
+/*import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderType;
-//?}
+*///?}
 
 /**
  * The untextured additive pass old renderers drew with {@code glDisable(GL_TEXTURE_2D)},
@@ -28,17 +28,17 @@ final class AdditiveRenderType {
     private AdditiveRenderType() {}
 
     //? if >=1.21.11 {
-    /*private static final RenderType QUADS = create("golem_additive", VertexFormat.Mode.QUADS, false, true);
-    private static final RenderType TRIANGLES = create("golem_additive_triangles", VertexFormat.Mode.TRIANGLES, false, true);
-    private static final RenderType QUADS_DEPTH = create("golem_additive_depth", VertexFormat.Mode.QUADS, true, true);
+    private static final RenderType QUADS = create("golem_additive", com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, false, true);
+    private static final RenderType TRIANGLES = create("golem_additive_triangles", com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES, false, true);
+    private static final RenderType QUADS_DEPTH = create("golem_additive_depth", com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, true, true);
     private static final RenderType TRIANGLES_FOGLESS =
-            create("golem_additive_triangles_fogless", VertexFormat.Mode.TRIANGLES, false, false);
+            create("golem_additive_triangles_fogless", com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES, false, false);
 
     // position_color is vanilla's untextured program without fog.
-    private static RenderType create(String name, VertexFormat.Mode mode, boolean depthWrite, boolean fog) {
+    private static RenderType create(String name, com.mojang.renderpearl.api.pipeline.PrimitiveTopology mode, boolean depthWrite, boolean fog) {
         String shader = fog ? "core/rendertype_lightning" : "core/position_color";
         RenderPipeline pipeline = WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(PipelineStates.vertices(RenderPipeline.builder(
-                        fog ? RenderPipelines.MATRICES_FOG_SNIPPET : RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+                        fog ? RenderPipelines.MATRICES_FOG_SNIPPET : fr.geoventure.geocore.render.PipelineStates.MATRICES_PROJECTION_SNIPPET)
                 .withLocation("pipeline/" + name)
                 .withVertexShader(shader)
                 .withFragmentShader(shader)
@@ -48,12 +48,12 @@ final class AdditiveRenderType {
                 .build());
         return RenderType.create(name, RenderSetup.builder(pipeline).createRenderSetup());
     }
-    *///?} else {
-    private static final RenderType QUADS = Factory.additive("golem_additive", VertexFormat.Mode.QUADS, false, true);
-    private static final RenderType TRIANGLES = Factory.additive("golem_additive_triangles", VertexFormat.Mode.TRIANGLES, false, true);
-    private static final RenderType QUADS_DEPTH = Factory.additive("golem_additive_depth", VertexFormat.Mode.QUADS, true, true);
+    //?} else {
+    /*private static final RenderType QUADS = Factory.additive("golem_additive", com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, false, true);
+    private static final RenderType TRIANGLES = Factory.additive("golem_additive_triangles", com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES, false, true);
+    private static final RenderType QUADS_DEPTH = Factory.additive("golem_additive_depth", com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, true, true);
     private static final RenderType TRIANGLES_FOGLESS =
-            Factory.additive("golem_additive_triangles_fogless", VertexFormat.Mode.TRIANGLES, false, false);
+            Factory.additive("golem_additive_triangles_fogless", com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES, false, false);
     private static final RenderType DRAGON_RAYS = Factory.legacyDragonRays();
 
     private static final class Factory extends RenderType {
@@ -99,14 +99,14 @@ final class AdditiveRenderType {
         }
 
         //? if <1.21 {
-        private static final ShaderStateShard ADDITIVE_SHADER =
+        /^private static final ShaderStateShard ADDITIVE_SHADER =
                 new ShaderStateShard(() -> additiveShader("rendertype_lightning"));
-        //?} else {
-        /*private static final ShaderStateShard ADDITIVE_SHADER = RENDERTYPE_LIGHTNING_SHADER;
-        *///?}
+        ^///?} else {
+        private static final ShaderStateShard ADDITIVE_SHADER = RENDERTYPE_LIGHTNING_SHADER;
+        //?}
         private static final ShaderStateShard FOGLESS_SHADER = new ShaderStateShard(() -> additiveShader("position_color"));
 
-        private static RenderType additive(String name, VertexFormat.Mode mode, boolean depthWrite, boolean fog) {
+        private static RenderType additive(String name, com.mojang.renderpearl.api.pipeline.PrimitiveTopology mode, boolean depthWrite, boolean fog) {
             return create(name, DefaultVertexFormat.POSITION_COLOR, mode, 1536, false, false,
                     CompositeState.builder()
                             .setShaderState(fog ? ADDITIVE_SHADER : FOGLESS_SHADER)
@@ -116,9 +116,9 @@ final class AdditiveRenderType {
                             .createCompositeState(false));
         }
 
-        /* 26.1's DRAGON_RAYS: triangles, additive, culled, no depth write. Legacy lightning is quads and writes depth. */
+        /^ 26.1's DRAGON_RAYS: triangles, additive, culled, no depth write. Legacy lightning is quads and writes depth. ^/
         private static RenderType legacyDragonRays() {
-            return create("golem_dragon_rays", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLES, 1536,
+            return create("golem_dragon_rays", DefaultVertexFormat.POSITION_COLOR, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES, 1536,
                     false, false, CompositeState.builder()
                             .setShaderState(ADDITIVE_SHADER)
                             .setTransparencyState(LIGHTNING_TRANSPARENCY)
@@ -130,7 +130,7 @@ final class AdditiveRenderType {
     static RenderType dragonRays() {
         return DRAGON_RAYS;
     }
-    //?}
+    *///?}
 
     static RenderType quads() {
         return QUADS;

@@ -61,7 +61,7 @@ public final class DebugLines {
                         net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.IN_OVERLAY);
         });
         *///?} elif neoforge && >=1.21.11 {
-        /*if (hooked) return;
+        if (hooked) return;
         hooked = true;
         fr.geoventure.geocore.platform.NeoForgeEntrypoint.modBus().addListener(
                 (net.neoforged.neoforge.client.event.RegisterDebugEntriesEvent event) -> {
@@ -75,7 +75,7 @@ public final class DebugLines {
                                 net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.IN_OVERLAY);
                     }
                 });
-        *///?}
+        //?}
     }
 
     private static synchronized List<Entry> snapshot() {

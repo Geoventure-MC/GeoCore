@@ -4,7 +4,7 @@ package fr.geoventure.geocore.mixin;
 // no loader event reaches it. Rung 3: a widener cannot swap the target it fetches inside draw. So OffscreenGui points
 // that one fetch at its own target while it draws, and on 1.21.11, which reads the window directly, the window size.
 //? if >=1.21.11 {
-/*import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import fr.geoventure.geocore.render.OffscreenGui;
 import net.minecraft.client.gui.render.GuiRenderer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,21 +15,21 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public class MixinOffscreenGui {
 
     //? if >=26.2 {
-    /^@Redirect(method = "draw", at = @At(value = "INVOKE",
+    @Redirect(method = "draw", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/GameRenderer;mainRenderTarget()Lcom/mojang/blaze3d/pipeline/RenderTarget;"))
     private RenderTarget geocore$target(net.minecraft.client.renderer.GameRenderer renderer) {
         return OffscreenGui.target(renderer.mainRenderTarget());
     }
-    ^///?} else {
-    @Redirect(method = "draw", at = @At(value = "INVOKE",
+    //?} else {
+    /*@Redirect(method = "draw", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/Minecraft;getMainRenderTarget()Lcom/mojang/blaze3d/pipeline/RenderTarget;"))
     private RenderTarget geocore$target(net.minecraft.client.Minecraft minecraft) {
-        return OffscreenGui.target(minecraft.getMainRenderTarget());
+        return OffscreenGui.target(minecraft.gameRenderer.mainRenderTarget());
     }
-    //?}
+    *///?}
 
     //? if <26.1 {
-    @Redirect(method = "draw", at = @At(value = "INVOKE",
+    /*@Redirect(method = "draw", at = @At(value = "INVOKE",
             target = "Lcom/mojang/blaze3d/platform/Window;getWidth()I"))
     private int geocore$width(com.mojang.blaze3d.platform.Window window) {
         return OffscreenGui.width(window.getWidth());
@@ -40,6 +40,6 @@ public class MixinOffscreenGui {
     private int geocore$height(com.mojang.blaze3d.platform.Window window) {
         return OffscreenGui.height(window.getHeight());
     }
-    //?}
+    *///?}
 }
-*///?}
+//?}

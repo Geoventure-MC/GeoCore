@@ -1,10 +1,10 @@
 package fr.geoventure.geocore.render;
 
 //? if >=1.21.11 {
-/*import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-*///?} else {
-import net.minecraft.core.BlockPos;
-//?}
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+//?} else {
+/*import net.minecraft.core.BlockPos;
+*///?}
 
 /**
  * Base class for block-entity render states.
@@ -22,11 +22,11 @@ import net.minecraft.core.BlockPos;
  */
 public class CompatRenderState
         //? if >=1.21.11 {
-        /*extends BlockEntityRenderState
-        *///?}
+        extends BlockEntityRenderState
+        //?}
 {
     //? if <1.21.11 {
-    public BlockPos blockPos = BlockPos.ZERO;
+    /*public BlockPos blockPos = BlockPos.ZERO;
     public int lightCoords;
-    //?}
+    *///?}
 }

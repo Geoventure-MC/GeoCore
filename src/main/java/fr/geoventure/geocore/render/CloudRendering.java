@@ -1,6 +1,6 @@
 package fr.geoventure.geocore.render;
 
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 //? if fabric && <1.21.11 {
@@ -58,41 +58,41 @@ public final class CloudRendering {
                         // The native renderer's own steps run GeoCore's layers (MixinCloudRender).
                         () -> new net.neoforged.neoforge.client.CustomCloudsRenderer() {}));
         *///?} elif neoforge && >=1.21.11 {
-        /*fr.geoventure.geocore.platform.NeoForgeEntrypoint.modBus().addListener(
+        fr.geoventure.geocore.platform.NeoForgeEntrypoint.modBus().addListener(
                 (net.neoforged.neoforge.client.event.RegisterCustomEnvironmentEffectRendererEvent event) ->
                         event.registerCloudRenderer(fr.geoventure.geocore.Ids.of(Clouds.NAMESPACE, Clouds.PATH),
                                 new net.neoforged.neoforge.client.CustomCloudsRenderer() {
                                     // On 26.3 the native renderer's own steps run GeoCore's layers (MixinCloudRender).
                                     //? if >=26.3 {
                                     //?} elif >=26.1 {
-                                    /^@Override
-                                    public boolean renderClouds(net.minecraft.client.renderer.state.LevelRenderState state,
+                                    /*@Override
+                                    public boolean renderClouds(net.minecraft.client.renderer.state.level.LevelRenderState state,
                                                                 net.minecraft.world.phys.Vec3 camera,
                                                                 net.minecraft.client.CloudStatus status, int color,
                                                                 float height, int range, org.joml.Matrix4fc modelView) {
                                         return render(status, range, camera);
                                     }
-                                    ^///?} else {
-                                    @Override
-                                    public boolean renderClouds(net.minecraft.client.renderer.state.LevelRenderState state,
+                                    *///?} else {
+                                    /*@Override
+                                    public boolean renderClouds(net.minecraft.client.renderer.state.level.LevelRenderState state,
                                                                 net.minecraft.world.phys.Vec3 camera,
                                                                 net.minecraft.client.CloudStatus status, int color,
                                                                 float height, org.joml.Matrix4f modelView) {
                                         return render(status,
                                                 net.minecraft.client.Minecraft.getInstance().options.cloudRange().get() * 16, camera);
                                     }
-                                    //?}
+                                    *///?}
                                 }));
-        *///?}
+        //?}
     }
 
     /** Whether {@code renderer} is one of GeoCore's own layer renderers (26.1; the vanilla hook must not take them over). */
     public static boolean isLayerRenderer(Object renderer) {
         //? if >=1.21.11 {
-        /*return renderer instanceof LayerRenderer;
-        *///?} else {
-        return false;
-        //?}
+        return renderer instanceof LayerRenderer;
+        //?} else {
+        /*return false;
+        *///?}
     }
 
     private static volatile boolean reloadPending;
@@ -136,7 +136,7 @@ public final class CloudRendering {
 
     //? if >=1.21.11 {
 
-    /*/^* A vanilla cloud renderer that loads its own copy of the cloud texture (26.1). ^/
+    /** A vanilla cloud renderer that loads its own copy of the cloud texture (26.1). */
     private static final class LayerRenderer extends net.minecraft.client.renderer.CloudRenderer {
         void load() {
             net.minecraft.server.packs.resources.ResourceManager resources = Minecraft.getInstance().getResourceManager();
@@ -147,10 +147,10 @@ public final class CloudRendering {
 
     private static final List<LayerRenderer> RENDERERS = new ArrayList<>();
 
-    /^*
+    /**
      * 26.1: draws the client level's layers in place of vanilla's clouds. False (vanilla draws) when the level is not
      * registered with {@link Clouds}.
-     ^/
+     */
     public static boolean render(net.minecraft.client.CloudStatus status, int range, net.minecraft.world.phys.Vec3 camera) {
         net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
         if (!Clouds.replaces(level)) return false;
@@ -159,7 +159,7 @@ public final class CloudRendering {
         return true;
     }
 
-    /^* Called after the native renderer, with its actual color, height and clock; no second color transform. ^/
+    /** Called after the native renderer, with its actual color, height and clock; no second color transform. */
     public static void renderAdditions(int color, CloudStatus status, float bottomY, int range,
                                        Vec3 camera, long gameTime, float partialTick) {
         var level = Minecraft.getInstance().level;
@@ -187,29 +187,29 @@ public final class CloudRendering {
                     camera.z + layer.shiftZ());
             // Replacement clocks are zero; additions retain the native clock and apply only their relative drift.
             //? if >=26.3 {
-            /^renderer.prepare(argb, status, layer.height() + 0.33F, range, shifted, gameTime, partialTick);
-            ^///?} elif >=26.1 {
-            /^renderer.render(argb, status, layer.height() + 0.33F, range, shifted, gameTime, partialTick);
+            renderer.prepare(argb, status, layer.height() + 0.33F, range, shifted, gameTime, partialTick);
+            //?} elif >=26.1 {
+            /*renderer.render(argb, status, layer.height() + 0.33F, range, shifted, gameTime, partialTick);
             renderer.endFrame();
-            ^///?} else {
-            renderer.render(argb, status, layer.height() + 0.33F, shifted, gameTime, partialTick);
+            *///?} else {
+            /*renderer.render(argb, status, layer.height() + 0.33F, shifted, gameTime, partialTick);
             renderer.endFrame();
-            //?}
+            *///?}
             layersDrawn++;
         }
         //? if >=26.3 {
-        /^prepared = layers.size();
-        ^///?}
+        prepared = layers.size();
+        //?}
     }
 
     //? if >=26.3 {
-    /^private static int prepared;
+    private static int prepared;
     private static boolean replacing;
 
-    /^¹*
+    /**
      * 26.3 splits a cloud frame into prepare and draw. Prepares GeoCore's layers with the native renderer's arguments;
      * true when the native clouds are hidden or replaced this frame (the native renderer then skips both steps).
-     ¹^/
+     */
     public static boolean prepareFrame(int color, CloudStatus status, float bottomY, int range, Vec3 camera, long gameTime,
                                        float partialTick) {
         var level = Minecraft.getInstance().level;
@@ -227,28 +227,28 @@ public final class CloudRendering {
         return replacing;
     }
 
-    /^¹* Draws the prepared layers into vanilla's cloud pass; under 26.4's OIT that pass fills the clouds target. ¹^/
-    public static void drawFrame(CloudStatus status, com.mojang.blaze3d.systems.RenderPass pass) {
+    /** Draws the prepared layers into vanilla's cloud pass; under 26.4's OIT that pass fills the clouds target. */
+    public static void drawFrame(CloudStatus status, com.mojang.renderpearl.api.commands.RenderPass pass) {
         for (int i = 0; i < prepared; i++) RENDERERS.get(i).render(status, pass);
     }
 
-    /^¹* With the native renderer's frame end: the prepared layers' buffers rotate with it. ¹^/
+    /** With the native renderer's frame end: the prepared layers' buffers rotate with it. */
     public static void endFrame() {
         for (int i = 0; i < prepared; i++) RENDERERS.get(i).endFrame();
         prepared = 0;
     }
-    ^///?}
+    //?}
     //? if >=26.3 && <26.4 {
-    /^public static void drawFrameOit(CloudStatus status, net.minecraft.client.renderer.oit.OitStage stage,
-                                    com.mojang.blaze3d.textures.GpuTextureView depth,
+    public static void drawFrameOit(CloudStatus status, net.minecraft.client.renderer.oit.OitStage stage,
+                                    com.mojang.renderpearl.api.textures.GpuTextureView depth,
                                     net.minecraft.client.renderer.oit.OitRenderPassProvider.Parameters params) {
         for (int i = 0; i < prepared; i++) RENDERERS.get(i).renderOit(status, stage, depth, params);
     }
-    ^///?}
-    *///?} else {
-    private static final List<LegacyLayer> LEGACY = new ArrayList<>();
+    //?}
+    //?} else {
+    /*private static final List<LegacyLayer> LEGACY = new ArrayList<>();
 
-    /** One layer's vertex buffer and the values it was built for (vanilla's prevCloudX/Y/Z, colour and setting). */
+    /^* One layer's vertex buffer and the values it was built for (vanilla's prevCloudX/Y/Z, colour and setting). ^/
     private static final class LegacyLayer {
         com.mojang.blaze3d.vertex.VertexBuffer buffer;
         int cellX = Integer.MIN_VALUE, cellY = Integer.MIN_VALUE, cellZ = Integer.MIN_VALUE;
@@ -256,15 +256,15 @@ public final class CloudRendering {
         net.minecraft.client.CloudStatus status;
     }
 
-    /** One vertex of {@code POSITION_TEX_COLOR_NORMAL}. */
+    /^* One vertex of {@code POSITION_TEX_COLOR_NORMAL}. ^/
     private interface Sink {
         void vertex(float x, float y, float z, float u, float v, float r, float g, float b, float a, float nx, float ny, float nz);
     }
 
-    /**
+    /^*
      * Before 26.1: draws the client level's layers where vanilla's {@code renderClouds} would draw its clouds, with the
      * same arguments ({@code modelView} is 1.21.1's frustum matrix, null on 1.20.1 where {@code pose} carries it).
-     */
+     ^/
     public static void renderLegacy(com.mojang.blaze3d.vertex.PoseStack pose, org.joml.Matrix4f modelView,
                                     org.joml.Matrix4f projection, float partialTick, double camX, double camY, double camZ) {
         Minecraft mc = Minecraft.getInstance();
@@ -274,7 +274,7 @@ public final class CloudRendering {
         renderLegacyLayers(layers, pose, modelView, projection, camX, camY, camZ);
     }
 
-    /** Older native clouds use their effects height, level color and renderer tick clock. */
+    /^* Older native clouds use their effects height, level color and renderer tick clock. ^/
     public static void renderAdditionsLegacy(PoseStack pose, Matrix4f modelView,
                                              Matrix4f projection, float partialTick, double camX, double camY,
                                              double camZ, float height, Vec3 color, int ticks) {
@@ -317,7 +317,7 @@ public final class CloudRendering {
         net.minecraft.client.CloudStatus status = mc.options.getCloudsType();
         while (LEGACY.size() < layers.size()) LEGACY.add(new LegacyLayer());
         //? if <1.21 {
-        com.mojang.blaze3d.systems.RenderSystem.disableCull();
+        /^com.mojang.blaze3d.systems.RenderSystem.disableCull();
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
         com.mojang.blaze3d.systems.RenderSystem.blendFuncSeparate(
@@ -326,18 +326,18 @@ public final class CloudRendering {
                 com.mojang.blaze3d.platform.GlStateManager.SourceFactor.ONE,
                 com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
-        //?}
+        ^///?}
         for (int i = 0; i < layers.size(); i++) {
             drawLegacyLayer(LEGACY.get(i), layers.get(i), status, pose, modelView, projection, camX, camY, camZ);
         }
         //? if <1.21 {
-        com.mojang.blaze3d.systems.RenderSystem.enableCull();
+        /^com.mojang.blaze3d.systems.RenderSystem.enableCull();
         com.mojang.blaze3d.systems.RenderSystem.disableBlend();
         com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
-        //?}
+        ^///?}
     }
 
-    /** Vanilla's {@code renderClouds} body for one layer. */
+    /^* Vanilla's {@code renderClouds} body for one layer. ^/
     private static void drawLegacyLayer(LegacyLayer cache, Clouds.Layer layer, net.minecraft.client.CloudStatus status,
                                         com.mojang.blaze3d.vertex.PoseStack pose, org.joml.Matrix4f modelView,
                                         org.joml.Matrix4f projection, double camX, double camY, double camZ) {
@@ -366,52 +366,52 @@ public final class CloudRendering {
             if (cache.buffer != null) cache.buffer.close();
             cache.buffer = new com.mojang.blaze3d.vertex.VertexBuffer(com.mojang.blaze3d.vertex.VertexBuffer.Usage.STATIC);
             //? if >=1.21 {
-            /*com.mojang.blaze3d.vertex.BufferBuilder builder = CompatTesselator.begin(
-                    VertexFormat.Mode.QUADS,
+            com.mojang.blaze3d.vertex.BufferBuilder builder = CompatTesselator.begin(
+                    com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS,
                     com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
             build((x, y, z, u, v, r, g, b, a, nx, ny, nz) -> builder.addVertex(x, y, z).setUv(u, v).setColor(r, g, b, a)
                     .setNormal(nx, ny, nz), status, d2, d3, d4, layer);
             cache.buffer.bind();
             cache.buffer.upload(builder.buildOrThrow());
-            *///?} else {
-            com.mojang.blaze3d.vertex.BufferBuilder builder = com.mojang.blaze3d.vertex.Tesselator.getInstance().getBuilder();
+            //?} else {
+            /^com.mojang.blaze3d.vertex.BufferBuilder builder = com.mojang.blaze3d.vertex.Tesselator.getInstance().getBuilder();
             com.mojang.blaze3d.systems.RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionTexColorNormalShader);
-            builder.begin(VertexFormat.Mode.QUADS,
+            builder.begin(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS,
                     com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
             build((x, y, z, u, v, r, g, b, a, nx, ny, nz) -> builder.vertex(x, y, z).uv(u, v).color(r, g, b, a)
                     .normal(nx, ny, nz).endVertex(), status, d2, d3, d4, layer);
             com.mojang.blaze3d.vertex.BufferBuilder.RenderedBuffer rendered = builder.end();
             cache.buffer.bind();
             cache.buffer.upload(rendered);
-            //?}
+            ^///?}
             com.mojang.blaze3d.vertex.VertexBuffer.unbind();
         }
 
         //? if <1.21 {
-        com.mojang.blaze3d.systems.RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionTexColorNormalShader);
+        /^com.mojang.blaze3d.systems.RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionTexColorNormalShader);
         com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, CLOUDS);
-        //?}
+        ^///?}
         net.minecraft.client.renderer.FogRenderer.levelFogColor();
         pose.pushPose();
         //? if >=1.21 {
-        /*pose.mulPose(modelView);
-        *///?}
+        pose.mulPose(modelView);
+        //?}
         pose.scale(12.0F, 1.0F, 12.0F);
         pose.translate(-f3, f4, -f5);
         cache.buffer.bind();
         int first = cache.status == net.minecraft.client.CloudStatus.FANCY ? 0 : 1;
         for (int pass = first; pass < 2; pass++) {
             //? if >=1.21 {
-            /*net.minecraft.client.renderer.RenderType type = pass == 0
+            net.minecraft.client.renderer.RenderType type = pass == 0
                     ? net.minecraft.client.renderer.RenderType.cloudsDepthOnly() : net.minecraft.client.renderer.RenderType.clouds();
             type.setupRenderState();
             cache.buffer.drawWithShader(pose.last().pose(), projection, com.mojang.blaze3d.systems.RenderSystem.getShader());
             type.clearRenderState();
-            *///?} else {
-            if (pass == 0) com.mojang.blaze3d.systems.RenderSystem.colorMask(false, false, false, false);
+            //?} else {
+            /^if (pass == 0) com.mojang.blaze3d.systems.RenderSystem.colorMask(false, false, false, false);
             else com.mojang.blaze3d.systems.RenderSystem.colorMask(true, true, true, true);
             cache.buffer.drawWithShader(pose.last().pose(), projection, com.mojang.blaze3d.systems.RenderSystem.getShader());
-            //?}
+            ^///?}
         }
         com.mojang.blaze3d.vertex.VertexBuffer.unbind();
         pose.popPose();
@@ -419,14 +419,14 @@ public final class CloudRendering {
     }
 
     //? if <1.21 {
-    private static final net.minecraft.resources.ResourceLocation CLOUDS =
+    /^private static final net.minecraft.resources.ResourceLocation CLOUDS =
             new net.minecraft.resources.ResourceLocation("textures/environment/clouds.png");
-    //?}
+    ^///?}
 
-    /**
+    /^*
      * Vanilla's {@code buildClouds} (the 1.7 geometry, which hbm-space's {@code CloudProviderCelestial} kept for each
      * layer), with the layer's colour and alpha in place of {@code getCloudColor} and 0.8.
-     */
+     ^/
     private static void build(Sink sink, net.minecraft.client.CloudStatus status, double d2, double d3, double d4,
                               Clouds.Layer layer) {
         float f3 = (float) net.minecraft.util.Mth.floor(d2) * 0.00390625F;
@@ -509,5 +509,5 @@ public final class CloudRendering {
             }
         }
     }
-    //?}
+    *///?}
 }

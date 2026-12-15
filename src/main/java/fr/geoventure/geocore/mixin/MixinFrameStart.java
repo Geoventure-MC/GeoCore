@@ -5,7 +5,7 @@ package fr.geoventure.geocore.mixin;
 // Fabric before it. Listed for Fabric, and for NeoForge from 26.1 (frame_start_mixins).
 //? if fabric || >=26.1 {
 
-/*import fr.geoventure.geocore.client.FrameStart;
+import fr.geoventure.geocore.client.FrameStart;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,12 +16,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MixinFrameStart {
 
     //? if >=26.1 {
-    /^@Inject(method = "extract", at = @At("HEAD"))
-    ^///?} else {
-    @Inject(method = "render", at = @At("HEAD"))
-    //?}
+    @Inject(method = "extract", at = @At("HEAD"))
+    //?} else {
+    /*@Inject(method = "render", at = @At("HEAD"))
+    *///?}
     private void geocore$frameStart(CallbackInfo callback) {
         FrameStart.fire();
     }
 }
-*///?}
+//?}

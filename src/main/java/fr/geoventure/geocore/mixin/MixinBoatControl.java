@@ -14,10 +14,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * are the same on both.
  */
 //? if >=1.21.11 {
-/*@Mixin(net.minecraft.world.entity.vehicle.boat.AbstractBoat.class)
-*///?} else {
-@Mixin(net.minecraft.world.entity.vehicle.Boat.class)
-//?}
+@Mixin(net.minecraft.world.entity.vehicle.boat.AbstractBoat.class)
+//?} else {
+/*@Mixin(net.minecraft.world.entity.vehicle.boat.Boat.class)
+*///?}
 public abstract class MixinBoatControl implements BoatInputs {
 
     @Shadow

@@ -111,20 +111,20 @@ final class GeoCoreClientNetwork {
     // needs a home here. Forge sends through SimpleChannel, which needs no client type; only the
     // context its received payloads are dispatched with does.
     //? if forge {
-    /** Forge's received payloads reach their handlers with this context; without it every one is dropped. */
+    /*/^* Forge's received payloads reach their handlers with this context; without it every one is dropped. ^/
     static void installForge() {
         GeoCoreNetwork.setClientContextSupplier(() -> new GeoCoreNetwork.ClientContext(
                 net.minecraft.client.Minecraft.getInstance().level, net.minecraft.client.Minecraft.getInstance().player));
     }
-    //?}
+    *///?}
 
     //? if neoforge {
-    /*static <P extends GeoCorePayload> void sendToServer(GeoCoreCodec<P> codec, P payload) {
+    static <P extends GeoCorePayload> void sendToServer(GeoCoreCodec<P> codec, P payload) {
         net.minecraft.client.multiplayer.ClientPacketListener connection =
                 net.minecraft.client.Minecraft.getInstance().getConnection();
         if (connection != null) {
             connection.send(new net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket(payload));
         }
     }
-    *///?}
+    //?}
 }

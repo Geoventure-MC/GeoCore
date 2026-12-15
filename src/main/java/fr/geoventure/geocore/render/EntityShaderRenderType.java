@@ -1,20 +1,20 @@
 package fr.geoventure.geocore.render;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 
 //? if >=1.21.11 {
-/*import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
-*///?} else {
-import net.minecraft.client.Minecraft;
+//?} else {
+/*import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
-//?}
+*///?}
 
 import java.util.HashMap;
 import java.util.Map;
@@ -34,7 +34,7 @@ public final class EntityShaderRenderType {
     private static final Map<String, RenderType> TYPES = new HashMap<>();
 
     //? if >=1.21.11 {
-    /*private static final Map<String, RenderPipeline> PIPELINES = new HashMap<>();
+    private static final Map<String, RenderPipeline> PIPELINES = new HashMap<>();
 
     public static RenderType cutoutCull(String shaderId, Identifier texture, Identifier extra) {
         return TYPES.computeIfAbsent(shaderId + "\n" + texture + "\n" + extra, key -> {
@@ -46,10 +46,10 @@ public final class EntityShaderRenderType {
                         .withFragmentShader(fr.geoventure.geocore.Ids.of(base.getNamespace(), "core/" + base.getPath()))
                         .withShaderDefine("ALPHA_CUTOUT", 0.1F)
                         .withShaderDefine("NO_OVERLAY")
-                        .withSampler("Sampler0")
-                        .withSampler("Sampler2")
-                        .withSampler("Sampler3")
-                        , DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS),
+                        .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0)
+                        .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER2)
+                        .withBindGroupLayout(fr.geoventure.geocore.render.PipelineStates.sampler("Sampler3"))
+                        , DefaultVertexFormat.ENTITY, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS),
                         PipelineStates.Depth.LESS_OR_EQUAL, true)
                         .withCull(true)
                         .build());
@@ -61,8 +61,8 @@ public final class EntityShaderRenderType {
                     .createRenderSetup());
         });
     }
-    *///?} else {
-    private static final Map<String, ShaderInstance> SHADERS = new HashMap<>();
+    //?} else {
+    /*private static final Map<String, ShaderInstance> SHADERS = new HashMap<>();
     private static boolean reloadRegistered;
 
     public static RenderType cutoutCull(String shaderId, ResourceLocation texture, ResourceLocation extra) {
@@ -81,7 +81,7 @@ public final class EntityShaderRenderType {
     private static ShaderInstance shader(String shaderId) {
         return SHADERS.computeIfAbsent(shaderId, id -> {
             try {
-                return ShaderLoader.load(Minecraft.getInstance().getResourceManager(), id, DefaultVertexFormat.NEW_ENTITY);
+                return ShaderLoader.load(Minecraft.getInstance().getResourceManager(), id, DefaultVertexFormat.ENTITY);
             } catch (java.io.IOException e) {
                 throw new IllegalStateException("Could not load shader " + id, e);
             }
@@ -91,7 +91,7 @@ public final class EntityShaderRenderType {
     private static final class Factory extends RenderType {
         private Factory() { super(null, null, null, 0, false, false, null, null); }
 
-        /** The base texture on unit 0 as any entity type, the extra one on unit 3. */
+        /^* The base texture on unit 0 as any entity type, the extra one on unit 3. ^/
         private static final class Textures extends TextureStateShard {
             private final ResourceLocation extra;
 
@@ -116,9 +116,9 @@ public final class EntityShaderRenderType {
                     .setLightmapState(LIGHTMAP)
                     .setOverlayState(OVERLAY)
                     .createCompositeState(true);
-            return RenderType.create("golem_entity_shader", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256,
+            return RenderType.create("golem_entity_shader", DefaultVertexFormat.ENTITY, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, 256,
                     true, false, state);
         }
     }
-    //?}
+    *///?}
 }

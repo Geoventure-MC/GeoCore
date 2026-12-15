@@ -23,14 +23,14 @@ public final class Smelts {
         if (hooked) return;
         hooked = true;
         //? if neoforge {
-        /*net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.event.entity.player.PlayerEvent.ItemSmeltedEvent event) ->
                         taken(event.getEntity(), event.getSmelting()));
-        *///?} elif forge {
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+        //?} elif forge {
+        /*net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 (net.minecraftforge.event.entity.player.PlayerEvent.ItemSmeltedEvent event) ->
                         taken(event.getEntity(), event.getSmelting()));
-        //?}
+        *///?}
     }
 
     /** Dispatches a taken smelting result. Client-side calls are ignored. */

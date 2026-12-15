@@ -28,7 +28,7 @@ public final class ScrollInput {
     /** Runs the active capture for a wheel movement; true when it took it. */
     public static boolean scrolled(double amount) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.screen != null || amount == 0) return false;
+        if (minecraft.player == null || minecraft.gui.screen() != null || amount == 0) return false;
         for (Capture capture : CAPTURES) {
             if (capture.guard().getAsBoolean()) {
                 capture.scroll().accept(amount);
@@ -42,15 +42,15 @@ public final class ScrollInput {
         if (installed) return;
         installed = true;
         //? if neoforge {
-        /*net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent event) -> {
                     if (scrolled(event.getScrollDeltaY())) event.setCanceled(true);
                 });
-        *///?} elif forge {
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+        //?} elif forge {
+        /*net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 (net.minecraftforge.client.event.InputEvent.MouseScrollingEvent event) -> {
                     if (scrolled(event.getScrollDelta())) event.setCanceled(true);
                 });
-        //?}
+        *///?}
     }
 }

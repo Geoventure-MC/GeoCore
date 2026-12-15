@@ -257,7 +257,7 @@ public final class JeiViewer {
                 if (!shown.isEmpty()) {
                     var gui = runtime.getRecipesGui();
                     gui.showTypes(shown);
-                    opened = mc.screen == gui;
+                    opened = mc.gui.screen() == gui;
                 }
                 out.addProperty("opened", opened);
                 out.addProperty("title", category);
@@ -276,7 +276,7 @@ public final class JeiViewer {
                 if (visibleTypes.contains(jeiType)) {
                     var gui = runtime.getRecipesGui();
                     gui.showTypes(List.of(jeiType));
-                    opened = mc.screen == gui;
+                    opened = mc.gui.screen() == gui;
                 }
                 out.addProperty("opened", opened);
                 return out;

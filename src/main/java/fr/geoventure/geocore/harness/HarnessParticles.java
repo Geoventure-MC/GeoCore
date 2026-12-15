@@ -25,16 +25,16 @@ final class HarnessParticles {
                 params.get("z").getAsDouble(), new ItemStack(Items.DIAMOND_BLOCK));
         int ticks = params.has("ticks") ? params.get("ticks").getAsInt() : 100;
         //? if <1.21.11 {
-        mc.particleEngine.add(new Held(mc, item, ticks));
+        /*mc.particleEngine.add(new Held(mc, item, ticks));
         json.addProperty("supported", true);
-        //?} else {
-        /*json.addProperty("supported", false);
-        *///?}
+        *///?} else {
+        json.addProperty("supported", false);
+        //?}
         return json;
     }
 
     //? if <1.21.11 {
-    private static final class Held extends net.minecraft.client.particle.ItemPickupParticle {
+    /*private static final class Held extends net.minecraft.client.particle.ItemPickupParticle {
         private int left;
 
         Held(Minecraft mc, ItemEntity item, int ticks) {
@@ -47,5 +47,5 @@ final class HarnessParticles {
             if (--left <= 0) remove();
         }
     }
-    //?}
+    *///?}
 }

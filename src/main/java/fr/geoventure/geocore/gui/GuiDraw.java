@@ -5,21 +5,21 @@ import fr.geoventure.geocore.render.PipelineStates;
 import net.minecraft.client.gui.Font;
 import net.minecraft.util.FormattedCharSequence;
 //? if >=1.21.11 {
-/*import com.mojang.blaze3d.pipeline.BlendFunction;
-import net.minecraft.client.gui.GuiGraphics;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
-*///?} else {
-import net.minecraft.client.gui.GuiGraphics;
+//?} else {
+/*import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.ResourceLocation;
-//?}
+*///?}
 
 /**
  * Screen drawing operations whose call shape changed across versions.
  *
  * <p>1.21.11 takes the render pipeline as an explicit first argument to {@code blit}
  * ({@code RenderPipelines.GUI_TEXTURED}), where 1.21.1 and older inferred it. 26.1 renamed the graphics object
- * to {@code GuiGraphics} (a replacement rule spells the older name) and most of its draw methods.
+ * to {@code GuiGraphicsExtractor} (a replacement rule spells the older name) and most of its draw methods.
  *
  * <p>The pipeline is not a text replacement: the argument has to be added or removed, not renamed. Screens
  * call these methods and are written once.
@@ -27,11 +27,11 @@ import net.minecraft.resources.ResourceLocation;
 public final class GuiDraw {
 
     //? if >=1.21.11 {
-    /*private static final com.mojang.blaze3d.pipeline.RenderPipeline GUI_ADDITIVE =
-            PipelineStates.blend(com.mojang.blaze3d.pipeline.RenderPipeline.builder(VanillaPipelines.GUI_TEXTURED_SNIPPET)
+    private static final com.mojang.renderpearl.api.pipeline.RenderPipeline GUI_ADDITIVE =
+            PipelineStates.blend(com.mojang.renderpearl.api.pipeline.RenderPipeline.builder(VanillaPipelines.GUI_TEXTURED_SNIPPET)
                     .withLocation(fr.geoventure.geocore.Ids.of("geocore", "pipeline/gui_additive")),
                     BlendFunction.LIGHTNING).build();
-    *///?}
+    //?}
 
     private GuiDraw() {}
 
@@ -41,25 +41,25 @@ public final class GuiDraw {
      */
     public static void blit(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics, Identifier texture,
-            *///?} else {
-            GuiGraphics graphics, ResourceLocation texture,
-            //?}
+            GuiGraphicsExtractor graphics, Identifier texture,
+            //?} else {
+            /*GuiGraphicsExtractor graphics, ResourceLocation texture,
+            *///?}
             int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight) {
         //? if >=1.21.11 {
-        /*graphics.blit(GuiPipelines.of(VanillaPipelines.GUI_TEXTURED), texture, x, y, u, v, width, height, textureWidth, textureHeight);
-        *///?} else {
-        graphics.blit(texture, x, y, u, v, width, height, textureWidth, textureHeight);
-        //?}
+        graphics.blit(GuiPipelines.of(VanillaPipelines.GUI_TEXTURED), texture, x, y, u, v, width, height, textureWidth, textureHeight);
+        //?} else {
+        /*graphics.blit(texture, x, y, u, v, width, height, textureWidth, textureHeight);
+        *///?}
     }
 
     /** Draws a destination rectangle from an arbitrary normalized source rectangle. */
     public static void blitUv(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics, Identifier texture,
-            *///?} else {
-            GuiGraphics graphics, ResourceLocation texture,
-            //?}
+            GuiGraphicsExtractor graphics, Identifier texture,
+            //?} else {
+            /*GuiGraphicsExtractor graphics, ResourceLocation texture,
+            *///?}
             int x, int y, int width, int height, float u0, float v0, float u1, float v1,
             int textureWidth, int textureHeight) {
         blitUv(graphics, texture, x, y, width, height, u0, v0, u1, v1, textureWidth, textureHeight, false);
@@ -68,10 +68,10 @@ public final class GuiDraw {
     /** Additive HUD lights retain their black background in the atlas; black contributes no light. */
     public static void blitUv(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics, Identifier texture,
-            *///?} else {
-            GuiGraphics graphics, ResourceLocation texture,
-            //?}
+            GuiGraphicsExtractor graphics, Identifier texture,
+            //?} else {
+            /*GuiGraphicsExtractor graphics, ResourceLocation texture,
+            *///?}
             int x, int y, int width, int height, float u0, float v0, float u1, float v1,
             int textureWidth, int textureHeight, boolean additive) {
         blitUv(graphics, texture, x, y, width, height, u0, v0, u1, v1, textureWidth, textureHeight, additive, 0xFFFFFFFF);
@@ -80,19 +80,19 @@ public final class GuiDraw {
     /** {@link #blitUv} tinted by the ARGB {@code color}, as a 1.12 {@code GlStateManager.color} before the draw. */
     public static void blitUv(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics, Identifier texture,
-            *///?} else {
-            GuiGraphics graphics, ResourceLocation texture,
-            //?}
+            GuiGraphicsExtractor graphics, Identifier texture,
+            //?} else {
+            /*GuiGraphicsExtractor graphics, ResourceLocation texture,
+            *///?}
             int x, int y, int width, int height, float u0, float v0, float u1, float v1,
             int textureWidth, int textureHeight, boolean additive, int color) {
         int sourceWidth = Math.max(1, Math.round((u1 - u0) * textureWidth));
         int sourceHeight = Math.max(1, Math.round((v1 - v0) * textureHeight));
         //? if >=1.21.11 {
-        /*graphics.blit(GuiPipelines.of(additive ? GUI_ADDITIVE : VanillaPipelines.GUI_TEXTURED), texture, x, y, u0 * textureWidth, v0 * textureHeight,
+        graphics.blit(GuiPipelines.of(additive ? GUI_ADDITIVE : VanillaPipelines.GUI_TEXTURED), texture, x, y, u0 * textureWidth, v0 * textureHeight,
                 width, height, sourceWidth, sourceHeight, textureWidth, textureHeight, color);
-        *///?} else {
-        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        //?} else {
+        /*com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
         if (additive) com.mojang.blaze3d.systems.RenderSystem.blendFunc(
                 com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
@@ -104,7 +104,7 @@ public final class GuiDraw {
         graphics.setColor(1F, 1F, 1F, 1F);
         com.mojang.blaze3d.systems.RenderSystem.disableBlend();
         com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
-        //?}
+        *///?}
     }
 
     /**
@@ -117,10 +117,10 @@ public final class GuiDraw {
      */
     public static void blitUvFullscreen(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics, Identifier texture,
-            *///?} else {
-            GuiGraphics graphics, ResourceLocation texture,
-            //?}
+            GuiGraphicsExtractor graphics, Identifier texture,
+            //?} else {
+            /*GuiGraphicsExtractor graphics, ResourceLocation texture,
+            *///?}
             float u0, float v0, float u1, float v1) {
         float uSpan = u1 - u0;
         float vSpan = v1 - v0;
@@ -147,10 +147,10 @@ public final class GuiDraw {
      */
     public static void blitSprite(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics, fr.geoventure.geocore.render.Sprites.Atlas atlas, Identifier sprite,
-            *///?} else {
-            GuiGraphics graphics, fr.geoventure.geocore.render.Sprites.Atlas atlas, ResourceLocation sprite,
-            //?}
+            GuiGraphicsExtractor graphics, fr.geoventure.geocore.render.Sprites.Atlas atlas, Identifier sprite,
+            //?} else {
+            /*GuiGraphicsExtractor graphics, fr.geoventure.geocore.render.Sprites.Atlas atlas, ResourceLocation sprite,
+            *///?}
             int x, int y, int width, int height) {
         var stitched = fr.geoventure.geocore.render.Sprites.sprite(atlas, sprite);
         float u0 = stitched.getU0();
@@ -166,15 +166,15 @@ public final class GuiDraw {
     /** Draws a crosshair with vanilla's inverse-colour blend against the pixels behind it. */
     public static void crosshair(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics, Identifier texture,
-            *///?} else {
-            GuiGraphics graphics, ResourceLocation texture,
-            //?}
+            GuiGraphicsExtractor graphics, Identifier texture,
+            //?} else {
+            /*GuiGraphicsExtractor graphics, ResourceLocation texture,
+            *///?}
             int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight) {
         //? if >=1.21.11 {
-        /*graphics.blit(GuiPipelines.of(VanillaPipelines.CROSSHAIR), texture, x, y, u, v, width, height, textureWidth, textureHeight);
-        *///?} else {
-        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        graphics.blit(GuiPipelines.of(VanillaPipelines.CROSSHAIR), texture, x, y, u, v, width, height, textureWidth, textureHeight);
+        //?} else {
+        /*com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         com.mojang.blaze3d.systems.RenderSystem.blendFuncSeparate(
                 com.mojang.blaze3d.platform.GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR,
                 com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR,
@@ -183,7 +183,7 @@ public final class GuiDraw {
         graphics.blit(texture, x, y, u, v, width, height, textureWidth, textureHeight);
         com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
         com.mojang.blaze3d.systems.RenderSystem.disableBlend();
-        //?}
+        *///?}
     }
 
     /**
@@ -194,10 +194,10 @@ public final class GuiDraw {
      */
     public static void fill(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics,
-            *///?} else {
-            GuiGraphics graphics,
-            //?}
+            GuiGraphicsExtractor graphics,
+            //?} else {
+            /*GuiGraphicsExtractor graphics,
+            *///?}
             int x0, int y0, int x1, int y1, int color) {
         graphics.fill(x0, y0, x1, y1, color);
     }
@@ -209,10 +209,10 @@ public final class GuiDraw {
      */
     public static void fillGradient(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics,
-            *///?} else {
-            GuiGraphics graphics,
-            //?}
+            GuiGraphicsExtractor graphics,
+            //?} else {
+            /*GuiGraphicsExtractor graphics,
+            *///?}
             int x0, int y0, int x1, int y1, int colorTop, int colorBottom) {
         graphics.fillGradient(x0, y0, x1, y1, colorTop, colorBottom);
     }
@@ -223,16 +223,16 @@ public final class GuiDraw {
      */
     public static void blit(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics, Identifier texture,
-            *///?} else {
-            GuiGraphics graphics, ResourceLocation texture,
-            //?}
+            GuiGraphicsExtractor graphics, Identifier texture,
+            //?} else {
+            /*GuiGraphicsExtractor graphics, ResourceLocation texture,
+            *///?}
             int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight,
             int color) {
         //? if >=1.21.11 {
-        /*graphics.blit(GuiPipelines.of(VanillaPipelines.GUI_TEXTURED), texture, x, y, u, v, width, height, textureWidth, textureHeight, color);
-        *///?} else {
-        float a = ((color >> 24) & 0xFF) / 255F;
+        graphics.blit(GuiPipelines.of(VanillaPipelines.GUI_TEXTURED), texture, x, y, u, v, width, height, textureWidth, textureHeight, color);
+        //?} else {
+        /*float a = ((color >> 24) & 0xFF) / 255F;
         float r = ((color >> 16) & 0xFF) / 255F;
         float g = ((color >> 8) & 0xFF) / 255F;
         float b = (color & 0xFF) / 255F;
@@ -254,7 +254,7 @@ public final class GuiDraw {
         graphics.setColor(1F, 1F, 1F, 1F);
         com.mojang.blaze3d.systems.RenderSystem.disableBlend();
         graphics.pose().popPose();
-        //?}
+        *///?}
     }
 
     /**
@@ -281,20 +281,20 @@ public final class GuiDraw {
 
     public static void tooltip(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics,
-            *///?} else {
-            GuiGraphics graphics,
-            //?}
+            GuiGraphicsExtractor graphics,
+            //?} else {
+            /*GuiGraphicsExtractor graphics,
+            *///?}
             net.minecraft.client.gui.Font font,
             java.util.List<net.minecraft.network.chat.Component> lines,
             java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> image,
             int mouseX, int mouseY) {
         tooltipPass = ownTooltipPass;
         //? if >=1.21.11 {
-        /*graphics.setTooltipForNextFrame(font, lines, image, mouseX, mouseY);
-        *///?} else {
-        graphics.renderTooltip(font, lines, image, mouseX, mouseY);
-        //?}
+        graphics.setTooltipForNextFrame(font, lines, image, mouseX, mouseY);
+        //?} else {
+        /*graphics.renderTooltip(font, lines, image, mouseX, mouseY);
+        *///?}
     }
 
     /**
@@ -307,16 +307,16 @@ public final class GuiDraw {
      */
     public static void nextStratum(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics
-            *///?} else {
-            GuiGraphics graphics
-            //?}
+            GuiGraphicsExtractor graphics
+            //?} else {
+            /*GuiGraphicsExtractor graphics
+            *///?}
             ) {
         //? if >=1.21.11 {
-        /*graphics.nextStratum();
-        *///?} else {
-        graphics.pose().translate(0.0F, 0.0F, 200.0F);
-        //?}
+        graphics.nextStratum();
+        //?} else {
+        /*graphics.pose().translate(0.0F, 0.0F, 200.0F);
+        *///?}
     }
 
     /**
@@ -325,16 +325,16 @@ public final class GuiDraw {
      */
     public static void aboveSlots(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics
-            *///?} else {
-            GuiGraphics graphics
-            //?}
+            GuiGraphicsExtractor graphics
+            //?} else {
+            /*GuiGraphicsExtractor graphics
+            *///?}
             ) {
         //? if >=1.21.11 {
-        /*graphics.nextStratum();
-        *///?} else {
-        graphics.pose().translate(0.0F, 0.0F, 300.0F);
-        //?}
+        graphics.nextStratum();
+        //?} else {
+        /*graphics.pose().translate(0.0F, 0.0F, 300.0F);
+        *///?}
     }
 
     /**
@@ -343,16 +343,16 @@ public final class GuiDraw {
      */
     public static void tooltipStratum(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics
-            *///?} else {
-            GuiGraphics graphics
-            //?}
+            GuiGraphicsExtractor graphics
+            //?} else {
+            /*GuiGraphicsExtractor graphics
+            *///?}
             ) {
         //? if >=1.21.11 {
-        /*graphics.nextStratum();
-        *///?} else {
-        graphics.pose().translate(0.0F, 0.0F, 400.0F);
-        //?}
+        graphics.nextStratum();
+        //?} else {
+        /*graphics.pose().translate(0.0F, 0.0F, 400.0F);
+        *///?}
     }
 
     /**
@@ -368,80 +368,80 @@ public final class GuiDraw {
     /** Draws a string. 26.1 shortened {@code drawString} to {@code text}. */
     public static void text(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics,
-            *///?} else {
-            GuiGraphics graphics,
-            //?}
+            GuiGraphicsExtractor graphics,
+            //?} else {
+            /*GuiGraphicsExtractor graphics,
+            *///?}
             net.minecraft.client.gui.Font font, String value, int x, int y, int color, boolean shadow) {
         color = textColor(color);
         //? if >=26.1 {
-        /*graphics.text(font, value, x, y, color, shadow);
-        *///?} else {
-        graphics.drawString(font, value, x, y, color, shadow);
-        //?}
+        graphics.text(font, value, x, y, color, shadow);
+        //?} else {
+        /*graphics.drawString(font, value, x, y, color, shadow);
+        *///?}
     }
 
     /** Draws a formatted component. */
     public static void text(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics,
-            *///?} else {
-            GuiGraphics graphics,
-            //?}
+            GuiGraphicsExtractor graphics,
+            //?} else {
+            /*GuiGraphicsExtractor graphics,
+            *///?}
             net.minecraft.client.gui.Font font, net.minecraft.network.chat.Component value,
             int x, int y, int color, boolean shadow) {
         color = textColor(color);
         //? if >=26.1 {
-        /*graphics.text(font, value, x, y, color, shadow);
-        *///?} else {
-        graphics.drawString(font, value, x, y, color, shadow);
-        //?}
+        graphics.text(font, value, x, y, color, shadow);
+        //?} else {
+        /*graphics.drawString(font, value, x, y, color, shadow);
+        *///?}
     }
 
     /** Draws one line from {@code Font.split}, keeping its formatting. */
     public static void text(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics,
-            *///?} else {
-            GuiGraphics graphics,
-            //?}
+            GuiGraphicsExtractor graphics,
+            //?} else {
+            /*GuiGraphicsExtractor graphics,
+            *///?}
             Font font, FormattedCharSequence value, int x, int y, int color, boolean shadow) {
         color = textColor(color);
         //? if >=26.1 {
-        /*graphics.text(font, value, x, y, color, shadow);
-        *///?} else {
-        graphics.drawString(font, value, x, y, color, shadow);
-        //?}
+        graphics.text(font, value, x, y, color, shadow);
+        //?} else {
+        /*graphics.drawString(font, value, x, y, color, shadow);
+        *///?}
     }
 
     /** Draws an item stack at GUI scale. 26.1 shortened {@code renderItem} to {@code item}. */
     public static void item(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics,
-            *///?} else {
-            GuiGraphics graphics,
-            //?}
+            GuiGraphicsExtractor graphics,
+            //?} else {
+            /*GuiGraphicsExtractor graphics,
+            *///?}
             net.minecraft.world.item.ItemStack stack, int x, int y) {
         //? if >=26.1 {
-        /*graphics.item(stack, x, y);
-        *///?} else {
-        graphics.renderItem(stack, x, y);
-        //?}
+        graphics.item(stack, x, y);
+        //?} else {
+        /*graphics.renderItem(stack, x, y);
+        *///?}
     }
 
     /** Draws an item stack's count and durability bar over it. 26.1 renamed {@code renderItemDecorations}. */
     public static void itemDecorations(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics,
-            *///?} else {
-            GuiGraphics graphics,
-            //?}
+            GuiGraphicsExtractor graphics,
+            //?} else {
+            /*GuiGraphicsExtractor graphics,
+            *///?}
             net.minecraft.client.gui.Font font, net.minecraft.world.item.ItemStack stack, int x, int y) {
         //? if >=26.1 {
-        /*graphics.itemDecorations(font, stack, x, y);
-        *///?} else {
-        graphics.renderItemDecorations(font, stack, x, y);
-        //?}
+        graphics.itemDecorations(font, stack, x, y);
+        //?} else {
+        /*graphics.renderItemDecorations(font, stack, x, y);
+        *///?}
     }
 
     /**
@@ -454,15 +454,15 @@ public final class GuiDraw {
      */
     public static void pushClip(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics,
-            *///?} else {
-            GuiGraphics graphics,
-            //?}
+            GuiGraphicsExtractor graphics,
+            //?} else {
+            /*GuiGraphicsExtractor graphics,
+            *///?}
             int x0, int y0, int x1, int y1) {
         //? if >=1.21.11 {
-        /*graphics.enableScissor(x0, y0, x1, y1);
-        *///?} else {
-        org.joml.Matrix4f pose = graphics.pose().last().pose();
+        graphics.enableScissor(x0, y0, x1, y1);
+        //?} else {
+        /*org.joml.Matrix4f pose = graphics.pose().last().pose();
         org.joml.Vector3f topLeft = pose.transformPosition(new org.joml.Vector3f(x0, y0, 0F));
         org.joml.Vector3f bottomRight = pose.transformPosition(new org.joml.Vector3f(x1, y1, 0F));
         int left = net.minecraft.util.Mth.floor(topLeft.x);
@@ -470,16 +470,16 @@ public final class GuiDraw {
         int width = net.minecraft.util.Mth.floor(bottomRight.x - topLeft.x);
         int height = net.minecraft.util.Mth.floor(bottomRight.y - topLeft.y);
         graphics.enableScissor(left, top, left + width, top + height);
-        //?}
+        *///?}
     }
 
     /** Restores the clip in force before the matching {@link #pushClip}. */
     public static void popClip(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics
-            *///?} else {
-            GuiGraphics graphics
-            //?}
+            GuiGraphicsExtractor graphics
+            //?} else {
+            /*GuiGraphicsExtractor graphics
+            *///?}
             ) {
         graphics.disableScissor();
     }
@@ -490,31 +490,31 @@ public final class GuiDraw {
      */
     public static void pushMatrix(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics
-            *///?} else {
-            GuiGraphics graphics
-            //?}
+            GuiGraphicsExtractor graphics
+            //?} else {
+            /*GuiGraphicsExtractor graphics
+            *///?}
             ) {
         //? if >=1.21.11 {
-        /*graphics.pose().pushMatrix();
-        *///?} else {
-        graphics.pose().pushPose();
-        //?}
+        graphics.pose().pushMatrix();
+        //?} else {
+        /*graphics.pose().pushPose();
+        *///?}
     }
 
     /** Restores the transform saved by {@link #pushMatrix}. */
     public static void popMatrix(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics
-            *///?} else {
-            GuiGraphics graphics
-            //?}
+            GuiGraphicsExtractor graphics
+            //?} else {
+            /*GuiGraphicsExtractor graphics
+            *///?}
             ) {
         //? if >=1.21.11 {
-        /*graphics.pose().popMatrix();
-        *///?} else {
-        graphics.pose().popPose();
-        //?}
+        graphics.pose().popMatrix();
+        //?} else {
+        /*graphics.pose().popPose();
+        *///?}
     }
 
     /**
@@ -525,45 +525,45 @@ public final class GuiDraw {
      */
     public static void translate(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics,
-            *///?} else {
-            GuiGraphics graphics,
-            //?}
+            GuiGraphicsExtractor graphics,
+            //?} else {
+            /*GuiGraphicsExtractor graphics,
+            *///?}
             float x, float y) {
         //? if >=1.21.11 {
-        /*graphics.pose().translate(x, y);
-        *///?} else {
-        graphics.pose().translate(x, y, 0F);
-        //?}
+        graphics.pose().translate(x, y);
+        //?} else {
+        /*graphics.pose().translate(x, y, 0F);
+        *///?}
     }
 
     /** Scales the GUI transform. */
     public static void scale(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics,
-            *///?} else {
-            GuiGraphics graphics,
-            //?}
+            GuiGraphicsExtractor graphics,
+            //?} else {
+            /*GuiGraphicsExtractor graphics,
+            *///?}
             float x, float y) {
         //? if >=1.21.11 {
-        /*graphics.pose().scale(x, y);
-        *///?} else {
-        graphics.pose().scale(x, y, 1F);
-        //?}
+        graphics.pose().scale(x, y);
+        //?} else {
+        /*graphics.pose().scale(x, y, 1F);
+        *///?}
     }
 
     /** Rotates the GUI transform about the screen normal, in radians. */
     public static void rotate(
             //? if >=1.21.11 {
-            /*GuiGraphics graphics,
-            *///?} else {
-            GuiGraphics graphics,
-            //?}
+            GuiGraphicsExtractor graphics,
+            //?} else {
+            /*GuiGraphicsExtractor graphics,
+            *///?}
             float radians) {
         //? if >=1.21.11 {
-        /*graphics.pose().rotate(radians);
-        *///?} else {
-        graphics.pose().mulPose(com.mojang.math.Axis.ZP.rotation(radians));
-        //?}
+        graphics.pose().rotate(radians);
+        //?} else {
+        /*graphics.pose().mulPose(com.mojang.math.Axis.ZP.rotation(radians));
+        *///?}
     }
 }

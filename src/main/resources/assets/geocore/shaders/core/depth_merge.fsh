@@ -10,6 +10,6 @@ void main() {
     float mainDepth = texelFetch(Sampler0, pixel, 0).r;
     float terrainDepth = texelFetch(Sampler1, pixel, 0).r;
     float entityDepth = texelFetch(Sampler2, pixel, 0).r;
-    gl_FragDepth = min(mainDepth, min(terrainDepth, entityDepth));
+    gl_FragDepth = max(mainDepth, max(terrainDepth, entityDepth));
     fragColor = vec4(0.0);
 }

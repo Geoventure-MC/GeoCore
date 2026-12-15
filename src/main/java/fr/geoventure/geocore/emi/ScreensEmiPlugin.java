@@ -1,7 +1,7 @@
 package fr.geoventure.geocore.emi;
 
 //? if emi {
-import dev.emi.emi.api.EmiDragDropHandler;
+/*import dev.emi.emi.api.EmiDragDropHandler;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -13,11 +13,11 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 
-/**
+/^*
  * Core's own EMI plugin: it asks the open screen, if it is a {@link ViewerScreen}, for exclusion areas and drop
  * targets, and feeds EMI the registered viewer plugins. EMI has no click areas. Found by its annotation on NeoForge and Forge and by the {@code emi} entrypoint on
  * Fabric.
- */
+ ^/
 //? if neoforge || forge {
 @dev.emi.emi.api.EmiEntrypoint
 //?}
@@ -32,16 +32,16 @@ public final class ScreensEmiPlugin implements EmiPlugin {
             // The harness query emi_screens: EMI's exclusion areas for the open screen, the stack under the mouse, a drop.
             fr.geoventure.geocore.harness.HarnessQueryRegistry.register("emi_screens", (mc, params) -> {
                 com.google.gson.JsonObject out = new com.google.gson.JsonObject();
-                if (mc.screen == null) return out;
+                if (mc.gui.screen() == null) return out;
                 if (params.has("drop_x")) {
                     // A cobblestone dropped at (drop_x, drop_y) through EMI's own handler registry, as its release does.
-                    out.addProperty("result", dev.emi.emi.registry.EmiDragDropHandlers.dropStack(mc.screen,
+                    out.addProperty("result", dev.emi.emi.registry.EmiDragDropHandlers.dropStack(mc.gui.screen(),
                             EmiStack.of(net.minecraft.world.item.Items.COBBLESTONE), params.get("drop_x").getAsInt(),
                             params.get("drop_y").getAsInt()) ? "CONSUMED" : "PASS");
                     return out;
                 }
                 com.google.gson.JsonArray areas = new com.google.gson.JsonArray();
-                dev.emi.emi.screen.EmiScreenBase base = dev.emi.emi.screen.EmiScreenBase.of(mc.screen);
+                dev.emi.emi.screen.EmiScreenBase base = dev.emi.emi.screen.EmiScreenBase.of(mc.gui.screen());
                 if (base != null) {
                     for (Bounds b : dev.emi.emi.registry.EmiExclusionAreas.getExclusion(base)) {
                         com.google.gson.JsonArray a = new com.google.gson.JsonArray();
@@ -93,4 +93,4 @@ public final class ScreensEmiPlugin implements EmiPlugin {
         });
     }
 }
-//?}
+*///?}

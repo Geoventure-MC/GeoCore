@@ -28,10 +28,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 //? if >=1.21.11 {
-/*import net.minecraft.resources.Identifier;
-*///?} else {
-import net.minecraft.resources.ResourceLocation;
-//?}
+import net.minecraft.resources.Identifier;
+//?} else {
+/*import net.minecraft.resources.ResourceLocation;
+*///?}
 
 /**
  * Fields declared once for a kind of entity and kept by Core on every entity of it, vanilla ones and players
@@ -282,10 +282,10 @@ public final class EntityFields {
         @Override
         public
         //? if >=1.21.11 {
-        /*Identifier
-        *///?} else {
-        ResourceLocation
-        //?}
+        Identifier
+        //?} else {
+        /*ResourceLocation
+        *///?}
         id() {
             return CODEC.id();
         }

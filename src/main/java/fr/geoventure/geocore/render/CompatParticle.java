@@ -1,20 +1,20 @@
 package fr.geoventure.geocore.render;
 
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import fr.geoventure.geocore.client.ShaderPacks;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 //? if <1.21.11 {
-import com.mojang.blaze3d.platform.GlStateManager;
+/*import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-//?}
+*///?}
 //? if >=1.21.11 {
-/*import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-*///?}
+//?}
 
 /**
  * The base class for a mod's own textured, camera-facing particle.
@@ -37,10 +37,10 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
  */
 public abstract class CompatParticle extends
         //? if >=1.21.11 {
-        /*net.minecraft.client.particle.SingleQuadParticle
-        *///?} else {
-        net.minecraft.client.particle.TextureSheetParticle
-        //?}
+        net.minecraft.client.particle.SingleQuadParticle
+        //?} else {
+        /*net.minecraft.client.particle.TextureSheetParticle
+        *///?}
 {
 
     /** Full sky+block light, the modern spelling of 1.12's {@code 0xF000F0}. */
@@ -58,28 +58,28 @@ public abstract class CompatParticle extends
     private float planePitch;
 
     //? if >=1.21.11 {
-    /*// PARTICLE_SNIPPET keeps the vanilla particle atlas bindings while this replaces only blend/depth.
+    // PARTICLE_SNIPPET keeps the vanilla particle atlas bindings while this replaces only blend/depth.
     // The loader hooks register this pipeline alongside their normal particle pipeline registration.
     public static final RenderPipeline ADDITIVE_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(RenderPipeline.builder(VanillaPipelines.PARTICLE_SNIPPET)
             .withLocation("pipeline/golem_particle_additive"), BlendFunction.ADDITIVE),
             PipelineStates.Depth.LESS_OR_EQUAL, false).build(), VanillaPipelines.TRANSLUCENT_PARTICLE);
     private static final net.minecraft.client.particle.SingleQuadParticle.Layer ADDITIVE_LAYER = layer(ADDITIVE_PIPELINE);
 
-    /^* A translucent particle-atlas layer drawn by {@code pipeline}, which has no OIT stages (26.4 asks per stage). ^/
+    /** A translucent particle-atlas layer drawn by {@code pipeline}, which has no OIT stages (26.4 asks per stage). */
     static net.minecraft.client.particle.SingleQuadParticle.Layer layer(RenderPipeline pipeline) {
         //? if >=26.4 {
-        /^return new net.minecraft.client.particle.SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES,
+        /*return new net.minecraft.client.particle.SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES,
                 stage -> stage == null ? pipeline : null);
-        ^///?} else {
+        *///?} else {
         return new net.minecraft.client.particle.SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, pipeline);
         //?}
     }
-    *///?}
+    //?}
     //? if <1.21.11 {
-    private static final net.minecraft.client.particle.ParticleRenderType ADDITIVE_LAYER =
+    /*private static final net.minecraft.client.particle.ParticleRenderType ADDITIVE_LAYER =
             new net.minecraft.client.particle.ParticleRenderType() {
                 //? if >=1.21 {
-                /*@Override
+                @Override
                 public com.mojang.blaze3d.vertex.BufferBuilder begin(
                         com.mojang.blaze3d.vertex.Tesselator tesselator,
                         net.minecraft.client.renderer.texture.TextureManager textureManager) {
@@ -88,11 +88,11 @@ public abstract class CompatParticle extends
                     FaintParticleLayers.bindLightmap();
                     RenderSystem.enableBlend();
                     RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-                    return tesselator.begin(VertexFormat.Mode.QUADS,
+                    return tesselator.begin(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS,
                             com.mojang.blaze3d.vertex.DefaultVertexFormat.PARTICLE);
                 }
-                *///?} else {
-                @Override
+                //?} else {
+                /^@Override
                 public void begin(com.mojang.blaze3d.vertex.BufferBuilder buffer,
                         net.minecraft.client.renderer.texture.TextureManager textureManager) {
                     RenderSystem.depthMask(false);
@@ -100,27 +100,27 @@ public abstract class CompatParticle extends
                     FaintParticleLayers.bindLightmap();
                     RenderSystem.enableBlend();
                     RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-                    buffer.begin(VertexFormat.Mode.QUADS,
+                    buffer.begin(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS,
                             com.mojang.blaze3d.vertex.DefaultVertexFormat.PARTICLE);
                 }
-                //?}
+                ^///?}
 
                 //? if <1.21 {
-                @Override
+                /^@Override
                 public void end(com.mojang.blaze3d.vertex.Tesselator tesselator) {
                     tesselator.end();
                     RenderSystem.defaultBlendFunc();
                     RenderSystem.depthMask(true);
                     RenderSystem.disableBlend();
                 }
-                //?}
+                ^///?}
 
                 @Override
                 public String toString() {
                     return "GOLEM_PARTICLE_ADDITIVE";
                 }
             };
-    //?}
+    *///?}
 
     //? if fabric && <1.21.11 {
     /*static {
@@ -139,21 +139,21 @@ public abstract class CompatParticle extends
 
     protected CompatParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
         //? if >=1.21.11 {
-        /*super(level, x, y, z, sprite);
-        *///?} else {
-        super(level, x, y, z);
+        super(level, x, y, z, sprite);
+        //?} else {
+        /*super(level, x, y, z);
         this.setSprite(sprite);
-        //?}
+        *///?}
     }
 
     protected CompatParticle(ClientLevel level, double x, double y, double z,
             double xa, double ya, double za, TextureAtlasSprite sprite) {
         //? if >=1.21.11 {
-        /*super(level, x, y, z, xa, ya, za, sprite);
-        *///?} else {
-        super(level, x, y, z, xa, ya, za);
+        super(level, x, y, z, xa, ya, za, sprite);
+        //?} else {
+        /*super(level, x, y, z, xa, ya, za);
         this.setSprite(sprite);
-        //?}
+        *///?}
     }
 
     /** Chooses how this particle's quad is drawn. Call from the subclass constructor. */
@@ -219,7 +219,7 @@ public abstract class CompatParticle extends
     }
 
     //? if >=1.21 {
-    /*@Override
+    @Override
     public net.minecraft.client.particle.SingleQuadParticle.FacingCameraMode getFacingCameraMode() {
         if (this.planeOriented) {
             return (target, camera, partialTick) -> target.identity()
@@ -229,7 +229,7 @@ public abstract class CompatParticle extends
         if (!this.isFlatOnGround()) return super.getFacingCameraMode();
         return (target, camera, partialTick) -> target.rotationX((float) (-Math.PI / 2D));
     }
-    *///?}
+    //?}
 
     /**
      * Called once per frame, just before the quad is built, with the frame's partial tick.
@@ -270,8 +270,8 @@ public abstract class CompatParticle extends
     // directly. Both are called once per particle per frame, which is all updateForFrame needs, and
     // both then route the quads through emitQuads so a cluster particle works on either era.
     //? if >=1.21.11 {
-    /*@Override
-    public void extract(net.minecraft.client.renderer.state.QuadParticleRenderState renderState,
+    @Override
+    public void extract(net.minecraft.client.renderer.state.level.QuadParticleRenderState renderState,
             net.minecraft.client.Camera camera, float partialTick) {
         this.updateForFrame(partialTick);
 
@@ -286,10 +286,10 @@ public abstract class CompatParticle extends
         float baseY = (float) (net.minecraft.util.Mth.lerp(partialTick, this.yo, this.y) - cameraPos.y());
         float baseZ = (float) (net.minecraft.util.Mth.lerp(partialTick, this.zo, this.z) - cameraPos.z());
         //? if >=26.1 {
-        /^int light = this.getLightCoords(partialTick);
-        ^///?} else {
-        int light = this.getLightColor(partialTick);
-        //?}
+        int light = this.getLightCoords(partialTick);
+        //?} else {
+        /*int light = this.getLightColor(partialTick);
+        *///?}
 
         int[] quad = {0};
         this.emitQuads((dx, dy, dz, size) -> renderState.add(this.getLayer(),
@@ -308,23 +308,23 @@ public abstract class CompatParticle extends
                 this.golemColor(quad[0]++),
                 light), partialTick);
     }
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     public void render(com.mojang.blaze3d.vertex.VertexConsumer buffer,
             net.minecraft.client.Camera camera, float partialTick) {
         this.updateForFrame(partialTick);
 
         org.joml.Quaternionf rotation;
         //? if >=1.21 {
-        /*rotation = new org.joml.Quaternionf();
+        rotation = new org.joml.Quaternionf();
         this.getFacingCameraMode().setRotation(rotation, camera, partialTick);
-        *///?} else {
-        // 1.20.1 has no FacingCameraMode seam; the camera's own rotation is all there is.
+        //?} else {
+        /^// 1.20.1 has no FacingCameraMode seam; the camera's own rotation is all there is.
         rotation = this.planeOriented
                 ? new org.joml.Quaternionf().rotateY((float) Math.toRadians(this.planeYaw))
                         .rotateX((float) Math.toRadians(this.planePitch - 90F))
                 : new org.joml.Quaternionf(camera.rotation());
-        //?}
+        ^///?}
         if (this.roll != 0.0F) {
             rotation.rotateZ(net.minecraft.util.Mth.lerp(partialTick, this.oRoll, this.roll));
         }
@@ -339,10 +339,10 @@ public abstract class CompatParticle extends
         // two face opposite ways, and vanilla 1.20.1 SingleQuadParticle mirrors the corners in x to keep the quad's
         // front toward the camera. With 1.21's corner order a camera-facing quad was back-face culled on 1.20.1.
         //? if >=1.21 {
-        /*final float sx = 1F;
-        *///?} else {
-        final float sx = this.planeOriented ? 1F : -1F;
-        //?}
+        final float sx = 1F;
+        //?} else {
+        /^final float sx = this.planeOriented ? 1F : -1F;
+        ^///?}
         int[] quad = {0};
         this.emitQuads((dx, dy, dz, size) -> {
             float alpha = golemAlpha(quad[0]++);
@@ -361,35 +361,35 @@ public abstract class CompatParticle extends
         }, partialTick);
     }
 
-    /** One corner of a particle quad. The particle vertex format is position/uv/colour/light only. */
+    /^* One corner of a particle quad. The particle vertex format is position/uv/colour/light only. ^/
     private void golemQuadVertex(com.mojang.blaze3d.vertex.VertexConsumer buffer, org.joml.Quaternionf rotation,
             float x, float y, float z, float cornerX, float cornerY, float size, float u, float v, float alpha,
             int light) {
         org.joml.Vector3f corner = new org.joml.Vector3f(cornerX, cornerY, 0.0F)
                 .rotate(rotation).mul(size).add(x, y, z);
         //? if >=1.21 {
-        /*buffer.addVertex(corner.x(), corner.y(), corner.z())
+        buffer.addVertex(corner.x(), corner.y(), corner.z())
                 .setUv(u, v)
                 .setColor(golemChannel(this.rCol), golemChannel(this.gCol), golemChannel(this.bCol),
                         alpha)
                 .setLight(light);
-        *///?} else {
-        buffer.vertex(corner.x(), corner.y(), corner.z())
+        //?} else {
+        /^buffer.vertex(corner.x(), corner.y(), corner.z())
                 .uv(u, v)
                 .color(golemChannel(this.rCol), golemChannel(this.gCol), golemChannel(this.bCol),
                         alpha)
                 .uv2(light)
                 .endVertex();
-        //?}
+        ^///?}
     }
-    //?}
+    *///?}
 
     //? if >=1.21.11 {
-    /*private int golemColor(int quad) {
+    private int golemColor(int quad) {
         return net.minecraft.util.ARGB.colorFromFloat(golemAlpha(quad), golemChannel(this.rCol),
                 golemChannel(this.gCol), golemChannel(this.bCol));
     }
-    *///?}
+    //?}
 
     // A pack's particle program discards fragments whose alpha (texture x vertex) is 0.1 or less, which hides a faint
     // particle whole. Below the floor each quad is drawn at the floor with probability alpha / floor, fixed per quad.
@@ -411,20 +411,20 @@ public abstract class CompatParticle extends
     }
 
     //? if >=26.1 {
-    /*@Override
+    @Override
     protected int getLightCoords(float partialTick) {
         return lightOverride >= 0 ? lightOverride : this.golemLayer.isFullbright() ? FULLBRIGHT : super.getLightCoords(
                 partialTick);
     }
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     protected int getLightColor(float partialTick) {
         return lightOverride >= 0 ? lightOverride : this.golemLayer.isFullbright() ? FULLBRIGHT : super.getLightColor(partialTick);
     }
-    //?}
+    *///?}
 
     //? if >=1.21.11 {
-    /*@Override
+    @Override
     protected net.minecraft.client.particle.SingleQuadParticle.Layer getLayer() {
         if (this.golemFogless) return FaintParticleLayers.FOGLESS_ADDITIVE;
         if (this.golemFaint) {
@@ -433,8 +433,8 @@ public abstract class CompatParticle extends
         return this.golemLayer == ParticleLayer.ADDITIVE ? ADDITIVE_LAYER
                 : net.minecraft.client.particle.SingleQuadParticle.Layer.TRANSLUCENT;
     }
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     public net.minecraft.client.particle.ParticleRenderType getRenderType() {
         if (this.golemFogless) return FaintParticleLayers.FOGLESS_ADDITIVE;
         if (this.golemFaint) {
@@ -443,5 +443,5 @@ public abstract class CompatParticle extends
         return this.golemLayer == ParticleLayer.ADDITIVE ? ADDITIVE_LAYER
                 : net.minecraft.client.particle.ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
     }
-    //?}
+    *///?}
 }

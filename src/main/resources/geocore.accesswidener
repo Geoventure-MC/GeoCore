@@ -7,24 +7,24 @@ accessible field net/minecraft/server/network/ServerGamePacketListenerImpl await
 accessible field net/minecraft/client/particle/ParticleEngine particles Ljava/util/Map;
 accessible field net/minecraft/client/particle/ParticleEngine particlesToAdd Ljava/util/Queue;
 accessible field net/minecraft/client/particle/ParticleGroup particles Ljava/util/Queue;
-# 26.2 only: the ArrayVoxelShape constructor OrderedShape calls is package-private there.
+accessible method net/minecraft/world/phys/shapes/ArrayVoxelShape <init> (Lnet/minecraft/world/phys/shapes/DiscreteVoxelShape;[D[D[D)V
 accessible field net/minecraft/client/renderer/item/properties/select/SelectItemModelProperties ID_MAPPER Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
 # Fabric GameTest API exposes this field through its own class tweaker, but that widener is not
 # inherited by Core's compile classpath. The modern Fabric bridge reads the current dynamic registry.
-accessible class net/minecraft/resources/RegistryDataLoader$Loader
+accessible field net/minecraft/resources/RegistryLoadTask registry Lnet/minecraft/core/WritableRegistry;
 # BlockSetType.register is private in vanilla (NeoForge/Forge widen it in their patches); BlockSets.type registers HBM door sets through it.
 accessible method net/minecraft/world/level/block/state/properties/BlockSetType register (Lnet/minecraft/world/level/block/state/properties/BlockSetType;)Lnet/minecraft/world/level/block/state/properties/BlockSetType;
 # Mobs.goals: Mob.goalSelector is protected on Fabric (NeoForge/Forge publicize it); HBM adds goals to vanilla mobs (1.7 MobUtil.addFireTask).
 accessible field net/minecraft/world/entity/Mob goalSelector Lnet/minecraft/world/entity/ai/goal/GoalSelector;
 # EquipProgress: the first-person hand raise, 1.7 equippedProgress (pinned by the crucible's renderer)
-accessible field net/minecraft/client/renderer/ItemInHandRenderer mainHandHeight F
-accessible field net/minecraft/client/renderer/ItemInHandRenderer oMainHandHeight F
-accessible field net/minecraft/client/renderer/ItemInHandRenderer mainHandItem Lnet/minecraft/world/item/ItemStack;
+accessible field net/minecraft/client/player/FirstPersonHandsAndItems mainHandHeight F
+accessible field net/minecraft/client/player/FirstPersonHandsAndItems oMainHandHeight F
+accessible field net/minecraft/client/player/FirstPersonHandsAndItems mainHandItem Lnet/minecraft/world/item/ItemStack;
 # GuiScenes: vanilla keeps the GUI render state private and Fabric API does not widen it; NeoForge adds a submit method.
-accessible field net/minecraft/client/gui/GuiGraphics guiRenderState Lnet/minecraft/client/gui/render/state/GuiRenderState;
+accessible field net/minecraft/client/gui/GuiGraphicsExtractor guiRenderState Lnet/minecraft/client/renderer/state/gui/GuiRenderState;
 # GuiShapes: a custom GUI element is clipped by the scissor in force; NeoForge adds peekScissorStack.
-accessible field net/minecraft/client/gui/GuiGraphics scissorStack Lnet/minecraft/client/gui/GuiGraphics$ScissorStack;
-accessible class net/minecraft/client/gui/GuiGraphics$ScissorStack
+accessible field net/minecraft/client/gui/GuiGraphicsExtractor scissorStack Lnet/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack;
+accessible class net/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack
 # Spawns.flushFabricPlacements: SpawnPlacements.register is private on Fabric (NeoForge/Forge deliver it through their spawn placement event).
 accessible method net/minecraft/world/entity/SpawnPlacements register (Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/SpawnPlacementType;Lnet/minecraft/world/level/levelgen/Heightmap$Types;Lnet/minecraft/world/entity/SpawnPlacements$SpawnPredicate;)V
 # Attributes.raiseMax: RangedAttribute.maxValue is private final; raising a vanilla cap (1.7 content had no upper bound) needs it writable.
@@ -35,9 +35,9 @@ accessible field net/minecraft/client/multiplayer/PlayerInfo skinLookup Ljava/ut
 # RecipeTables.removeListedRecipes: recipe_removals take any recipe out of the server's recipe manager; 26.1 has no public setter.
 accessible field net/minecraft/world/item/crafting/RecipeManager recipes Lnet/minecraft/world/item/crafting/RecipeMap;
 # War-behemoth yaw pull (26.1 only): nudge the active interpolation's yaw endpoint without restarting position/pitch.
-accessible class net/minecraft/world/entity/InterpolationHandler$InterpolationData
-accessible field net/minecraft/world/entity/InterpolationHandler interpolationData Lnet/minecraft/world/entity/InterpolationHandler$InterpolationData;
-accessible field net/minecraft/world/entity/InterpolationHandler$InterpolationData yRot F
+# Before 26.3: class net/minecraft/world/entity/InterpolationHandler$InterpolationData
+# Before 26.3: field net/minecraft/world/entity/InterpolationHandler interpolationData Lnet/minecraft/world/entity/InterpolationHandler$InterpolationData;
+# Before 26.3: field net/minecraft/world/entity/InterpolationHandler$InterpolationData yRot F
 
 # Chunks.loadEntityTicking: promote the caller's ticket before waiting for the visible holder's entity future.
 accessible method net/minecraft/server/level/ServerChunkCache runDistanceManagerUpdates ()Z
@@ -55,11 +55,11 @@ accessible field com/mojang/blaze3d/audio/Channel source I
 # harness.HarnessSounds: a private channel to check stereo falloff through Channel's own calls.
 accessible method com/mojang/blaze3d/audio/Channel create ()Lcom/mojang/blaze3d/audio/Channel;
 accessible field net/minecraft/client/renderer/LevelRenderer skyRenderer Lnet/minecraft/client/renderer/SkyRenderer;
-accessible field net/minecraft/client/renderer/SkyRenderer starBuffer Lcom/mojang/blaze3d/buffers/GpuBuffer;
-accessible field com/mojang/blaze3d/opengl/GlBuffer handle I
+accessible field net/minecraft/client/renderer/SkyRenderer starBuffer Lcom/mojang/renderpearl/api/buffers/GpuBuffer;
+accessible field com/mojang/renderpearl/backend/opengl/GlBuffer handle I
 
 # RenderOps.validationEnabled: GlRenderPass and its VALIDATION flag are package-private.
-accessible class com/mojang/blaze3d/opengl/GlRenderPass
+accessible class com/mojang/renderpearl/backend/opengl/GlRenderPass
 
 # RenderOps.terrainBusy reads discovery and leased buffers beyond the public compile-queue count.
 accessible field net/minecraft/client/renderer/SectionOcclusionGraph needsFullUpdate Z
@@ -67,8 +67,8 @@ accessible field net/minecraft/client/renderer/SectionOcclusionGraph fullUpdateT
 accessible field net/minecraft/client/renderer/SectionOcclusionGraph currentGraph Ljava/util/concurrent/atomic/AtomicReference;
 accessible field net/minecraft/client/renderer/SectionOcclusionGraph needsFrustumUpdate Ljava/util/concurrent/atomic/AtomicBoolean;
 accessible class net/minecraft/client/renderer/SectionOcclusionGraph$GraphState
-accessible class net/minecraft/client/renderer/SectionOcclusionGraph$GraphEvents
-accessible field net/minecraft/client/renderer/SectionBufferBuilderPool freeBuffers Ljava/util/Queue;
+# Before 26.2: SectionOcclusionGraph$GraphEvents, read by RenderOps.terrainBusy.
+accessible field net/minecraft/client/renderer/SectionBufferBuilderPool freeBuffers Ljava/util/concurrent/ArrayBlockingQueue;
 
 # Mobs.usedItem: the goal keeps its item private with no getter.
 accessible field net/minecraft/world/entity/ai/goal/UseItemGoal item Lnet/minecraft/world/item/ItemStack;
@@ -86,15 +86,23 @@ accessible class net/minecraft/world/entity/animal/fox/Fox$FoxBehaviorGoal
 accessible field net/minecraft/world/entity/animal/fox/Fox$SleepGoal countdown I
 accessible method net/minecraft/world/entity/animal/fox/Fox$FoxBehaviorGoal hasShelter ()Z
 accessible method net/minecraft/world/entity/animal/fox/Fox$FoxBehaviorGoal alertable ()Z
-accessible field net/minecraft/world/entity/InterpolationHandler previousTickPosition Lnet/minecraft/world/phys/Vec3;
-accessible field net/minecraft/world/entity/InterpolationHandler previousTickRot Lnet/minecraft/world/phys/Vec2;
-accessible field net/minecraft/world/entity/InterpolationHandler$InterpolationData steps I
-accessible field net/minecraft/world/entity/InterpolationHandler$InterpolationData position Lnet/minecraft/world/phys/Vec3;
-accessible field net/minecraft/world/entity/InterpolationHandler$InterpolationData xRot F
+# Before 26.3: field net/minecraft/world/entity/InterpolationHandler previousTickPosition Lnet/minecraft/world/phys/Vec3;
+# Before 26.3: field net/minecraft/world/entity/InterpolationHandler previousTickRot Lnet/minecraft/world/phys/Vec2;
+# Before 26.3: field net/minecraft/world/entity/InterpolationHandler$InterpolationData steps I
+# Before 26.3: field net/minecraft/world/entity/InterpolationHandler$InterpolationData position Lnet/minecraft/world/phys/Vec3;
+# Before 26.3: field net/minecraft/world/entity/InterpolationHandler$InterpolationData xRot F
 # RenderOps.chatMessages / bossEvents: chat history and boss bars have no public view.
 accessible field net/minecraft/client/gui/components/ChatComponent allMessages Ljava/util/List;
 accessible field net/minecraft/client/gui/components/BossHealthOverlay events Ljava/util/Map;
-# 26.3 only: recipe views, the RecipeMap constructor, interpolation targets and the picture-in-picture target GuiSceneRenderer hands to Passes (a 26.3 rule expands this line).
+mutable field net/minecraft/world/item/crafting/RecipeManager recipes Lnet/minecraft/world/item/crafting/RecipeMap;
+accessible field net/minecraft/world/item/crafting/RecipeManager learnableRecipes Ljava/util/Collection;
+mutable field net/minecraft/world/item/crafting/RecipeManager learnableRecipes Ljava/util/Collection;
+accessible method net/minecraft/world/item/crafting/RecipeMap <init> (Lcom/google/common/collect/Multimap;Ljava/util/Map;)V
+accessible method net/minecraft/world/entity/AbstractInterpolationHandler interpolationData ()Lnet/minecraft/core/PositionAndRotation$Mutable;
+accessible method net/minecraft/world/entity/LinearInterpolationHandler interpolationData ()Lnet/minecraft/core/PositionAndRotation$Mutable;
+accessible method net/minecraft/world/entity/SteppedInterpolationHandler interpolationData ()Lnet/minecraft/core/PositionAndRotation$Mutable;
+accessible field net/minecraft/client/gui/render/pip/PictureInPictureRenderer textureView Lcom/mojang/renderpearl/api/textures/GpuTextureView;
+accessible field net/minecraft/client/gui/render/pip/PictureInPictureRenderer depthTextureView Lcom/mojang/renderpearl/api/textures/GpuTextureView;
 # Slots.move: screens that lay their slots out at run time place vanilla's slots where they draw them.
 mutable field net/minecraft/world/inventory/Slot x I
 mutable field net/minecraft/world/inventory/Slot y I

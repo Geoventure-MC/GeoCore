@@ -1,14 +1,14 @@
 package fr.geoventure.geocore.client;
 
 //? if <1.21.11 {
-import fr.geoventure.geocore.mixin.SoundManagerAccess;
+/*import fr.geoventure.geocore.mixin.SoundManagerAccess;
 import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundSource;
 
-/**
+/^*
  * The per-category gain 1.21.11 added to {@code SoundEngine}, for older nodes: {@code MixinLegacySoundGain} multiplies
  * the volume of each category by it and refreshes playing channels as {@code refreshCategoryVolume} does on 1.21.11.
- */
+ ^/
 public final class CategoryGains {
 
     private static final float[] GAINS = new float[SoundSource.values().length];
@@ -29,9 +29,9 @@ public final class CategoryGains {
                 .geocore$refreshCategoryVolume(source);
     }
 
-    /** Implemented on {@code SoundEngine} by {@code MixinLegacySoundGain}. */
+    /^* Implemented on {@code SoundEngine} by {@code MixinLegacySoundGain}. ^/
     public interface Refresh {
         void geocore$refreshCategoryVolume(SoundSource source);
     }
 }
-//?}
+*///?}

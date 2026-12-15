@@ -4,9 +4,9 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 //? if <26.2 {
-import com.mojang.blaze3d.vertex.Tesselator;
-//?}
-import com.mojang.blaze3d.vertex.VertexFormat;
+/*import com.mojang.blaze3d.vertex.Tesselator;
+*///?}
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import fr.geoventure.geocore.GeoCore;
 
 /** Combines split world targets into an independent, nearest-surface depth snapshot. */
@@ -15,25 +15,25 @@ final class DepthMerge {
     private DepthMerge() {}
 
     //? if >=1.21.11 {
-    /*private static final com.mojang.blaze3d.pipeline.RenderPipeline PIPELINE =
-            PipelineStates.color(PipelineStates.depth(PipelineStates.vertices(com.mojang.blaze3d.pipeline.RenderPipeline.builder()
+    private static final com.mojang.renderpearl.api.pipeline.RenderPipeline PIPELINE =
+            PipelineStates.color(PipelineStates.depth(PipelineStates.vertices(com.mojang.renderpearl.api.pipeline.RenderPipeline.builder()
                     .withLocation(fr.geoventure.geocore.Ids.of("geocore", "pipeline/depth_merge"))
                     .withVertexShader(fr.geoventure.geocore.Ids.of("geocore", "core/depth_merge"))
                     .withFragmentShader(fr.geoventure.geocore.Ids.of("geocore", "core/depth_merge"))
-                    .withSampler("Sampler0").withSampler("Sampler1").withSampler("Sampler2")
-                    , DefaultVertexFormat.POSITION, VertexFormat.Mode.TRIANGLES),
+                    .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0).withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER1).withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER2)
+                    , DefaultVertexFormat.POSITION, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES),
                     PipelineStates.Depth.ALWAYS, true), null, false, false)
                     .withCull(false).build();
-    *///?} else {
-    private static net.minecraft.client.renderer.ShaderInstance shader;
-    //?}
+    //?} else {
+    /*private static net.minecraft.client.renderer.ShaderInstance shader;
+    *///?}
 
     static void close() {
         reported = false;
         //? if <1.21.11 {
-        if (shader != null) shader.close();
+        /*if (shader != null) shader.close();
         shader = null;
-        //?}
+        *///?}
     }
 
     static void merge(RenderTarget output, RenderTarget main, RenderTarget terrain, RenderTarget entities) {
@@ -51,13 +51,13 @@ final class DepthMerge {
             return;
         }
         //? if >=1.21.11 {
-        /*var builder = CompatTesselator.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION);
+        var builder = CompatTesselator.begin(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION);
         builder.addVertex(-1F, -1F, 0F);
         builder.addVertex(3F, -1F, 0F);
         builder.addVertex(-1F, 3F, 0F);
         try (var mesh = builder.buildOrThrow()) {
             var vertices = Passes.upload(DefaultVertexFormat.POSITION, mesh.vertexBuffer());
-            var sampler = RenderSystem.getSamplerCache().getClampToEdge(com.mojang.blaze3d.textures.FilterMode.NEAREST);
+            var sampler = RenderSystem.getSamplerCache().getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.NEAREST);
             try (var pass = Passes.open(
                     () -> "World effect nearest depth", output.getColorTextureView(), output.getDepthTextureView())) {
                 Passes.pipeline(pass, PIPELINE);
@@ -68,9 +68,9 @@ final class DepthMerge {
                 Passes.draw(pass, 3);
             }
         }
-        *///?} else {
-        mergeLegacy(output, main, terrain, entities);
-        //?}
+        //?} else {
+        /*mergeLegacy(output, main, terrain, entities);
+        *///?}
         if (!reported) {
             reported = true;
             GeoCore.LOG.debug("World depth merge active: main + terrain + entities ({}x{})", output.width, output.height);
@@ -78,7 +78,7 @@ final class DepthMerge {
     }
 
     //? if <1.21.11 {
-    private static void mergeLegacy(RenderTarget output, RenderTarget main, RenderTarget terrain, RenderTarget entities) {
+    /*private static void mergeLegacy(RenderTarget output, RenderTarget main, RenderTarget terrain, RenderTarget entities) {
         try (var stack = org.lwjgl.system.MemoryStack.stackPush()) {
             var viewport = stack.mallocInt(4);
             var colorMask = stack.malloc(4);
@@ -119,19 +119,19 @@ final class DepthMerge {
                     com.mojang.blaze3d.shaders.Uniform.uploadInteger(location, i);
                 }
                 //? if >=1.21 {
-                /*var builder = CompatTesselator.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION);
+                var builder = CompatTesselator.begin(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION);
                 builder.addVertex(-1F, -1F, 0F);
                 builder.addVertex(3F, -1F, 0F);
                 builder.addVertex(-1F, 3F, 0F);
                 com.mojang.blaze3d.vertex.BufferUploader.draw(builder.buildOrThrow());
-                *///?} else {
-                var builder = Tesselator.getInstance().getBuilder();
-                builder.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION);
+                //?} else {
+                /^var builder = Tesselator.getInstance().getBuilder();
+                builder.begin(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION);
                 builder.vertex(-1F, -1F, 0F).endVertex();
                 builder.vertex(3F, -1F, 0F).endVertex();
                 builder.vertex(-1F, 3F, 0F).endVertex();
                 com.mojang.blaze3d.vertex.BufferUploader.draw(builder.end());
-                //?}
+                ^///?}
             } catch (java.io.IOException exception) {
                 throw new IllegalStateException("Could not load world depth merge shader", exception);
             } finally {
@@ -151,5 +151,5 @@ final class DepthMerge {
             }
         }
     }
-    //?}
+    *///?}
 }

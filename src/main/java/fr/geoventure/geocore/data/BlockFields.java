@@ -21,10 +21,10 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 //? if >=1.21.11 {
-/*import net.minecraft.resources.Identifier;
-*///?} else {
-import net.minecraft.resources.ResourceLocation;
-//?}
+import net.minecraft.resources.Identifier;
+//?} else {
+/*import net.minecraft.resources.ResourceLocation;
+*///?}
 
 /**
  * Fields a block entity declares once and Core keeps: saved with the block entity, sent to every player tracking it
@@ -224,10 +224,10 @@ public final class BlockFields {
         @Override
         public
         //? if >=1.21.11 {
-        /*Identifier
-        *///?} else {
-        ResourceLocation
-        //?}
+        Identifier
+        //?} else {
+        /*ResourceLocation
+        *///?}
         id() {
             return CODEC.id();
         }

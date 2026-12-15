@@ -108,3 +108,11 @@ loading window creates an OpenGL window that Vulkan cannot use: set `earlyWindow
 
 LGPL-3.0. See [`LICENSE`](LICENSE), [`LICENSE.LESSER`](LICENSE.LESSER) and
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+## Branche port-26.3 (NeoForge 26.3)
+
+Cette branche ajoute la cible `26.3-neoforge` à côté de `1.20.1-forge`. Elle part de `amont-1.0.8` (code en service) et reprend le portage 26.3 de Golem-Core v1.0.8 (`abaa8b4`).
+
+- Méthode : l'amont v1.0.8 a été figé une fois sur `1.20.1-forge`, puis une fois sur `26.3-neoforge` avec Stonecutter. L'écart entre ces deux états, renommé en `fr.geoventure.geocore`, a ensuite été fusionné à trois points dans cette branche.
+- Les identifiants `golem*` que GeoCore avait gardés (shaders, `GOLEM_SKY_UBO`, `golemprobe`) restent inchangés.
+- Le nœud actif est `26.3-neoforge`. Pour revenir à Forge 1.20.1, lancer `./gradlew "Set active project to 1.20.1-forge"`.
+- Construire : `./gradlew :26.3-neoforge:build` (Java 25). Tester : `./gradlew :26.3-neoforge:runGameTestServer`.

@@ -2,19 +2,19 @@ package fr.geoventure.geocore.render;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 
 //? if >=1.21.11 {
-/*import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.renderer.RenderPipelines;
 //? if <26.3 {
-import net.minecraft.client.renderer.rendertype.OutputTarget;
-//?}
+/*import net.minecraft.client.renderer.rendertype.OutputTarget;
+*///?}
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -22,13 +22,13 @@ import net.minecraft.resources.Identifier;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-*///?} else {
-import net.minecraft.client.renderer.RenderType;
+//?} else {
+/*import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.HashMap;
 import java.util.Map;
-//?}
+*///?}
 
 /**
  * HBM 1.12's screen-space heat distortion ({@code HbmShaderManager2.distort} + {@code heatDistortion()}): geometry
@@ -45,10 +45,10 @@ public final class ScreenDistortion {
     static final ScreenEffects.Layer LAYER = new ScreenEffects.Layer("golem_distortion_layer");
 
     //? if >=1.21.11 {
-    /*private static Identifier noise;
-    *///?} else {
-    private static ResourceLocation noise;
-    //?}
+    private static Identifier noise;
+    //?} else {
+    /*private static ResourceLocation noise;
+    *///?}
 
     private ScreenDistortion() {}
 
@@ -59,7 +59,7 @@ public final class ScreenDistortion {
      * {@code noise} is the texture the composite animates the offset with (1.12 bound {@code noise_2}).
      */
     //? if >=1.21.11 {
-    /*public static RenderType of(Identifier mask, Identifier noise) {
+    public static RenderType of(Identifier mask, Identifier noise) {
         ScreenDistortion.noise = noise;
         return BY_MASK.computeIfAbsent(mask, ScreenDistortion::create);
     }
@@ -67,15 +67,15 @@ public final class ScreenDistortion {
     private static final Map<Identifier, RenderType> BY_MASK = new HashMap<>();
 
     //? if <26.3 {
-    private static final OutputTarget OUTPUT = new OutputTarget("golem_distortion_layer", LAYER::drawTarget);
-    //?}
+    /*private static final OutputTarget OUTPUT = new OutputTarget("golem_distortion_layer", LAYER::drawTarget);
+    *///?}
 
-    private static final RenderPipeline PIPELINE = PipelineStates.blend(PipelineStates.depth(PipelineStates.vertices(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+    private static final RenderPipeline PIPELINE = PipelineStates.blend(PipelineStates.depth(PipelineStates.vertices(RenderPipeline.builder(fr.geoventure.geocore.render.PipelineStates.MATRICES_PROJECTION_SNIPPET)
             .withLocation(fr.geoventure.geocore.Ids.of("geocore", "pipeline/screen_distortion_layer"))
             .withVertexShader(fr.geoventure.geocore.Ids.of("geocore", "core/screen_layer"))
             .withFragmentShader(fr.geoventure.geocore.Ids.of("geocore", "core/screen_distortion_layer"))
-            .withSampler("Sampler0")
-            , DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS),
+            .withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.SAMPLER0)
+            , DefaultVertexFormat.ENTITY, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS),
             PipelineStates.Depth.LESS_OR_EQUAL, false), BlendFunction.ADDITIVE)
             .withCull(true)
             .build();
@@ -83,10 +83,10 @@ public final class ScreenDistortion {
     private static RenderType create(Identifier mask) {
         RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(PIPELINE).withTexture("Sampler0", mask);
         //? if >=26.3 {
-        /^return LAYER.register(RenderType.create("golem_distortion_layer", setup.createRenderSetup()));
-        ^///?} else {
-        return RenderType.create("golem_distortion_layer", setup.setOutputTarget(OUTPUT).createRenderSetup());
-        //?}
+        return LAYER.register(RenderType.create("golem_distortion_layer", setup.createRenderSetup()));
+        //?} else {
+        /*return RenderType.create("golem_distortion_layer", setup.setOutputTarget(OUTPUT).createRenderSetup());
+        *///?}
     }
 
     private static final RenderPipeline COMPOSITE = ScreenEffects.fullscreenPipeline("screen_distortion", 3, Optional.empty());
@@ -94,7 +94,7 @@ public final class ScreenDistortion {
 
     static void apply() {
         if (!LAYER.consumeUsed()) return;
-        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         if (scene == null || scene.width != main.width || scene.height != main.height) {
             if (scene != null) scene.destroyBuffers();
             scene = ScreenEffects.newTarget("golem_distortion_scene", main.width, main.height);
@@ -118,8 +118,8 @@ public final class ScreenDistortion {
         ScreenEffects.report("distortion", LAYER.target());
         LAYER.clear();
     }
-    *///?} else {
-    public static RenderType of(ResourceLocation mask, ResourceLocation noise) {
+    //?} else {
+    /*public static RenderType of(ResourceLocation mask, ResourceLocation noise) {
         ScreenDistortion.noise = noise;
         return BY_MASK.computeIfAbsent(mask, Factory::distortion);
     }
@@ -138,7 +138,7 @@ public final class ScreenDistortion {
             try {
                 // 1.20.1's apply() re-applies the program JSON's blend (none: opaque); put ONE / ONE back at the draw.
                 shader = ShaderLoader.load(Minecraft.getInstance().getResourceManager(), "geocore:screen_distortion_layer",
-                        DefaultVertexFormat.NEW_ENTITY, () -> {
+                        DefaultVertexFormat.ENTITY, () -> {
                             com.mojang.blaze3d.systems.RenderSystem.enableBlend();
                             com.mojang.blaze3d.systems.RenderSystem.blendFunc(
                                     com.mojang.blaze3d.platform.GlStateManager.SourceFactor.ONE,
@@ -155,10 +155,10 @@ public final class ScreenDistortion {
         private Factory() { super(null, null, null, 0, false, false, null, null); }
 
         private static final OutputStateShard OUTPUT = new OutputStateShard("golem_distortion_layer",
-                LAYER::bindForDraw, () -> Minecraft.getInstance().getMainRenderTarget().bindWrite(false));
+                LAYER::bindForDraw, () -> Minecraft.getInstance().gameRenderer.mainRenderTarget().bindWrite(false));
 
         static RenderType distortion(ResourceLocation mask) {
-            return ScreenEffects.skipEmpty(create("golem_distortion_layer", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, false,
+            return ScreenEffects.skipEmpty(create("golem_distortion_layer", DefaultVertexFormat.ENTITY, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, 256, false, false,
                     CompositeState.builder()
                             .setShaderState(new ShaderStateShard(ScreenDistortion::shader))
                             .setTextureState(new TextureStateShard(mask, false, false))
@@ -173,7 +173,7 @@ public final class ScreenDistortion {
 
     static void apply() {
         if (!LAYER.consumeUsed()) return;
-        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         try (ScreenEffects.SavedState ignored = new ScreenEffects.SavedState()) {
             if (scene == null || scene.width != main.width || scene.height != main.height) {
                 if (scene != null) scene.destroyBuffers();
@@ -195,5 +195,5 @@ public final class ScreenDistortion {
             LAYER.clear();
         }
     }
-    //?}
+    *///?}
 }

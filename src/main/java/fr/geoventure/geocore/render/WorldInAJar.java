@@ -13,12 +13,12 @@ import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
 import org.jspecify.annotations.Nullable;
 
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 //? if >=26.1 {
-/*import net.minecraft.world.level.CardinalLighting;
-*///?} else {
-import net.minecraft.core.Direction;
-//?}
+import net.minecraft.world.level.CardinalLighting;
+//?} else {
+/*import net.minecraft.core.Direction;
+*///?}
 
 /**
  * A scoop of the world held outside it: a cube of block states with its own lighting and biome
@@ -213,10 +213,10 @@ public final class WorldInAJar implements BlockAndTintGetter {
     @Override
     public LevelLightEngine getLightEngine() {
         //? if >=1.21.11 {
-        /*return LevelLightEngine.EMPTY;
-        *///?} else {
-        return null;
-        //?}
+        return LevelLightEngine.EMPTY;
+        //?} else {
+        /*return null;
+        *///?}
     }
 
     @Override
@@ -227,26 +227,26 @@ public final class WorldInAJar implements BlockAndTintGetter {
     }
 
     //? if >=1.21.11 {
-    /*@Override
+    @Override
     public int getMinY() {
         return 0;
     }
 
     //? if >=26.1 {
-    /^@Override
+    @Override
     public CardinalLighting cardinalLighting() {
         return CardinalLighting.DEFAULT;
     }
-    ^///?}
-    *///?} else {
-    @Override
+    //?}
+    //?} else {
+    /*@Override
     public int getMinBuildHeight() {
         return 0;
     }
-    //?}
+    *///?}
 
     //? if <26.1 {
-    @Override
+    /*@Override
     public float getShade(Direction direction, boolean shade) {
         if (!shade) return 1F;
         return switch (direction) {
@@ -256,5 +256,5 @@ public final class WorldInAJar implements BlockAndTintGetter {
             default -> 1F;
         };
     }
-    //?}
+    *///?}
 }

@@ -2,7 +2,7 @@ package fr.geoventure.geocore.kubejs;
 
 //? if kubejs {
 
-import com.google.gson.JsonArray;
+/*import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
-/**
+/^*
  * A field's JSON, between the neutral values of {@link RecipeFields} and the row: the field's own
  * {@link RecipeFields.Shape} when it states one, otherwise the kind's default shape, which is this node's vanilla
  * spelling (an ingredient is {@code "id"} / {@code "#tag"} from 1.21.2 and {@code {"item"}} / {@code {"tag"}} below; an
@@ -25,12 +25,12 @@ import org.jetbrains.annotations.Nullable;
  * input is {@code {"ingredient": <ingredient>, "count": n}}; a fluid is {@code {"fluid": id, "amount": mB}}.
  *
  * <p>No KubeJS types: every API line's adapter shares this.
- */
+ ^/
 final class FieldJson {
 
     private FieldJson() {}
 
-    /** One value (never a list) as the field's JSON. */
+    /^* One value (never a list) as the field's JSON. ^/
     static JsonElement write(Field field, Object value) {
         if (value instanceof JsonElement json) return json;
         if (field.shape() != null) return field.shape().write(value);
@@ -42,7 +42,7 @@ final class FieldJson {
         };
     }
 
-    /** The neutral value of one JSON element of the field (an element of a list field), or null when unknown. */
+    /^* The neutral value of one JSON element of the field (an element of a list field), or null when unknown. ^/
     @Nullable
     static Object read(Field field, JsonElement json) {
         try {
@@ -58,7 +58,7 @@ final class FieldJson {
         }
     }
 
-    /** The elements of a field's value: the array's items for a list field, else the value itself. */
+    /^* The elements of a field's value: the array's items for a list field, else the value itself. ^/
     static List<JsonElement> elements(Field field, JsonElement value) {
         if (field.isList() && value instanceof JsonArray array) {
             List<JsonElement> all = new ArrayList<>(array.size());
@@ -147,27 +147,27 @@ final class FieldJson {
 
     // This node's vanilla spellings
 
-    /** A one-item or one-tag ingredient as this node's vanilla {@code Ingredient} JSON. */
+    /^* A one-item or one-tag ingredient as this node's vanilla {@code Ingredient} JSON. ^/
     static JsonElement vanillaIngredient(ItemIn in) {
         //? if >=1.21.2 {
-        /*return new JsonPrimitive(in.tag() ? "#" + in.id() : in.id());
-        *///?} else {
-        JsonObject json = new JsonObject();
+        return new JsonPrimitive(in.tag() ? "#" + in.id() : in.id());
+        //?} else {
+        /^JsonObject json = new JsonObject();
         json.addProperty(in.tag() ? "tag" : "item", in.id());
         return json;
-        //?}
+        ^///?}
     }
 
-    /** An item stack as this node's vanilla {@code ItemStack} JSON. */
+    /^* An item stack as this node's vanilla {@code ItemStack} JSON. ^/
     static JsonObject vanillaStack(String id, int count) {
         JsonObject json = new JsonObject();
         //? if >=1.20.5 {
-        /*json.addProperty("id", id);
-        *///?} else {
-        json.addProperty("item", id);
-        //?}
+        json.addProperty("id", id);
+        //?} else {
+        /^json.addProperty("item", id);
+        ^///?}
         json.addProperty("count", count);
         return json;
     }
 }
-//?}
+*///?}

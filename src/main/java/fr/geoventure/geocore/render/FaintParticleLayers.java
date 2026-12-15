@@ -1,21 +1,21 @@
 package fr.geoventure.geocore.render;
 
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 //? if >=1.21.11 {
-/*import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-*///?} else {
-import com.mojang.blaze3d.platform.GlStateManager;
+//?} else {
+/*import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-//?}
+*///?}
 
 /**
  * The particle layers of {@link CompatParticle#keepFaintFragments()}: blended over the particle atlas, depth tested but
@@ -35,7 +35,7 @@ final class FaintParticleLayers {
     private FaintParticleLayers() {}
 
     //? if >=1.21.11 {
-    /*private static final RenderPipeline TRANSLUCENT_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(RenderPipeline.builder(VanillaPipelines.PARTICLE_SNIPPET)
+    private static final RenderPipeline TRANSLUCENT_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.blend(RenderPipeline.builder(VanillaPipelines.PARTICLE_SNIPPET)
             .withLocation("pipeline/golem_particle_faint")
             .withFragmentShader(fr.geoventure.geocore.Ids.parse("geocore:core/particle_faint")), BlendFunction.TRANSLUCENT),
             PipelineStates.Depth.LESS_OR_EQUAL, false)
@@ -58,8 +58,8 @@ final class FaintParticleLayers {
             CompatParticle.layer(ADDITIVE_PIPELINE);
     static final SingleQuadParticle.Layer FOGLESS_ADDITIVE =
             CompatParticle.layer(FOGLESS_ADDITIVE_PIPELINE);
-    *///?} else {
-    private static final String[] SHADERS = {"geocore:particle_faint", "geocore:particle_faint",
+    //?} else {
+    /*private static final String[] SHADERS = {"geocore:particle_faint", "geocore:particle_faint",
             "geocore:particle_fogless"};
     private static final ShaderInstance[] LOADED = new ShaderInstance[SHADERS.length];
     private static boolean reloadRegistered;
@@ -112,18 +112,18 @@ final class FaintParticleLayers {
     private static ParticleRenderType layer(int variant) {
         return new ParticleRenderType() {
             //? if >=1.21 {
-            /*@Override
+            @Override
             public com.mojang.blaze3d.vertex.BufferBuilder begin(com.mojang.blaze3d.vertex.Tesselator tesselator,
                     net.minecraft.client.renderer.texture.TextureManager textureManager) {
                 setup();
-                return tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+                return tesselator.begin(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, DefaultVertexFormat.PARTICLE);
             }
-            *///?} else {
-            @Override
+            //?} else {
+            /^@Override
             public void begin(com.mojang.blaze3d.vertex.BufferBuilder buffer,
                     net.minecraft.client.renderer.texture.TextureManager textureManager) {
                 setup();
-                buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+                buffer.begin(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, DefaultVertexFormat.PARTICLE);
             }
 
             @Override
@@ -133,7 +133,7 @@ final class FaintParticleLayers {
                 RenderSystem.depthMask(true);
                 RenderSystem.disableBlend();
             }
-            //?}
+            ^///?}
 
             private void setup() {
                 if (fr.geoventure.geocore.client.ShaderPacks.inUse()) {
@@ -155,5 +155,5 @@ final class FaintParticleLayers {
             }
         };
     }
-    //?}
+    *///?}
 }

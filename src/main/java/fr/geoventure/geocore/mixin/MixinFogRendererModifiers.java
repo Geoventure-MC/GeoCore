@@ -19,12 +19,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
  * the method. One RETURN/TAIL inject per method; nothing changes unless a {@link Fogs.Modifier} is active.
  */
 //? if >=26.1 {
-/*@Mixin(net.minecraft.client.renderer.fog.FogRenderer.class)
+@Mixin(net.minecraft.client.renderer.fog.FogRenderer.class)
 public abstract class MixinFogRendererModifiers {
 
     //? if fabric {
-    /^@Inject(method = "setupFog", at = @At("RETURN"), order = 900)
-    ^///?} else {
+    /*@Inject(method = "setupFog", at = @At("RETURN"), order = 900)
+    *///?} else {
     @Inject(method = "setupFog", at = @At("RETURN"))
     //?}
     // The render distance is taken by type: from 26.4 setupFog also takes a boss-fog flag.
@@ -38,7 +38,7 @@ public abstract class MixinFogRendererModifiers {
         Fogs.applyDistances(data, entity, renderDistanceInChunks * 16.0F);
     }
 }
-*///?} elif >=1.21.11 {
+//?} elif >=1.21.11 {
 /*@Mixin(net.minecraft.client.renderer.fog.FogRenderer.class)
 public abstract class MixinFogRendererModifiers {
 
@@ -64,7 +64,7 @@ public abstract class MixinFogRendererModifiers {
     }
 }
 *///?} else {
-@Mixin(net.minecraft.client.renderer.FogRenderer.class)
+/*@Mixin(net.minecraft.client.renderer.FogRenderer.class)
 public abstract class MixinFogRendererModifiers {
 
     @org.spongepowered.asm.mixin.Shadow private static float fogRed;
@@ -98,4 +98,4 @@ public abstract class MixinFogRendererModifiers {
         com.mojang.blaze3d.systems.RenderSystem.setShaderFogShape(com.mojang.blaze3d.shaders.FogShape.SPHERE);
     }
 }
-//?}
+*///?}

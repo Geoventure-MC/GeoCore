@@ -5,11 +5,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 //? if >=1.21.11 {
-/*import java.util.function.Supplier;
+import java.util.function.Supplier;
 import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.phys.Vec2;
 import org.jspecify.annotations.Nullable;
-*///?}
+//?}
 
 /**
  * Client-side position interpolation for a custom non-living entity, under 26.1's
@@ -25,7 +25,7 @@ public final class EntityInterpolation {
     public static final int DEFAULT_STEPS = 3;
 
     //? if >=26.3 {
-    /*private final Entity entity;
+    private final Entity entity;
     private final InterpolationHandler handler;
 
     public EntityInterpolation(Entity entity) {
@@ -37,7 +37,7 @@ public final class EntityInterpolation {
         this.handler = net.minecraft.world.entity.LinearInterpolationHandler.create(entity, steps);
     }
 
-    /^* The vanilla handler behind this one. ^/
+    /** The vanilla handler behind this one. */
     public InterpolationHandler handler() {
         return handler;
     }
@@ -70,11 +70,11 @@ public final class EntityInterpolation {
     public void interpolate() { handler.interpolate(); }
     public void cancel() { handler.cancel(); }
 
-    /^*
+    /**
      * The handler an entity's {@code createInterpolationHandler} returns. 26.3 asks for it in the entity constructor,
      * before the entity's own fields are set, so it reads {@code source} on each call. Vanilla's per-tick step is
      * ignored: the entity steps its interpolation from its own client tick, as before 26.3.
-     ^/
+     */
     public static InterpolationHandler forward(Supplier<@Nullable EntityInterpolation> source) {
         return new Forward(source);
     }
@@ -125,7 +125,7 @@ public final class EntityInterpolation {
             if (handler != null) handler.cancel();
         }
     }
-    *///?} elif >=1.21.11 {
+    //?} elif >=1.21.11 {
     /*/^* Raw target data and fields, including values retained after interpolation stops. ^/
     public static Object data(InterpolationHandler handler) {
         return handler.interpolationData;
@@ -180,7 +180,7 @@ public final class EntityInterpolation {
     public void interpolate() { handler.interpolate(); }
     public void cancel() { handler.cancel(); }
     *///?} else {
-    private final Entity entity;
+    /*private final Entity entity;
     private int interpolationSteps;
     private int steps;
     private Vec3 target = Vec3.ZERO;
@@ -230,7 +230,7 @@ public final class EntityInterpolation {
     }
 
     public void cancel() { steps = 0; }
-    //?}
+    *///?}
 
     /**
      * Nudges a vanilla entity's active yaw interpolation endpoint toward {@code targetYaw} without restarting its
@@ -241,20 +241,20 @@ public final class EntityInterpolation {
      */
     public static void pullYaw(Entity entity, double targetYaw) {
         //? if >=26.3 {
-        /*if (entity.getInterpolation() instanceof net.minecraft.world.entity.AbstractInterpolationHandler handler
+        if (entity.getInterpolation() instanceof net.minecraft.world.entity.AbstractInterpolationHandler handler
                 && handler.hasActiveInterpolation()) {
             var data = handler.interpolationData();
             data.addRotation((float) (Mth.wrapDegrees(targetYaw - data.yRot()) * 0.1D), 0F);
         }
-        *///?} elif >=1.21.11 {
+        //?} elif >=1.21.11 {
         /*var handler = entity.getInterpolation();
         if (!handler.hasActiveInterpolation()) return;
         var data = handler.interpolationData;
         data.yRot += (float) (Mth.wrapDegrees(targetYaw - data.yRot) * 0.1D);
         *///?} else {
-        if (entity instanceof LivingEntity living && living.lerpSteps > 0) {
+        /*if (entity instanceof LivingEntity living && living.lerpSteps > 0) {
             living.lerpYRot += Mth.wrapDegrees(targetYaw - living.lerpYRot) * 0.1D;
         }
-        //?}
+        *///?}
     }
 }

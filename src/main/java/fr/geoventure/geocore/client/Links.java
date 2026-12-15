@@ -13,14 +13,14 @@ public final class Links {
     public static void open(String url) {
         try {
             //? if >=1.21.11 {
-            /*//? if >=26.3 {
-            /^com.mojang.blaze3d.Blaze3D.openUri(java.net.URI.create(url));
-            ^///?} else {
-            net.minecraft.util.Util.getPlatform().openUri(url);
-            //?}
-            *///?} else {
-            net.minecraft.Util.getPlatform().openUri(url);
-            //?}
+            //? if >=26.3 {
+            com.mojang.blaze3d.Blaze3D.openUri(java.net.URI.create(url));
+            //?} else {
+            /*net.minecraft.util.Util.getPlatform().openUri(url);
+            *///?}
+            //?} else {
+            /*net.minecraft.Util.getPlatform().openUri(url);
+            *///?}
         } catch (Exception ignored) {
             // 1.7 swallowed every failure to reach a browser, and so does this.
         }

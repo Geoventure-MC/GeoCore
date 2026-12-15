@@ -44,16 +44,16 @@ public abstract class CompatChunkGenerator extends ChunkGenerator {
     protected abstract MapCodec<? extends ChunkGenerator> mapCodec();
 
     //? if >=1.20.5 {
-    /*@Override
+    @Override
     protected final MapCodec<? extends ChunkGenerator> codec() {
         return mapCodec();
     }
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     protected final com.mojang.serialization.Codec<? extends ChunkGenerator> codec() {
         return Dimensions.legacyCodec(mapCodec());
     }
-    //?}
+    *///?}
 
     @Override
     public ChunkGeneratorStructureState createState(HolderLookup<StructureSet> structureSets, RandomState randomState,
@@ -123,10 +123,10 @@ public abstract class CompatChunkGenerator extends ChunkGenerator {
      */
     protected static void set(ChunkAccess chunk, BlockPos.MutableBlockPos pos, BlockState state) {
         //? if >=1.21.11 {
-        /*chunk.setBlockState(pos, state);
-        *///?} else {
-        chunk.setBlockState(pos, state, false);
-        //?}
+        chunk.setBlockState(pos, state);
+        //?} else {
+        /*chunk.setBlockState(pos, state, false);
+        *///?}
         if (state.hasBlockEntity()) {
             net.minecraft.nbt.CompoundTag pending = new net.minecraft.nbt.CompoundTag();
             pending.putString("id", "DUMMY");
@@ -154,7 +154,7 @@ public abstract class CompatChunkGenerator extends ChunkGenerator {
         return CompletableFuture.completedFuture(chunk);
     }
     *///?} elif >=26.3 {
-    /*/^* 26.3 merged noise, surface and carvers into one terrain step; this runs them in their old order. ^/
+    /** 26.3 merged noise, surface and carvers into one terrain step; this runs them in their old order. */
     @Override
     public final CompletableFuture<ChunkAccess> buildTerrain(ChunkAccess chunk, Blender blender, RandomState randomState,
                                                              StructureManager structureManager, BiomeManager biomeManager,
@@ -167,7 +167,7 @@ public abstract class CompatChunkGenerator extends ChunkGenerator {
         }
         return CompletableFuture.completedFuture(chunk);
     }
-    *///?} elif >=1.20.5 {
+    //?} elif >=1.20.5 {
     /*@Override
     public final CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState,
                                                               StructureManager structureManager, ChunkAccess chunk) {
@@ -176,13 +176,13 @@ public abstract class CompatChunkGenerator extends ChunkGenerator {
     }
 
     *///?} else {
-    @Override
+    /*@Override
     public final CompletableFuture<ChunkAccess> fillFromNoise(java.util.concurrent.Executor executor, Blender blender,
             RandomState randomState, StructureManager structureManager, ChunkAccess chunk) {
         fill(chunk);
         return CompletableFuture.completedFuture(chunk);
     }
-    //?}
+    *///?}
 
     // 1.21.2 dropped the carving step (only air carvers remain); before it the method ran once per step.
     //? if >=26.3 {
@@ -193,21 +193,21 @@ public abstract class CompatChunkGenerator extends ChunkGenerator {
         carve(region, chunk);
     }
     *///?} else {
-    @Override
+    /*@Override
     public final void applyCarvers(WorldGenRegion region, long seed, RandomState randomState, BiomeManager biomeManager,
             StructureManager structureManager, ChunkAccess chunk,
             net.minecraft.world.level.levelgen.GenerationStep.Carving step) {
         if (step == net.minecraft.world.level.levelgen.GenerationStep.Carving.AIR) carve(region, chunk);
     }
-    //?}
+    *///?}
 
     //? if <26.3 {
-    @Override
+    /*@Override
     public final void buildSurface(WorldGenRegion region, StructureManager structureManager, RandomState randomState,
                                    ChunkAccess chunk) {
         surface(region, chunk);
     }
-    //?}
+    *///?}
 
     @Override
     public void spawnOriginalMobs(WorldGenRegion region) {}
@@ -217,11 +217,11 @@ public abstract class CompatChunkGenerator extends ChunkGenerator {
     public void addDebugScreenInfo(java.util.function.BiConsumer<String, String> facts, RandomState randomState, BlockPos pos,
                                    net.minecraft.world.level.levelgen.densityfunction.SamplerContext samplerContext) {}
     *///?} elif >=26.3 {
-    /*@Override
+    @Override
     public void addDebugScreenInfo(List<String> lines, RandomState randomState, BlockPos pos,
                                    net.minecraft.world.level.levelgen.densityfunction.SamplerContext samplerContext) {}
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     public void addDebugScreenInfo(List<String> lines, RandomState randomState, BlockPos pos) {}
-    //?}
+    *///?}
 }

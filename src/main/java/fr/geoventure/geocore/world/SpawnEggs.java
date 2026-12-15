@@ -27,12 +27,12 @@ public final class SpawnEggs {
         //? if >=26.4 {
         /*return new net.minecraft.world.item.SpawnEggItem(properties.spawns(type.get()));
         *///?} elif >=1.21.11 {
-        /*return new net.minecraft.world.item.SpawnEggItem(properties.spawnEgg(type.get()));
-        *///?} elif neoforge {
+        return new net.minecraft.world.item.SpawnEggItem(properties.spawnEgg(type.get()));
+        //?} elif neoforge {
         /*return new net.neoforged.neoforge.common.DeferredSpawnEggItem(type, primary, secondary, properties);
         *///?} elif forge {
-        return new net.minecraftforge.common.ForgeSpawnEggItem(type, primary, secondary, properties);
-        //?} else {
+        /*return new net.minecraftforge.common.ForgeSpawnEggItem(type, primary, secondary, properties);
+        *///?} else {
         /*return new net.minecraft.world.item.SpawnEggItem(type.get(), primary, secondary, properties);
         *///?}
     }
@@ -43,11 +43,11 @@ public final class SpawnEggs {
         //? if >=26.4 {
         /*return net.minecraft.world.item.component.TypedEntityData.getType(stack);
         *///?} elif >=26.1 {
-        /*return net.minecraft.world.item.SpawnEggItem.getType(stack);
-        *///?} elif >=1.20.5 {
+        return net.minecraft.world.item.SpawnEggItem.getType(stack);
+        //?} elif >=1.20.5 {
         /*return egg.getType(stack);
         *///?} else {
-        return egg.getType(stack.getTag());
-        //?}
+        /*return egg.getType(stack.getTag());
+        *///?}
     }
 }

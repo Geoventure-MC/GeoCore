@@ -5,7 +5,7 @@ package fr.geoventure.geocore.mixin;
 /*import com.llamalad7.mixinextras.sugar.Local;
 import fr.geoventure.geocore.client.DebugLines;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -33,7 +33,7 @@ public class MixinDebugScreenLines {
     //? if >=26.4 {
     /^@Inject(method = "extractRenderState", at = @At(value = "INVOKE",
             target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
-    private void geocore$appendLines(GuiGraphics graphics, CallbackInfo info,
+    private void geocore$appendLines(GuiGraphicsExtractor graphics, CallbackInfo info,
                                        @Local DebugScreenDisplayer displayer) {
         DebugLines.collectInto(line -> displayer.addToGroup(DebugGroups.MISC, line));
     }
@@ -44,10 +44,10 @@ public class MixinDebugScreenLines {
     /^@Inject(method = "renderLines", at = @At("TAIL"))
     ^///?}
     //? if >=26.3 {
-    /^private void geocore$appendLines(GuiGraphics graphics, List<String> lines, boolean left, int screenWidth,
+    /^private void geocore$appendLines(GuiGraphicsExtractor graphics, List<String> lines, boolean left, int screenWidth,
                                        CallbackInfo info) {
     ^///?} else {
-    private void geocore$appendLines(GuiGraphics graphics, List<String> lines, boolean left,
+    private void geocore$appendLines(GuiGraphicsExtractor graphics, List<String> lines, boolean left,
                                        CallbackInfo info) {
     //?}
         if (!left) return;

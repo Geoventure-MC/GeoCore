@@ -24,11 +24,11 @@ public final class FrameStart {
         /*net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) -> fire());
         *///?} elif forge {
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+        /*net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 (net.minecraftforge.event.TickEvent.RenderTickEvent event) -> {
                     if (event.phase == net.minecraftforge.event.TickEvent.Phase.START) fire();
                 });
-        //?}
+        *///?}
     }
 
     public static void fire() {

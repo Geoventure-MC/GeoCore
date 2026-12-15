@@ -172,7 +172,7 @@ final class HarnessCommands {
         });
 
         handlers.put("clear_chat", (mc, req) -> {
-            mc.gui.getChat().clearMessages(true);
+            mc.gui.hud.getChat().clearMessages(true);
             return null;
         });
 
@@ -184,8 +184,8 @@ final class HarnessCommands {
             String contains = Json.str(req, "contains", "none");
             return (HarnessServer.Pending) m -> {
                 boolean none = contains.equalsIgnoreCase("none");
-                if (none ? m.screen == null : m.screen != null && (m.screen.getClass().getName().contains(contains)
-                        || m.screen.getTitle().getString().contains(contains))) {
+                if (none ? m.gui.screen() == null : m.gui.screen() != null && (m.gui.screen().getClass().getName().contains(contains)
+                        || m.gui.screen().getTitle().getString().contains(contains))) {
                     return HarnessQueries.screen(m);
                 }
                 return null;
@@ -203,7 +203,7 @@ final class HarnessCommands {
             HarnessCamera.stop();
             HarnessWorld.leave(mc);
             long start = Harness.tick();
-            return (HarnessServer.Pending) m -> m.level == null && m.getOverlay() == null
+            return (HarnessServer.Pending) m -> m.level == null && m.gui.overlay() == null
                     && Harness.tick() > start + 2 ? Json.ok() : null;
         });
         handlers.put("join_world", (mc, req) -> {
@@ -343,8 +343,8 @@ final class HarnessCommands {
                 previous = String.valueOf(mc.options.guiScale().get());
                 mc.options.guiScale().set(Integer.parseInt(value));
                 //? if <1.21.11 {
-                mc.resizeDisplay();
-                //?}
+                /*mc.resizeDisplay();
+                *///?}
                 break;
             case "render_distance":
                 previous = String.valueOf(mc.options.renderDistance().get());
@@ -366,16 +366,16 @@ final class HarnessCommands {
             case "paused":
                 previous = String.valueOf(mc.isPaused());
                 if (Boolean.parseBoolean(value)) mc.pauseGame(true);
-                else mc.setScreen(null);
+                else mc.gui.setScreen(null);
                 break;
             case "hide_gui":
                 //? if >=26.2 {
-                /*previous = String.valueOf(mc.gui.hud.isHidden());
+                previous = String.valueOf(mc.gui.hud.isHidden());
                 if (mc.gui.hud.isHidden() != Boolean.parseBoolean(value)) mc.gui.hud.toggle();
-                *///?} else {
-                previous = String.valueOf(mc.options.hideGui);
+                //?} else {
+                /*previous = String.valueOf(mc.options.hideGui);
                 mc.options.hideGui = Boolean.parseBoolean(value);
-                //?}
+                *///?}
                 break;
             case "sound_capture":
                 // HarnessSounds: un-mute the sound categories (master stays 0) so every started sound is logged
@@ -393,26 +393,26 @@ final class HarnessCommands {
             case "inactivity_fps":
                 // harness input never counts as activity, so "afk" caps a measured client at 30 fps after a minute
                 //? if >=1.21.11 {
-                /*previous = mc.options.inactivityFpsLimit().get().name().toLowerCase(java.util.Locale.ROOT);
+                previous = mc.options.inactivityFpsLimit().get().name().toLowerCase(java.util.Locale.ROOT);
                 mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.valueOf(
                         value.toUpperCase(java.util.Locale.ROOT)));
-                *///?} else {
-                previous = "none";
-                //?}
+                //?} else {
+                /*previous = "none";
+                *///?}
                 break;
             case "fabulous":
                 // the split translucency targets ("Improved Transparency" on 26.1, Fabulous graphics before); off = Fancy
                 //? if >=1.21.11 {
-                /*previous = String.valueOf(mc.options.improvedTransparency().get());
+                previous = String.valueOf(mc.options.improvedTransparency().get());
                 mc.options.improvedTransparency().set(Boolean.parseBoolean(value));
-                *///?} else {
-                previous = String.valueOf(mc.options.graphicsMode().get() == net.minecraft.client.GraphicsStatus.FABULOUS);
+                //?} else {
+                /*previous = String.valueOf(mc.options.graphicsMode().get() == net.minecraft.client.GraphicsStatus.FABULOUS);
                 mc.options.graphicsMode().set(Boolean.parseBoolean(value)
                         ? net.minecraft.client.GraphicsStatus.FABULOUS : net.minecraft.client.GraphicsStatus.FANCY);
                 // the option's own callback returns early on a GPU-warnlist warning, leaving Fabulous render types
                 // without their targets (a crash on the next frame); rebuild the transparency targets either way
                 mc.levelRenderer.allChanged();
-                //?}
+                *///?}
                 break;
             case "clouds":
                 // fancy, fast or off (the bundled options.txt turns clouds off)

@@ -1,17 +1,17 @@
 package fr.geoventure.geocore.dejson;
 
 //? if >=1.21.11 {
-/*import com.google.gson.JsonObject;
+import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 //? if >=26.1 {
-/^import net.minecraft.client.renderer.block.model.BlockStateModelDispatcher;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher;
 import net.minecraft.client.resources.model.cuboid.CuboidModel;
-^///?} else {
-import net.minecraft.client.renderer.block.model.BlockModel;
+//?} else {
+/*import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.block.model.BlockModelDefinition;
-//?}
+*///?}
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/^*
+/**
  * The generated JSON through the game's own parsers, on the era whose model system was rewritten.
  *
  * <p>Nothing here asserts a string. A generated model is only correct if
@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * parent and slots that were asked for, and a generated blockstate is only correct if the game's blockstate
  * dispatcher ({@code BlockStateModelDispatcher}, 1.21.11's {@code BlockModelDefinition}) maps every state of a real
  * block. Both are the same code paths the client takes at reload, minus the bake.
- ^/
+ */
 class GeneratedAssetsParseTest {
 
     @BeforeAll
@@ -126,22 +126,22 @@ class GeneratedAssetsParseTest {
                 BlockStates.unknownProperties(Blocks.OAK_LOG, Variants.uniform("lid", "none")));
     }
 
-    /^*
+    /**
      * The declaration-level matcher and the game's own instantiation must agree state for state.
      * If they ever disagree, every check built on {@link Dispatch#covers} is measuring nothing.
-     ^/
+     */
     private static void assertCoversEveryState(Block block, Dispatch dispatch) {
         // NeoForge 26.4 creates its client registries when this codec first loads, which its test environment refuses.
         //? if neoforge && >=26.4 {
-        /^org.junit.jupiter.api.Assumptions.assumeTrue(false, "client blockstate codec unavailable in NeoForge 26.4 unit tests");
-        ^///?}
+        /*org.junit.jupiter.api.Assumptions.assumeTrue(false, "client blockstate codec unavailable in NeoForge 26.4 unit tests");
+        *///?}
         JsonObject json = dispatch.toJson("hbm:block/example");
         //? if >=26.1 {
-        /^BlockStateModelDispatcher parsed = BlockStateModelDispatcher.CODEC
+        BlockStateModelDispatcher parsed = BlockStateModelDispatcher.CODEC
                 .parse(JsonOps.INSTANCE, json).getOrThrow();
-        ^///?} else {
-        BlockModelDefinition parsed = BlockModelDefinition.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
-        //?}
+        //?} else {
+        /*BlockModelDefinition parsed = BlockModelDefinition.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
+        *///?}
         Map<BlockState, BlockStateModel.UnbakedRoot> roots =
                 parsed.instantiate(block.getStateDefinition(), () -> "test");
 
@@ -154,17 +154,17 @@ class GeneratedAssetsParseTest {
         assertEquals(block.getStateDefinition().getPossibleStates().size(), roots.size());
     }
 
-    private record Parsed(Object parent, net.minecraft.client.renderer.block.model.TextureSlots.Data textureSlots) {}
+    private record Parsed(Object parent, net.minecraft.client.resources.model.sprite.TextureSlots.Data textureSlots) {}
 
     private static Parsed parse(JsonObject json) {
         //? if >=26.1 {
-        /^CuboidModel model = CuboidModel.fromStream(new StringReader(json.toString()));
+        CuboidModel model = CuboidModel.fromStream(new StringReader(json.toString()));
         assertSame(CuboidModel.class, model.getClass());
-        ^///?} else {
-        BlockModel model = BlockModel.fromStream(new StringReader(json.toString()));
+        //?} else {
+        /*BlockModel model = BlockModel.fromStream(new StringReader(json.toString()));
         assertSame(BlockModel.class, model.getClass());
-        //?}
+        *///?}
         return new Parsed(model.parent(), model.textureSlots());
     }
 }
-*///?}
+//?}

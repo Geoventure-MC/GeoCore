@@ -4,9 +4,9 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 //? if <26.2 {
-import com.mojang.blaze3d.vertex.Tesselator;
-//?}
-import com.mojang.blaze3d.vertex.VertexFormat;
+/*import com.mojang.blaze3d.vertex.Tesselator;
+*///?}
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import fr.geoventure.geocore.GeoCore;
 import fr.geoventure.geocore.client.ClientResourceReloads;
 import fr.geoventure.geocore.harness.HarnessQueryRegistry;
@@ -40,10 +40,10 @@ public final class ScreenEffects {
         HarnessQueryRegistry.register("golem_screen_effects", (mc, params) -> query());
         ClientResourceReloads.register("geocore", "screen_effects", () -> {
             //? if <1.21.11 {
-            Programs.reset();
+            /*Programs.reset();
             Bloom.resetShaders();
             ScreenDistortion.resetShaders();
-            //?}
+            *///?}
         });
     }
 
@@ -53,9 +53,9 @@ public final class ScreenEffects {
      */
     public static void afterHand() {
         //? if >=26.3 {
-        /*Bloom.LAYER.flush();
+        Bloom.LAYER.flush();
         ScreenDistortion.LAYER.flush();
-        *///?}
+        //?}
         Bloom.apply();
         ScreenDistortion.apply();
     }
@@ -106,47 +106,47 @@ public final class ScreenEffects {
     }
 
     //? if >=26.3 {
-    /*private static final java.util.Map<net.minecraft.client.renderer.rendertype.RenderType, Layer> LAYER_TYPES =
+    private static final java.util.Map<net.minecraft.client.renderer.rendertype.RenderType, Layer> LAYER_TYPES =
             new java.util.concurrent.ConcurrentHashMap<>();
 
-    /^* The layer {@code type} draws into, or null for a type vanilla draws itself. ^/
+    /** The layer {@code type} draws into, or null for a type vanilla draws itself. */
     static @org.jspecify.annotations.Nullable Layer layerOf(net.minecraft.client.renderer.rendertype.RenderType type) {
         return LAYER_TYPES.get(type);
     }
-    *///?}
+    //?}
 
     /** A full-size colour layer that depth-tests against the main target's depth, as 1.12's shared attachment did. */
     static final class Layer {
         private final String label;
         private boolean used;
         //? if >=1.21.11 {
-        /*private SharedDepthTarget target;
-        *///?} else {
-        private com.mojang.blaze3d.pipeline.TextureTarget target;
-        //?}
+        private SharedDepthTarget target;
+        //?} else {
+        /*private com.mojang.blaze3d.pipeline.TextureTarget target;
+        *///?}
 
         Layer(String label) {
             this.label = label;
         }
 
         //? if >=26.3 {
-        /*private final java.util.List<Runnable> deferred = new java.util.ArrayList<>();
+        private final java.util.List<Runnable> deferred = new java.util.ArrayList<>();
 
-        /^* {@code type} draws into this layer; vanilla's own submissions of it are drawn at {@link #flush}. ^/
+        /** {@code type} draws into this layer; vanilla's own submissions of it are drawn at {@link #flush}. */
         net.minecraft.client.renderer.rendertype.RenderType register(net.minecraft.client.renderer.rendertype.RenderType type) {
             Passes.layer(type, this::drawTarget);
             LAYER_TYPES.put(type, this);
             return type;
         }
 
-        /^*
+        /**
          * 26.3 draws every render type into the pass vanilla opened, so geometry for this layer is kept with its pose,
          * view and projection and drawn into the layer after the hand, where 26.1 had drawn it during the hand pass.
-         ^/
+         */
         void defer(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.rendertype.RenderType type,
                    SubmitSink.CustomGeometry geometry) {
             com.mojang.blaze3d.vertex.PoseStack copy = Poses.copyOf(pose.last());
-            org.joml.Matrix4f modelView = RenderSystem.getModelViewMatrix();
+            org.joml.Matrix4f modelView = RenderSystem.getModelViewMatrixCopy();
             var projection = RenderSystem.getProjectionMatrixBuffer();
             var projectionType = RenderSystem.getProjectionType();
             deferred.add(() -> {
@@ -172,7 +172,7 @@ public final class ScreenEffects {
                 RenderSystem.restoreProjectionMatrix();
             }
         }
-        *///?}
+        //?}
 
         /** Whether geometry was drawn into this layer since the last call; resets the flag. */
         boolean consumeUsed() {
@@ -186,14 +186,14 @@ public final class ScreenEffects {
         }
 
         //? if >=1.21.11 {
-        /*/^* The target a render type draws into this frame; marks the layer used. ^/
+        /** The target a render type draws into this frame; marks the layer used. */
         RenderTarget drawTarget() {
             used = true;
             return ensure();
         }
 
         private RenderTarget ensure() {
-            RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+            RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
             if (target == null || target.width != main.width || target.height != main.height) {
                 if (target != null) target.destroyBuffers();
                 target = new SharedDepthTarget(label, main.width, main.height);
@@ -204,14 +204,14 @@ public final class ScreenEffects {
 
         void clear() {
             if (target != null) {
-                RenderSystem.getDevice().createCommandEncoder().clearColorTexture(target.getColorTexture(), 0);
+                RenderSystem.getDevice().createCommandEncoder().clearColorTexture(target.getColorTexture(), new org.joml.Vector4f());
             }
         }
-        *///?} else {
-        /** Binds the layer (with the main depth attached) for a render type's draw; marks the layer used. */
+        //?} else {
+        /*/^* Binds the layer (with the main depth attached) for a render type's draw; marks the layer used. ^/
         void bindForDraw() {
             used = true;
-            RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+            RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
             ensure(main);
             com.mojang.blaze3d.platform.GlStateManager._glBindFramebuffer(org.lwjgl.opengl.GL30.GL_FRAMEBUFFER, target.frameBufferId);
             // The main depth texture is replaced on resize; attaching it every draw keeps the layer complete.
@@ -230,45 +230,45 @@ public final class ScreenEffects {
         void clear() {
             if (target != null) clearColor(target);
         }
-        //?}
+        *///?}
     }
 
     //? if >=1.21.11 {
-    /*/^*
+    /**
      * A layer target whose depth attachment is the main target's. {@code RenderType.draw} attaches
      * {@code getDepthTextureView()} of its output target, so this is all it takes for the layer to be tested
      * against the hand's depth. Its own depth texture is allocated by the superclass and never used.
-     ^/
+     */
     private static final class SharedDepthTarget extends com.mojang.blaze3d.pipeline.TextureTarget {
         SharedDepthTarget(String label, int width, int height) {
             //? if >=26.3 {
-            /^super(label, width, height, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM, com.mojang.blaze3d.GpuFormat.D32_FLOAT);
-            ^///?} elif >=26.2 {
-            /^super(label, width, height, true, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM);
-            ^///?} else {
-            super(label, width, height, true);
-            //?}
+            super(label, width, height, com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM, com.mojang.renderpearl.api.GpuFormat.D32_FLOAT);
+            //?} elif >=26.2 {
+            /*super(label, width, height, true, com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM);
+            *///?} else {
+            /*super(label, width, height, true);
+            *///?}
         }
 
         @Override
-        public com.mojang.blaze3d.textures.GpuTextureView getDepthTextureView() {
-            return Minecraft.getInstance().getMainRenderTarget().getDepthTextureView();
+        public com.mojang.renderpearl.api.textures.GpuTextureView getDepthTextureView() {
+            return Minecraft.getInstance().gameRenderer.mainRenderTarget().getDepthTextureView();
         }
     }
 
-    /^* A plain colour target for a chain pass. ^/
+    /** A plain colour target for a chain pass. */
     static com.mojang.blaze3d.pipeline.TextureTarget newTarget(String label, int width, int height) {
         com.mojang.blaze3d.pipeline.TextureTarget target =
                 Passes.target(label, Math.max(1, width), Math.max(1, height), false);
-        RenderSystem.getDevice().createCommandEncoder().clearColorTexture(target.getColorTexture(), 0);
+        RenderSystem.getDevice().createCommandEncoder().clearColorTexture(target.getColorTexture(), new org.joml.Vector4f());
         return target;
     }
 
-    /^* A fullscreen pass: {@code pipeline} draws the screen triangle into {@code output}. ^/
-    static void fullscreen(String label, com.mojang.blaze3d.pipeline.RenderPipeline pipeline,
-                           com.mojang.blaze3d.textures.GpuTextureView output, float time,
-                           java.util.function.Consumer<com.mojang.blaze3d.systems.RenderPass> samplers) {
-        var builder = CompatTesselator.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION);
+    /** A fullscreen pass: {@code pipeline} draws the screen triangle into {@code output}. */
+    static void fullscreen(String label, com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline,
+                           com.mojang.renderpearl.api.textures.GpuTextureView output, float time,
+                           java.util.function.Consumer<com.mojang.renderpearl.api.commands.RenderPass> samplers) {
+        var builder = CompatTesselator.begin(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION);
         builder.addVertex(-1F, -1F, time);
         builder.addVertex(3F, -1F, time);
         builder.addVertex(-1F, 3F, time);
@@ -284,26 +284,26 @@ public final class ScreenEffects {
         }
     }
 
-    /^* A fullscreen pipeline: no depth, colour written without alpha (1.12's colorMask(true, true, true, false)). ^/
-    static com.mojang.blaze3d.pipeline.RenderPipeline fullscreenPipeline(String fragment, int samplers,
-            java.util.Optional<com.mojang.blaze3d.pipeline.BlendFunction> blend) {
-        var builder = com.mojang.blaze3d.pipeline.RenderPipeline.builder()
+    /** A fullscreen pipeline: no depth, colour written without alpha (1.12's colorMask(true, true, true, false)). */
+    static com.mojang.renderpearl.api.pipeline.RenderPipeline fullscreenPipeline(String fragment, int samplers,
+            java.util.Optional<com.mojang.renderpearl.api.pipeline.BlendFunction> blend) {
+        var builder = com.mojang.renderpearl.api.pipeline.RenderPipeline.builder()
                 .withLocation(fr.geoventure.geocore.Ids.of("geocore", "pipeline/" + fragment + (blend.isPresent() ? "_add" : "")))
                 .withVertexShader(fr.geoventure.geocore.Ids.of("geocore", "core/screen_fullscreen"))
                 .withFragmentShader(fr.geoventure.geocore.Ids.of("geocore", "core/" + fragment));
-        for (int i = 0; i < samplers; i++) builder.withSampler("Sampler" + i);
-        PipelineStates.vertices(builder, DefaultVertexFormat.POSITION, VertexFormat.Mode.TRIANGLES);
+        for (int i = 0; i < samplers; i++) builder.withBindGroupLayout(fr.geoventure.geocore.render.PipelineStates.sampler("Sampler" + i));
+        PipelineStates.vertices(builder, DefaultVertexFormat.POSITION, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES);
         PipelineStates.noDepth(builder);
         return PipelineStates.color(builder, blend.orElse(null), true, false)
                 .withCull(false)
                 .build();
     }
 
-    static com.mojang.blaze3d.textures.GpuSampler linearClamp() {
-        return RenderSystem.getSamplerCache().getClampToEdge(com.mojang.blaze3d.textures.FilterMode.LINEAR);
+    static com.mojang.renderpearl.api.textures.GpuSampler linearClamp() {
+        return RenderSystem.getSamplerCache().getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.LINEAR);
     }
-    *///?} else {
-    /** A plain colour target for a chain pass, filtered as given. */
+    //?} else {
+    /*/^* A plain colour target for a chain pass, filtered as given. ^/
     static com.mojang.blaze3d.pipeline.TextureTarget newTarget(int width, int height, int filter) {
         com.mojang.blaze3d.pipeline.TextureTarget target = new com.mojang.blaze3d.pipeline.TextureTarget(
                 Math.max(1, width), Math.max(1, height), false, Minecraft.ON_OSX);
@@ -312,23 +312,23 @@ public final class ScreenEffects {
         return target;
     }
 
-    /**
+    /^*
      * {@code type} as a layer render type. 1.20.1's {@code RenderType.end} sets the state up (which binds the layer
      * and marks it used) for any batch that was begun, even one with no vertices; 1.21 discards an empty batch first,
      * and 26.1 never draws one. A fully clipped blade (the spent crucible) submits exactly such a batch, so on 1.20.1
      * the whole bloom chain ran every frame over an empty layer. The empty batch is discarded here as 1.21 does.
-     */
+     ^/
     static net.minecraft.client.renderer.RenderType skipEmpty(net.minecraft.client.renderer.RenderType type,
                                                             boolean sortOnUpload) {
         //? if >=1.21 {
-        /*return type;
-        *///?} else {
-        return new SkipEmpty(type, sortOnUpload);
-        //?}
+        return type;
+        //?} else {
+        /^return new SkipEmpty(type, sortOnUpload);
+        ^///?}
     }
 
     //? if <1.21 {
-    private static final class SkipEmpty extends net.minecraft.client.renderer.RenderType {
+    /^private static final class SkipEmpty extends net.minecraft.client.renderer.RenderType {
         SkipEmpty(net.minecraft.client.renderer.RenderType type, boolean sortOnUpload) {
             super(type.toString(), type.format(), type.mode(), type.bufferSize(), type.affectsCrumbling(), sortOnUpload,
                     type::setupRenderState, type::clearRenderState);
@@ -343,9 +343,9 @@ public final class ScreenEffects {
             super.end(buffer, sorting);
         }
     }
-    //?}
+    ^///?}
 
-    /** Clears a target's colour to transparent black, leaving the bound framebuffer and clear colour as they were. */
+    /^* Clears a target's colour to transparent black, leaving the bound framebuffer and clear colour as they were. ^/
     static void clearColor(RenderTarget target) {
         int drawTarget = org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL30.GL_DRAW_FRAMEBUFFER_BINDING);
         float[] clear = new float[4];
@@ -357,7 +357,7 @@ public final class ScreenEffects {
         com.mojang.blaze3d.platform.GlStateManager._glBindFramebuffer(org.lwjgl.opengl.GL30.GL_FRAMEBUFFER, drawTarget);
     }
 
-    /** The legacy fullscreen programs, loaded on first use and dropped on resource reload. */
+    /^* The legacy fullscreen programs, loaded on first use and dropped on resource reload. ^/
     static final class Programs {
         private static final java.util.Map<String, net.minecraft.client.renderer.ShaderInstance> LOADED = new java.util.HashMap<>();
 
@@ -380,11 +380,11 @@ public final class ScreenEffects {
         }
     }
 
-    /**
+    /^*
      * The GL state a run of fullscreen passes changes, saved once and put back afterwards. The passes bind their
      * program directly (like {@code DepthMerge}) instead of through {@code ShaderInstance.apply()}, so vanilla's
      * shader and blend caches are left alone.
-     */
+     ^/
     static final class SavedState implements AutoCloseable {
         private final int program;
         private final int activeTexture;
@@ -440,7 +440,7 @@ public final class ScreenEffects {
                 RenderSystem.bindTexture(textures[i]);
             }
             RenderSystem.activeTexture(activeTexture);
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+            Minecraft.getInstance().gameRenderer.mainRenderTarget().bindWrite(false);
             RenderSystem.viewport(viewport[0], viewport[1], viewport[2], viewport[3]);
             RenderSystem.colorMask(colorMask[0], colorMask[1], colorMask[2], colorMask[3]);
             RenderSystem.blendFuncSeparate(blendFunc[0], blendFunc[1], blendFunc[2], blendFunc[3]);
@@ -452,10 +452,10 @@ public final class ScreenEffects {
         }
     }
 
-    /**
+    /^*
      * A fullscreen pass into {@code output} ({@code additive}: ONE / ONE, otherwise unblended), sampling
      * {@code textures} as Sampler0.. in order. Run inside a {@link SavedState}.
-     */
+     ^/
     static void fullscreen(String program, RenderTarget output, boolean additive, float time, int... textures) {
         net.minecraft.client.renderer.ShaderInstance shader = Programs.get(program);
         output.bindWrite(true);
@@ -475,19 +475,19 @@ public final class ScreenEffects {
         }
         RenderSystem.activeTexture(org.lwjgl.opengl.GL13.GL_TEXTURE0);
         //? if >=1.21 {
-        /*var builder = CompatTesselator.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION);
+        var builder = CompatTesselator.begin(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION);
         builder.addVertex(-1F, -1F, time);
         builder.addVertex(3F, -1F, time);
         builder.addVertex(-1F, 3F, time);
         com.mojang.blaze3d.vertex.BufferUploader.draw(builder.buildOrThrow());
-        *///?} else {
-        var builder = Tesselator.getInstance().getBuilder();
-        builder.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION);
+        //?} else {
+        /^var builder = Tesselator.getInstance().getBuilder();
+        builder.begin(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION);
         builder.vertex(-1F, -1F, time).endVertex();
         builder.vertex(3F, -1F, time).endVertex();
         builder.vertex(-1F, 3F, time).endVertex();
         com.mojang.blaze3d.vertex.BufferUploader.draw(builder.end());
-        //?}
+        ^///?}
     }
-    //?}
+    *///?}
 }

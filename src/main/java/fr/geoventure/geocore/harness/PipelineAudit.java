@@ -1,15 +1,15 @@
 package fr.geoventure.geocore.harness;
 
 //? if >=1.21.11 {
-/*import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import fr.geoventure.geocore.GeoCore;
 import fr.geoventure.geocore.client.ClientTicks;
 import fr.geoventure.geocore.platform.Platform;
 import net.minecraft.client.Minecraft;
 //? if >=26.4 {
-/^import net.minecraft.client.renderer.RenderPassLayouts;
-^///?}
+/*import net.minecraft.client.renderer.RenderPassLayouts;
+*///?}
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -24,10 +24,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/^*
+/**
  * Development: {@code -Dgolem.pipelineAudit=true} compiles every static pipeline of Core's render classes once a
  * world is loaded (shaders are reloaded by then) and logs each the device rejects, so an error shows without drawing.
- ^/
+ */
 final class PipelineAudit {
 
     private static boolean done;
@@ -44,14 +44,14 @@ final class PipelineAudit {
             int failed = 0;
             for (RenderPipeline pipeline : pipelines) {
                 //? if >=26.4 {
-                /^boolean valid = RenderSystem.getCompiledPipelineNullable(pipeline, RenderPassLayouts.COLOR_DEPTH.subpass(0)) != null
+                /*boolean valid = RenderSystem.getCompiledPipelineNullable(pipeline, RenderPassLayouts.COLOR_DEPTH.subpass(0)) != null
                         && (pipeline.getDepthStencilState() != null
                         || RenderSystem.getCompiledPipelineNullable(pipeline, RenderPassLayouts.COLOR_ONLY.subpass(0)) != null);
-                ^///?} elif >=26.3 {
-                /^boolean valid = RenderSystem.getCompiledPipelineNullable(pipeline) != null;
-                ^///?} else {
-                boolean valid = RenderSystem.getDevice().precompilePipeline(pipeline).isValid();
-                //?}
+                *///?} elif >=26.3 {
+                boolean valid = RenderSystem.getCompiledPipelineNullable(pipeline) != null;
+                //?} else {
+                /*boolean valid = RenderSystem.getDevice().precompilePipeline(pipeline).isValid();
+                *///?}
                 if (!valid) {
                     failed++;
                     GeoCore.LOG.error("[pipeline audit] {} failed to compile", pipeline.getLocation());
@@ -96,10 +96,10 @@ final class PipelineAudit {
         }
     }
 }
-*///?} else {
-final class PipelineAudit {
+//?} else {
+/*final class PipelineAudit {
     private PipelineAudit() {}
 
     static void installIfRequested() {}
 }
-//?}
+*///?}

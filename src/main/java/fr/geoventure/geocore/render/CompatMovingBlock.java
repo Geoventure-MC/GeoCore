@@ -7,9 +7,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 //? if >=1.21.11 {
-/*import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
-*///?}
+//?}
 
 /**
  * A block in flight (a falling block, a thrown chunk of a structure), drawn with the world lighting
@@ -23,12 +23,12 @@ import net.minecraft.client.renderer.block.MovingBlockRenderState;
 public final class CompatMovingBlock {
 
     //? if >=1.21.11 {
-    /*final MovingBlockRenderState delegate = new MovingBlockRenderState();
-    *///?} else {
-    @Nullable Level level;
+    final MovingBlockRenderState delegate = new MovingBlockRenderState();
+    //?} else {
+    /*@Nullable Level level;
     @Nullable BlockPos pos;
     @Nullable BlockPos seedPos;
-    //?}
+    *///?}
 
     private @Nullable BlockState state;
 
@@ -50,22 +50,22 @@ public final class CompatMovingBlock {
     public void extract(Level level, BlockState block, BlockPos pos, BlockPos seedPos) {
         this.state = block;
         //? if >=1.21.11 {
-        /*delegate.blockState = block;
+        delegate.blockState = block;
         delegate.blockPos = pos;
         delegate.randomSeedPos = seedPos;
         if (level instanceof ClientLevel clientLevel) {
             delegate.biome = clientLevel.getBiome(pos);
             //? if >=26.1 {
-            /^delegate.cardinalLighting = clientLevel.cardinalLighting();
+            delegate.cardinalLighting = clientLevel.cardinalLighting();
             delegate.lightEngine = clientLevel.getLightEngine();
-            ^///?} else {
-            delegate.level = clientLevel;
-            //?}
+            //?} else {
+            /*delegate.level = clientLevel;
+            *///?}
         }
-        *///?} else {
-        this.level = level;
+        //?} else {
+        /*this.level = level;
         this.pos = pos;
         this.seedPos = seedPos;
-        //?}
+        *///?}
     }
 }
