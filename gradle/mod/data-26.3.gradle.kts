@@ -12,7 +12,12 @@ import groovy.json.JsonSlurper
 //                  entity predicate ("player": {...}) becomes the minecraft:entity_properties condition it now must be,
 //                  its predicate keyed by sub-predicate type ("type" -> "minecraft:entity_type", "type_specific":
 //                  {"type": "minecraft:player", ...} -> "minecraft:type_specific/player": {...}).
-//   loot tables    a minecraft:tag entry's "name" becomes "items": "#<tag>".
+//   loot tables    "conditions" lists become one "condition" (all_of), "functions" lists the "modifier" list, the
+//                  "condition" / "function" dispatch key becomes "type" (26.3 ignores the old keys without a word: a
+//                  silk-touch alternative would always match), block_state_property becomes match_block {blocks, state},
+//                  value_check {value, range} becomes int_value_check {value, test},
+//                  entity_properties predicates are keyed by sub-predicate,
+//                  a minecraft:tag entry's "name" becomes "items": "#<tag>".
 //   recipes        a recipe naming another mod's content (an id outside minecraft, c, neoforge, its own namespace and
 //                  geocore.build.data263.namespaces) gets one neoforge:mod_loaded condition per such mod, so it is
 //                  skipped, not fatal, when the mod is absent.
@@ -53,17 +58,91 @@ fun Project.applyData263(mcVersion: String) {
         return out
     }
 
+    // 26.1 loot JSON -> 26.3: an object's "conditions" list becomes one "condition" (minecraft:all_of when several), its
+    // "functions" list the "modifier" list (a minecraft:sequence keeps "functions"), the "condition" / "function" type key of
+    // a condition or function becomes "type", an entity_properties predicate is keyed by sub-predicate, a tag entry's
+    // "name" becomes "items". Returns the converted node and whether anything changed.
+    @Suppress("UNCHECKED_CAST")
+    fun loot(node: Any?): Pair<Any?, Boolean> {
+        when (node) {
+            is List<*> -> {
+                var changed = false
+                val out = node.map { val (v, c) = loot(it); changed = changed || c; v }
+                return out to changed
+            }
+            is Map<*, *> -> {
+                val m = node as Map<String, Any?>
+                var changed = false
+                val out = LinkedHashMap<String, Any?>()
+                for ((k, v) in m) {
+                    val (cv, c) = loot(v); changed = changed || c
+                    out[k] = cv
+                }
+                // type keys first: only a string value is the 26.1 dispatch key (an object "condition" is already 26.3)
+                for (typeKey in listOf("condition", "function")) {
+                    val t = out[typeKey]
+                    if (t is String && !out.containsKey("type")) {
+                        val rebuilt = LinkedHashMap<String, Any?>(); rebuilt["type"] = t
+                        out.forEach { (k, v) -> if (k != typeKey) rebuilt[k] = v }
+                        out.clear(); out.putAll(rebuilt); changed = true
+                    }
+                }
+                // block_state_property {block, properties} is now match_block, a block predicate {blocks, state}
+                if (out["type"] == "minecraft:block_state_property") {
+                    val rebuilt = LinkedHashMap<String, Any?>()
+                    for ((k, v) in out) when (k) {
+                        "type" -> rebuilt["type"] = "minecraft:match_block"
+                        "block" -> rebuilt["blocks"] = v
+                        "properties" -> rebuilt["state"] = v
+                        else -> rebuilt[k] = v
+                    }
+                    out.clear(); out.putAll(rebuilt); changed = true
+                }
+                // value_check {value, range} is now int_value_check {value, test}
+                if (out["type"] == "minecraft:value_check") {
+                    val rebuilt = LinkedHashMap<String, Any?>()
+                    for ((k, v) in out) when (k) {
+                        "type" -> rebuilt["type"] = "minecraft:int_value_check"
+                        "range" -> rebuilt["test"] = v
+                        else -> rebuilt[k] = v
+                    }
+                    out.clear(); out.putAll(rebuilt); changed = true
+                }
+                val conditions = out["conditions"]
+                if (conditions is List<*>) {
+                    out.remove("conditions")
+                    out["condition"] = if (conditions.size == 1) conditions[0]
+                        else linkedMapOf("type" to "minecraft:all_of", "terms" to conditions)
+                    changed = true
+                }
+                val functions = out["functions"]
+                if (functions is List<*> && out["type"] != "minecraft:sequence") {
+                    out.remove("functions")
+                    out["modifier"] = if (functions.size == 1) functions[0] else functions
+                    changed = true
+                }
+                if (out["type"] == "minecraft:entity_properties") {
+                    val p = out["predicate"]
+                    if (p is Map<*, *>) {
+                        val n = entityPredicate(p as Map<String, Any?>)
+                        if (n != p) { out["predicate"] = n; changed = true }
+                    }
+                }
+                if (out["type"] == "minecraft:tag" && out.containsKey("name") && !out.containsKey("items")) {
+                    out["items"] = "#" + out.remove("name"); changed = true
+                }
+                return out to changed
+            }
+            else -> return node to false
+        }
+    }
+
     @Suppress("UNCHECKED_CAST")
     fun entityCondition(value: Any?): Any? = when (value) {
-        is Map<*, *> -> if (value.containsKey("type") && (value["type"] as? String)?.let { !it.contains("entity_type") } == true
-                && value.containsKey("entity")) value
+        is Map<*, *> -> if (value.containsKey("condition") || (value.containsKey("entity") && value["type"] is String)) loot(value).first
             else linkedMapOf("type" to "minecraft:entity_properties", "entity" to "this",
                     "predicate" to entityPredicate(value as Map<String, Any?>))
-        is List<*> -> if (value.size == 1) entityCondition(value[0]) else linkedMapOf("type" to "minecraft:all_of",
-                "terms" to value.map { term ->
-                    val t = term as? MutableMap<String, Any?>
-                    if (t != null && t.containsKey("condition")) { t["type"] = t.remove("condition"); t } else term
-                })
+        is List<*> -> loot(if (value.size == 1) value[0] else linkedMapOf("type" to "minecraft:all_of", "terms" to value)).first
         else -> value
     }
 
@@ -86,22 +165,6 @@ fun Project.applyData263(mcVersion: String) {
         return changed
     }
 
-    @Suppress("UNCHECKED_CAST")
-    fun lootTags(node: Any?): Boolean {
-        var changed = false
-        when (node) {
-            is MutableMap<*, *> -> {
-                val m = node as MutableMap<String, Any?>
-                if (m["type"] == "minecraft:tag" && m.containsKey("name") && !m.containsKey("items")) {
-                    m["items"] = "#" + m.remove("name"); changed = true
-                }
-                for (v in m.values) changed = lootTags(v) || changed
-            }
-            is List<*> -> for (v in node) changed = lootTags(v) || changed
-        }
-        return changed
-    }
-
     fun foreignNamespaces(node: Any?, own: String, into: MutableSet<String>) {
         when (node) {
             is Map<*, *> -> node.forEach { (k, v) -> if (k != "neoforge:conditions") foreignNamespaces(v, own, into) }
@@ -116,7 +179,7 @@ fun Project.applyData263(mcVersion: String) {
     val resourceTasks = (findProperty("geocore.build.resourceTasks")?.toString() ?: "processResources").split(',').map { it.trim() }
     tasks.withType<ProcessResources>().matching { it.name in resourceTasks }.configureEach {
         doLast {
-            var advancements = 0; var loot = 0; var recipes = 0
+            var advancements = 0; var lootTables = 0; var recipes = 0
             val dataPath = Regex("/data/([^/]+)/(advancements?|loot_tables?|recipes?)/")
             destinationDir.walkTopDown()
                 .filter { it.isFile && it.extension == "json" }
@@ -127,7 +190,12 @@ fun Project.applyData263(mcVersion: String) {
                     val json = JsonSlurper().parseText(file.readText()) as? MutableMap<String, Any?> ?: return@forEach
                     val changed = when {
                         m.groupValues[2].startsWith("advancement") -> advancement(json).also { if (it) advancements++ }
-                        m.groupValues[2].startsWith("loot") -> lootTags(json).also { if (it) loot++ }
+                        m.groupValues[2].startsWith("loot") -> {
+                            val (converted, c) = loot(json)
+                            @Suppress("UNCHECKED_CAST")
+                            if (c) { json.clear(); json.putAll(converted as Map<String, Any?>); lootTables++ }
+                            c
+                        }
                         else -> {
                             val foreign = sortedSetOf<String>()
                             foreignNamespaces(json, own, foreign)
@@ -145,7 +213,7 @@ fun Project.applyData263(mcVersion: String) {
                     }
                     if (changed) file.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(json)))
                 }
-            logger.lifecycle("data263: $advancements advancement(s), $loot loot table(s), $recipes conditioned recipe(s) ($name)")
+            logger.lifecycle("data263: $advancements advancement(s), $lootTables loot table(s), $recipes conditioned recipe(s) ($name)")
         }
     }
 }
