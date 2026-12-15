@@ -22,14 +22,22 @@ public final class Features {
 
     // Files
 
-    /** {@code data/<namespace>/worldgen/configured_feature/<name>.json}. */
+    /**
+     * {@code data/<namespace>/worldgen/configured_feature/<name>.json}; from 26.3 {@code worldgen/feature/<name>.json},
+     * where the feature is its own configuration: the {@code config} fields sit beside {@code type}.
+     */
     public static JsonObject configured(String namespace, String name, String type, JsonObject config) {
         requireName(namespace, name);
         Models.requireId(type, "feature type");
         JsonObject json = new JsonObject();
         json.addProperty("type", type);
-        json.add("config", config == null ? new JsonObject() : config);
+        //? if >=26.3 {
+        if (config != null) for (var e : config.entrySet()) json.add(e.getKey(), e.getValue());
+        return Data.declare("data/" + namespace + "/worldgen/feature/" + name + ".json", json);
+        //?} else {
+        /*json.add("config", config == null ? new JsonObject() : config);
         return Data.declare("data/" + namespace + "/worldgen/configured_feature/" + name + ".json", json);
+        *///?}
     }
 
     /**
@@ -128,11 +136,18 @@ public final class Features {
         Models.requireId(block, "block");
         if (properties.length % 2 != 0) throw new DejsonException(block + ": properties come in name/value pairs");
         JsonObject json = new JsonObject();
-        json.addProperty("Name", block);
+        // 26.3 spells a state {"id", "properties"}; before it {"Name", "Properties"}.
+        //? if >=26.3 {
+        json.addProperty("id", block);
+        String propertiesKey = "properties";
+        //?} else {
+        /*json.addProperty("Name", block);
+        String propertiesKey = "Properties";
+        *///?}
         if (properties.length > 0) {
             JsonObject props = new JsonObject();
             for (int i = 0; i < properties.length; i += 2) props.addProperty(properties[i], properties[i + 1]);
-            json.add("Properties", props);
+            json.add(propertiesKey, props);
         }
         return json;
     }

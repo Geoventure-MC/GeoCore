@@ -127,8 +127,7 @@ public final class Biomes {
             JsonObject entry = new JsonObject();
             entry.addProperty("type", entity);
             entry.addProperty("weight", weight);
-            entry.addProperty("minCount", minCount);
-            entry.addProperty("maxCount", maxCount);
+            BiomeModifiers.spawnerCount(entry, minCount, maxCount);
             list.add(entry);
             return this;
         }

@@ -139,6 +139,27 @@ public final class BiomeModifiers {
     private static final List<SpawnDeclaration> SPAWNS = Collections.synchronizedList(new ArrayList<>());
 
     /**
+     * The group size of a spawner entry: {@code minCount}/{@code maxCount} up to 26.2; from 26.3 a {@code count} int
+     * provider (a constant when both bounds agree, else {@code minecraft:uniform}).
+     */
+    static void spawnerCount(JsonObject spawner, int minCount, int maxCount) {
+        //? if >=26.3 {
+        if (minCount == maxCount) {
+            spawner.addProperty("count", minCount);
+        } else {
+            JsonObject count = new JsonObject();
+            count.addProperty("type", "minecraft:uniform");
+            count.addProperty("min_inclusive", minCount);
+            count.addProperty("max_inclusive", maxCount);
+            spawner.add("count", count);
+        }
+        //?} else {
+        /*spawner.addProperty("minCount", minCount);
+        spawner.addProperty("maxCount", maxCount);
+        *///?}
+    }
+
+    /**
      * Adds a natural spawn (Forge-family {@code add_spawns}; Fabric {@code BiomeModifications} via
      * {@link fr.geoventure.geocore.world.BiomeFeatures#install()}). The spawner entry is {@code {type, weight, minCount,
      * maxCount}} on every node (26.1's weighted codec inlines the spawner data).
@@ -159,8 +180,7 @@ public final class BiomeModifiers {
             // Flat on every node: 26.1's Weighted<SpawnerData> codec inlines the data's fields beside "weight".
             spawner.addProperty("type", entity);
             spawner.addProperty("weight", weight);
-            spawner.addProperty("minCount", minCount);
-            spawner.addProperty("maxCount", maxCount);
+            spawnerCount(spawner, minCount, maxCount);
             JsonObject modifier = new JsonObject();
             modifier.addProperty("type", loader + ":add_spawns");
             if (ALL_BIOMES.equals(biomes)) {
