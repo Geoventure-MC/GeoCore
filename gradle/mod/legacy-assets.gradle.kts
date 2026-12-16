@@ -26,7 +26,7 @@ import groovy.json.JsonSlurper
 //                                                    machine_obj_legacy marker. Default: `<ns>:machine_obj`
 //
 // Exported, for a mod's own resource checks applied after this script: the extra property
-// `golem.legacyAssets.parentModelOf`, a `(File) -> String?` giving the model an item definition resolves
+// `geocore.legacyAssets.parentModelOf`, a `(File) -> String?` giving the model an item definition resolves
 // to below 1.21.4 (the same function the conversion uses). It is set on every node.
 //
 // Node facts it also reads, which the loader buildscript sets as extra properties before applying:
@@ -395,14 +395,14 @@ if (needsLegacyItemAssets(extra.properties["mc_version"] as String)) {
 }
 
 // Exported for the mod's own resource checks (see the parameter block at the top).
-extra["golem.legacyAssets.parentModelOf"] = { definition: File -> parentModelOf(definition) }
+extra["geocore.legacyAssets.parentModelOf"] = { definition: File -> parentModelOf(definition) }
 
 // Fabric's legacy hook reads the descriptor before baking; native geometry loaders use their loader key.
 fun nativeUnbakedModelDispatch(source: String, mcVersion: String, loader: String): String? {
-    if (!source.contains("\"golem:loader\"")) return null
+    if (!source.contains("\"geocore:loader\"")) return null
     @Suppress("UNCHECKED_CAST")
     val model = JsonSlurper().parseText(source) as MutableMap<String, Any?>
-    val customLoader = model.remove("golem:loader") ?: error("Missing unbaked model loader")
+    val customLoader = model.remove("geocore:loader") ?: error("Missing unbaked model loader")
     require(customLoader is String) { "Unbaked model loader must be a string" }
     require(!model.containsKey("fabric:type") && !model.containsKey("loader")) {
         "Conflicting unbaked model loader keys"
@@ -415,10 +415,10 @@ fun nativeUnbakedModelDispatch(source: String, mcVersion: String, loader: String
         }
         model[dispatch] = customLoader
     } else if (loader == "fabric") {
-        model["golem:loader"] = customLoader
+        model["geocore:loader"] = customLoader
     } else {
         require(loader == "forge" || loader == "neoforge") { "Unsupported unbaked model loader: $loader" }
-        model["golem:loader"] = customLoader
+        model["geocore:loader"] = customLoader
         model["loader"] = "geocore:groups"
     }
     return JsonOutput.prettyPrint(JsonOutput.toJson(model))

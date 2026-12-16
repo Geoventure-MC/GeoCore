@@ -217,7 +217,47 @@ fun Project.applyData263(mcVersion: String) {
                     }
                     if (changed) file.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(json)))
                 }
-            logger.lifecycle("data263: $advancements advancement(s), $lootTables loot table(s), $recipes conditioned recipe(s) ($name)")
+            // 26.3 : un biome n'a plus de spawners / spawn_costs / creature_spawn_probability ; ils deviennent les attributs
+            // d'environnement minecraft:gameplay/natural_mob_spawns et minecraft:gameplay/creature_world_gen_spawn_probability.
+            // Le codec 26.3 ignore les anciens champs sans erreur : sans cette conversion, le biome n'a aucune apparition.
+            var biomes = 0
+            destinationDir.walkTopDown()
+                .filter { it.isFile && it.extension == "json" && it.invariantSeparatorsPath.contains("/worldgen/biome/") }
+                .forEach { file ->
+                    @Suppress("UNCHECKED_CAST")
+                    val json = JsonSlurper().parseText(file.readText()) as? MutableMap<String, Any?> ?: return@forEach
+                    if (!json.containsKey("spawners") && !json.containsKey("spawn_costs") && !json.containsKey("creature_spawn_probability")) return@forEach
+                    @Suppress("UNCHECKED_CAST")
+                    val attributes = LinkedHashMap((json["attributes"] as? Map<String, Any?>) ?: emptyMap())
+                    @Suppress("UNCHECKED_CAST")
+                    val spawners = json.remove("spawners") as? Map<String, Any?> ?: emptyMap()
+                    @Suppress("UNCHECKED_CAST")
+                    val costs = json.remove("spawn_costs") as? Map<String, Any?> ?: emptyMap()
+                    val byCategory = LinkedHashMap<String, Any?>()
+                    spawners.forEach { (category, list) ->
+                        val entries = (list as? List<*>)?.mapNotNull { e ->
+                            @Suppress("UNCHECKED_CAST")
+                            val entry = LinkedHashMap(e as? Map<String, Any?> ?: return@mapNotNull null)
+                            val lo = entry.remove("minCount"); val hi = entry.remove("maxCount")
+                            if (!entry.containsKey("count") && lo != null) {
+                                entry["count"] = if (lo == hi || hi == null) lo
+                                    else mapOf("type" to "minecraft:uniform", "min_inclusive" to lo, "max_inclusive" to hi)
+                            }
+                            entry
+                        } ?: emptyList()
+                        if (entries.isNotEmpty()) byCategory[category] = entries
+                    }
+                    if ((byCategory.isNotEmpty() || costs.isNotEmpty()) && !attributes.containsKey("minecraft:gameplay/natural_mob_spawns")) {
+                        attributes["minecraft:gameplay/natural_mob_spawns"] = mapOf("spawns_by_category" to byCategory, "spawn_costs" to costs)
+                    }
+                    json.remove("creature_spawn_probability")?.let { attributes.putIfAbsent("minecraft:gameplay/creature_world_gen_spawn_probability", it) }
+                    val out = LinkedHashMap<String, Any?>()
+                    out["attributes"] = attributes
+                    json.forEach { (k, v) -> if (k != "attributes") out[k] = v }
+                    file.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(out)))
+                    biomes++
+                }
+            logger.lifecycle("data263: $advancements advancement(s), $lootTables loot table(s), $recipes conditioned recipe(s), $biomes biome(s) ($name)")
         }
     }
 }

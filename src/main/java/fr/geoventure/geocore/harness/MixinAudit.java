@@ -6,7 +6,7 @@ import fr.geoventure.geocore.platform.Platform;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 
 /**
- * Development: {@code -Dgolem.mixinAudit=true} applies every mixin after the first client tick, so a mixin whose
+ * Development: {@code -Dgeocore.mixinAudit=true} applies every mixin after the first client tick, so a mixin whose
  * target loads late (a GameTest class, a rarely opened screen) fails at startup instead of in play.
  */
 final class MixinAudit {
@@ -16,7 +16,7 @@ final class MixinAudit {
     private MixinAudit() {}
 
     static void installIfRequested() {
-        if (!Boolean.getBoolean("golem.mixinAudit") || !Platform.isDevelopment()) return;
+        if (!Boolean.getBoolean("geocore.mixinAudit") || !Platform.isDevelopment()) return;
         ClientTicks.onEndTick(() -> {
             if (done) return;
             done = true;

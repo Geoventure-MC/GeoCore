@@ -7,7 +7,7 @@
 // Parameters (gradle.properties):
 //   geocore.build.generatedData.generator  The generating task (default ":26.1-neoforge:runGenerateData"). The mod's
 //                                       26.1 NeoForge buildscript declares it: a gameTestServer run with
-//                                       -Dgolem.data.output=<root> and -Dgolem.data.sources=<DataSources classes>.
+//                                       -Dgeocore.data.output=<root> and -Dgeocore.data.sources=<DataSources classes>.
 //   geocore.build.generatedData.root       The run's output root, relative to the root project (default
 //                                       "build/generated/data").
 //

@@ -18,8 +18,8 @@ public final class WorldPipelines {
     // RenderPipeline keeps Object's equals, so membership is by identity.
     private static final Set<RenderPipeline> PIPELINES = ConcurrentHashMap.newKeySet();
     // Iris's own vanilla table, so a pipeline gets the context-dependent program (hand, block entity) vanilla gets.
-    // GOLEM_IRIS_MAP=off (or -Dgolem.iris.map=off) keeps Core's own shaders under a pack, to compare.
-    private static final MethodHandle COPY_PIPELINE = "off".equalsIgnoreCase(System.getProperty("golem.iris.map",
+    // GOLEM_IRIS_MAP=off (or -Dgeocore.iris.map=off) keeps Core's own shaders under a pack, to compare.
+    private static final MethodHandle COPY_PIPELINE = "off".equalsIgnoreCase(System.getProperty("geocore.iris.map",
             System.getenv().getOrDefault("GOLEM_IRIS_MAP", "on"))) ? null : copyPipeline();
 
     private WorldPipelines() {}

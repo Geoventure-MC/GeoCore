@@ -26,7 +26,7 @@ import net.minecraft.server.MinecraftServer;
 /**
  * Writes {@link DataSource} rows ({@link RecipeSource} tables, fluid properties, data maps, ...) as datapack files: a
  * build tool, inert in a normal game. A mod's build starts a
- * headless server with {@code -Dgolem.data.output=<root>} and {@code -Dgolem.data.sources=<DataSources classes,
+ * headless server with {@code -Dgeocore.data.output=<root>} and {@code -Dgeocore.data.sources=<DataSources classes,
  * comma-separated>}; once the server has started (a row may hold item stacks, which 26.1 can build only after a server
  * loaded its registries, never in a data run) every row is written and the server is halted before anything else runs.
  *
@@ -41,8 +41,8 @@ import net.minecraft.server.MinecraftServer;
  */
 public final class DataGenerator {
 
-    public static final String OUTPUT = "golem.data.output";
-    public static final String SOURCES = "golem.data.sources";
+    public static final String OUTPUT = "geocore.data.output";
+    public static final String SOURCES = "geocore.data.sources";
     public static final String MANIFEST = "manifest.txt";
     public static final String ERRORS = "errors.txt";
     /** {@code <namespace>/tags/<registry>/<path>.json <first Minecraft version>} per line, for {@link TagSource#since}. */

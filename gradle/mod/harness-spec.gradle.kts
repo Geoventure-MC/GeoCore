@@ -59,8 +59,8 @@ if (harnessSpec != null) {
         doFirst {
             val realMain = run.mainClass.get()
             run.mainClass.set("fr.geoventure.harness.capture.CaptureMain")
-            run.systemProperty("golem.harness.capture.main", realMain)
-            run.systemProperty("golem.harness.capture.out", specFile.absolutePath)
+            run.systemProperty("geocore.harness.capture.main", realMain)
+            run.systemProperty("geocore.harness.capture.out", specFile.absolutePath)
             logger.lifecycle("Capturing the launch of $path to ${specFile.absolutePath} (main class $realMain)")
         }
     }
@@ -88,15 +88,15 @@ public final class CaptureMain {
     private CaptureMain() {}
 
     public static void main(String[] args) throws IOException {
-        String out = System.getProperty("golem.harness.capture.out");
-        String realMain = System.getProperty("golem.harness.capture.main");
+        String out = System.getProperty("geocore.harness.capture.out");
+        String realMain = System.getProperty("geocore.harness.capture.main");
         if (out == null || realMain == null) {
-            System.err.println("CaptureMain: missing golem.harness.capture.out / golem.harness.capture.main");
+            System.err.println("CaptureMain: missing geocore.harness.capture.out / geocore.harness.capture.main");
             System.exit(2);
         }
         List<String> jvmArgs = new ArrayList<>();
         for (String arg : ManagementFactory.getRuntimeMXBean().getInputArguments()) {
-            if (arg.startsWith("-Dgolem.harness.capture.")) continue;
+            if (arg.startsWith("-Dgeocore.harness.capture.")) continue;
             jvmArgs.add(arg);
         }
         List<String> classpath = new ArrayList<>();

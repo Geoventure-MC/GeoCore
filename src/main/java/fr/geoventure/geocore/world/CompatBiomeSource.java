@@ -66,4 +66,18 @@ public abstract class CompatBiomeSource extends BiomeSource {
         if (!seeded) throw new IllegalStateException(getClass().getName() + " asked for its seed before its generator set it");
         return seed;
     }
+
+    //? if >=26.3 {
+    /**
+     * The biome at a quart position. 26.3 moved this query to a {@link net.minecraft.world.level.biome.BiomeResolver}
+     * built per climate sampler; a {@code CompatBiomeSource} keeps the older shape and the resolver delegates to it.
+     */
+    public abstract net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> getNoiseBiome(int quartX, int quartY, int quartZ,
+            net.minecraft.world.level.biome.Climate.Sampler sampler);
+
+    @Override
+    public net.minecraft.world.level.biome.BiomeResolver createResolver(net.minecraft.world.level.biome.Climate.Sampler sampler) {
+        return (x, y, z) -> getNoiseBiome(x, y, z, sampler);
+    }
+    //?}
 }

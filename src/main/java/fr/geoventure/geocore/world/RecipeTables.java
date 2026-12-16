@@ -47,7 +47,7 @@ import net.minecraft.world.item.crafting.RecipeInput;
  * listing their ids in {@code data/<own namespace>/recipe_removals/<path>.json} ({@code {"recipes": [ids]}}), merged
  * from every pack. The same lists remove recipes of any other type too (crafting, smelting, ...): those are taken out of
  * the server's recipe manager itself before it is synced, on every node. A recipe file of any type may also carry
- * {@code "golem:requires": [flags]} ({@link #flag}): it is removed the same way while one of them does not hold (a
+ * {@code "geocore:requires": [flags]} ({@link #flag}): it is removed the same way while one of them does not hold (a
  * mod's config branches, e.g. a recipe that exists only in an easy mode).
  *
  * <p>The mod states the row format once, as a {@link MapCodec} built from plain codecs (ids, tags, numbers); GeoCore
@@ -314,13 +314,13 @@ public final class RecipeTables {
     }
 
     /** The top-level recipe key naming the {@link #flag flags} a recipe of any type needs (see {@link #REQUIRES}). */
-    public static final String REQUIRES = "golem:requires";
+    public static final String REQUIRES = "geocore:requires";
 
     private static final Map<String, java.util.function.BooleanSupplier> FLAGS = new ConcurrentHashMap<>();
 
     /**
      * Declares the recipe flag {@code name}: a recipe file of any type (crafting, smelting, a machine table, ...) that
-     * lists {@code "golem:requires": ["name"]} (or {@code "!name"}) is in the game only while every literal holds. Every
+     * lists {@code "geocore:requires": ["name"]} (or {@code "!name"}) is in the game only while every literal holds. Every
      * loader's recipe parser ignores the unknown top-level key, so the file loads as usual; GeoCore then takes the
      * recipes whose literals fail out of the server's recipe manager after every load, as it does for {@link #REMOVALS}
      * lists. Values are read at each datapack load, so a config change applies at the next {@code /reload}. A literal

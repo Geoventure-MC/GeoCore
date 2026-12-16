@@ -963,7 +963,7 @@ public final class ItemStacks {
     }
 
     /** The tag key {@link #setMaxStackSize} writes below 1.20.5; unused (and never written) from 1.20.5 on. */
-    public static final String LEGACY_MAX_STACK_SIZE = "golem:max_stack_size";
+    public static final String LEGACY_MAX_STACK_SIZE = "geocore:max_stack_size";
 
     /**
      * The per-stack size {@link #setMaxStackSize} gave a pre-1.20.5 stack, or {@code fallback} (the item's own

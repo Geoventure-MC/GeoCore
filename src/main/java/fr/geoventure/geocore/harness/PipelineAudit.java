@@ -25,7 +25,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * Development: {@code -Dgolem.pipelineAudit=true} compiles every static pipeline of Core's render classes once a
+ * Development: {@code -Dgeocore.pipelineAudit=true} compiles every static pipeline of Core's render classes once a
  * world is loaded (shaders are reloaded by then) and logs each the device rejects, so an error shows without drawing.
  */
 final class PipelineAudit {
@@ -35,7 +35,7 @@ final class PipelineAudit {
     private PipelineAudit() {}
 
     static void installIfRequested() {
-        if (!Boolean.getBoolean("golem.pipelineAudit") || !Platform.isDevelopment()) return;
+        if (!Boolean.getBoolean("geocore.pipelineAudit") || !Platform.isDevelopment()) return;
         ClientTicks.onEndTick(() -> {
             if (done || Minecraft.getInstance().level == null) return;
             done = true;

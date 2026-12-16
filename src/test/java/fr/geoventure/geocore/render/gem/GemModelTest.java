@@ -218,8 +218,8 @@ final class GemModelTest {
     void aPartCanBeHandedItsMeshAndItsSkinByTheState() {
         Geometry first = new Lump("first");
         Geometry second = new Lump("second");
-        Surface red = Surface.cutout("golem:textures/red.png");
-        Surface blue = Surface.cutout("golem:textures/blue.png");
+        Surface red = Surface.cutout("geocore:textures/red.png");
+        Surface blue = Surface.cutout("geocore:textures/blue.png");
 
         Gem.Model<Probe> model = Gem.model();
         Gem.Part<Probe> part = model.part(first, red)
@@ -273,7 +273,7 @@ final class GemModelTest {
 
     @Test
     void aSealedSubtreeCountsItsOwnPartsAndSlots() {
-        Surface skin = Surface.cutout("golem:textures/skin.png");
+        Surface skin = Surface.cutout("geocore:textures/skin.png");
         Gem.Model<Probe> model = Gem.model();
         Gem.Part<Probe> housing = model.part(new Lump("housing"), skin);
         Gem.Part<Probe> pivot = housing.joint().translate(0F, 1F, 0F);

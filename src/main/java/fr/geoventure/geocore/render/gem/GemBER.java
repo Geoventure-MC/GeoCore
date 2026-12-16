@@ -245,9 +245,9 @@ public abstract class GemBER<T extends BlockEntity, S extends CompatRenderState>
     }
 
     private final Map<Long, Reach> reach = new ConcurrentHashMap<>();
-    /** {@code GOLEM_GEM_CULL=off} (or {@code -Dgolem.gem.cull=off}) keeps every machine drawn, to compare frame times. */
+    /** {@code GOLEM_GEM_CULL=off} (or {@code -Dgeocore.gem.cull=off}) keeps every machine drawn, to compare frame times. */
     private static final boolean CULLING = !"off".equalsIgnoreCase(
-            System.getProperty("golem.gem.cull", System.getenv().getOrDefault("GOLEM_GEM_CULL", "on")));
+            System.getProperty("geocore.gem.cull", System.getenv().getOrDefault("GOLEM_GEM_CULL", "on")));
     /** Whether {@link #submitUndeclared} is overridden; known after the first submit. */
     private @Nullable Boolean undeclared;
     private boolean undeclaredBase;

@@ -6,7 +6,7 @@ import net.minecraft.client.gui.screens.PauseScreen;
 
 /**
  * Window policy for a harness client: never take focus, never grab the cursor, never pause because
- * focus is elsewhere, and sit minimized unless {@code -Dgolem.harness.minimize=false}.
+ * focus is elsewhere, and sit minimized unless {@code -Dgeocore.harness.minimize=false}.
  *
  * <p>Rendering continues into the main render target while the window is iconified on every supported
  * version (the framebuffer-resize callback ignores a zero size, and 26.1 skips only the final blit),

@@ -44,7 +44,7 @@ import org.jspecify.annotations.Nullable;
  * alpha-tested entity surface, a geometry whose colour, light or overlay does not pass straight through, a buffer
  * that is not a plain {@code BufferBuilder} or Embeddium's writer for one (the glowing outline wraps it), a
  * shader pack in use (Iris, Oculus), after any failure (one warning, then off for the session), and while switched off with
- * {@code -Dgolem.staticMeshes=false} or the harness query {@code golem_static_meshes mode=off}. It has nothing to do
+ * {@code -Dgeocore.staticMeshes=false} or the harness query {@code golem_static_meshes mode=off}. It has nothing to do
  * with Flywheel and works the same whether the instancing engine is on, off or absent.
  *
  * <p>A mesh is keyed by the {@link Geometry} instance, released when the client resources reload, and released when
@@ -62,7 +62,7 @@ public final class StaticMeshes {
     private static final int COLOR_B = 0x80C04020;
 
     private static boolean initialised;
-    private static boolean enabled = !"false".equalsIgnoreCase(System.getProperty("golem.staticMeshes", "true"));
+    private static boolean enabled = !"false".equalsIgnoreCase(System.getProperty("geocore.staticMeshes", "true"));
     private static boolean failed;
     private static final Map<Geometry, Mesh> MESHES = new IdentityHashMap<>();
     private static final Set<Geometry> REJECTED = Collections.newSetFromMap(new IdentityHashMap<>());

@@ -96,4 +96,4 @@ val releaseJar = tasks.register("releaseJar") {
 }
 
 tasks.named("assemble") { dependsOn(releaseJar) }
-extra["golem.releaseJar"] = releaseJar.flatMap { layout.file(releaseFile.map { it.asFile }) }
+extra["geocore.releaseJar"] = releaseJar.flatMap { layout.file(releaseFile.map { it.asFile }) }

@@ -8,8 +8,8 @@
 //   mod.homepage, mod.sources, mod.issues   links
 // The full contributor list stays in CREDITS.txt, which the jar tasks ship next to the licence.
 // Tokens replaced in the processed files:
-//   @golem.credits@   "\n\nCredits: <mod.credits>" (JSON-escaped in fabric.mod.json, raw in the TOML literal string)
-//   @golem.homepage@ @golem.sources@ @golem.issues@
+//   @geocore.credits@   "\n\nCredits: <mod.credits>" (JSON-escaped in fabric.mod.json, raw in the TOML literal string)
+//   @geocore.homepage@ @geocore.sources@ @geocore.issues@
 // Logs `modMetadata: filled N file(s)`.
 
 val metadataFiles = listOf("fabric.mod.json", "META-INF/mods.toml", "META-INF/neoforge.mods.toml")
@@ -37,7 +37,7 @@ val links = mapOf(
 
 tasks.withType<ProcessResources>().configureEach {
     val task = this
-    inputs.property("golem.modMetadata", links + ("credits" to creditsLine))
+    inputs.property("geocore.modMetadata", links + ("credits" to creditsLine))
     doLast {
         var files = 0
         for (name in metadataFiles) {

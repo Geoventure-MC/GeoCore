@@ -17,7 +17,7 @@ import net.minecraftforge.event.TickEvent;
 /**
  * Development-only in-game listener for the visual test harness (CLI: {@code GeoCore/harness}, see its README).
  *
- * <p>Active only when {@code -Dgolem.harness.port=<n>} (or {@code GOLEM_HARNESS_PORT}) is set on a
+ * <p>Active only when {@code -Dgeocore.harness.port=<n>} (or {@code GOLEM_HARNESS_PORT}) is set on a
  * physical client in a development environment. It then accepts JSON-lines commands on a loopback
  * socket and executes them on the client thread: synthetic keyboard and mouse input through the vanilla
  * handlers, structured state queries, screenshots, world open/close, and window policy (never focused,
@@ -34,7 +34,7 @@ public final class Harness {
 
     /** The listener port, or 0 when the harness is not requested. */
     public static int port() {
-        String value = System.getProperty("golem.harness.port");
+        String value = System.getProperty("geocore.harness.port");
         if (value == null || value.isBlank()) value = System.getenv("GOLEM_HARNESS_PORT");
         if (value == null || value.isBlank()) return 0;
         try {
@@ -45,9 +45,9 @@ public final class Harness {
         }
     }
 
-    /** True when {@code -Dgolem.harness.<key>} or {@code GOLEM_HARNESS_<KEY>} is unset or not "false". */
+    /** True when {@code -Dgeocore.harness.<key>} or {@code GOLEM_HARNESS_<KEY>} is unset or not "false". */
     public static boolean flag(String key, boolean fallback) {
-        String value = System.getProperty("golem.harness." + key);
+        String value = System.getProperty("geocore.harness." + key);
         if (value == null || value.isBlank()) {
             value = System.getenv("GOLEM_HARNESS_" + key.toUpperCase(Locale.ROOT));
         }

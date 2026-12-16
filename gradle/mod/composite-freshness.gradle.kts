@@ -7,8 +7,8 @@ import java.util.function.BiFunction
 // Parameters (project properties, set in gradle.properties or as extra[...] before the apply line):
 //
 //   geocore.build.composite.roots   List of "<path>=<maven group path>" pairs, one per composite build this mod
-//                                 compiles against, e.g. "../GeoCore=dev/golem,../NTM-Continuum=com/hbm".
-//                                 Default: "../GeoCore=dev/golem".
+//                                 compiles against, e.g. "../GeoCore=fr/geoventure,../NTM-Continuum=fr/geoventure/geontm".
+//                                 Default: "../GeoCore=fr/geoventure".
 //   geocore.build.composite.artifactDirectory
 //                                 Optional BiFunction<File, String, File>: upstream checkout and node name
 //                                 (e.g. 1.21.1-fabric) -> its actual jar directory. Defaults to
@@ -32,7 +32,7 @@ val compositeMcVersion = (findProperty("mc_version") ?: error("composite-freshne
 val compositeObfuscated = compositeMcVersion.substringBefore('.').toInt() < 26
 
 val compositeRoots: List<Pair<File, String>> = (findProperty("geocore.build.composite.roots")?.toString()
-    ?: "../GeoCore=dev/golem").split(',').map { it.trim() }.filter { it.isNotEmpty() }.map { entry ->
+    ?: "../GeoCore=fr/geoventure").split(',').map { it.trim() }.filter { it.isNotEmpty() }.map { entry ->
     val (path, group) = entry.split('=', limit = 2)
     rootProject.file(path.trim()) to group.trim()
 }

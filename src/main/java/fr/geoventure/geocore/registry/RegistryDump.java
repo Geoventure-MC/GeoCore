@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceKey;
 
 /**
  * Dev tool: once the server has started, writes every non-vanilla entry of every built-in registry, one per line
- * ({@code <registry> <id> <class>}, sorted), to the file named by {@code -Dgolem.registryDump} or the environment
+ * ({@code <registry> <id> <class>}, sorted), to the file named by {@code -Dgeocore.registryDump} or the environment
  * variable {@code GOLEM_REGISTRY_DUMP}. Off unless one is set.
  *
  * <p>The proof that a change to how mods register (who flushes, substitution, a new registration chain) left the
@@ -28,7 +28,7 @@ public final class RegistryDump {
 
     /** Called once by GeoCore's loader entrypoint. */
     public static void install() {
-        String target = System.getProperty("golem.registryDump", System.getenv("GOLEM_REGISTRY_DUMP"));
+        String target = System.getProperty("geocore.registryDump", System.getenv("GOLEM_REGISTRY_DUMP"));
         if (target == null || target.isBlank()) return;
         Lifecycle.onServerStarted(server -> write(Path.of(target)));
     }

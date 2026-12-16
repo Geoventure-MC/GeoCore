@@ -119,6 +119,6 @@ tasks.register("releaseDevJar") {
 }
 
 tasks.named("assemble") { dependsOn(releaseJar) }
-extra["golem.releaseJar"] = releaseJar.flatMap { layout.file(releaseFile.map { it.asFile }) }
+extra["geocore.releaseJar"] = releaseJar.flatMap { layout.file(releaseFile.map { it.asFile }) }
 // The upload reads the stripped copy, so it must be built first.
 tasks.matching { it.name in setOf("publishMods", "publishModrinth", "publishCurseforge") }.configureEach { dependsOn(releaseJar) }
