@@ -620,6 +620,29 @@ public final class Compat {
         *///?}
     }
 
+    /**
+     * The post-hit damage cooldown ("i-frames") that a second hit must beat: {@code Entity.invulnerableTime} up to 26.2,
+     * {@code LivingEntity.damageCooldownTime} since 26.3 (where {@code invulnerableTime} became a separate, temporary
+     * invulnerability that {@code isTemporarilyInvulnerable} reads).
+     */
+    public static int hurtCooldown(net.minecraft.world.entity.Entity entity) {
+        //? if >=26.3 {
+        return entity instanceof net.minecraft.world.entity.LivingEntity living ? living.damageCooldownTime : entity.getInvulnerableTime();
+        //?} else {
+        /*return entity.invulnerableTime;
+        *///?}
+    }
+
+    /** Sets {@link #hurtCooldown}; 0 lets the next hit land in full. */
+    public static void setHurtCooldown(net.minecraft.world.entity.Entity entity, int ticks) {
+        //? if >=26.3 {
+        if (entity instanceof net.minecraft.world.entity.LivingEntity living) living.damageCooldownTime = ticks;
+        else entity.setInvulnerableTime(ticks);
+        //?} else {
+        /*entity.invulnerableTime = ticks;
+        *///?}
+    }
+
     /** {@code LivingEntity.isInvulnerableTo} across the 26.1 explicit-level change. */
     public static boolean isInvulnerableTo(net.minecraft.world.entity.LivingEntity entity, ServerLevel level,
                                            DamageSource source) {

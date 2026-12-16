@@ -398,6 +398,11 @@ public final class GameTestHelpers {
         ServerPlayer player = new SurvivalPlayer();
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
+        //? if neoforge {
+        // NeoForge refuses a modded payload (advanced_open_screen for a menu with extra data) on a connection
+        // that never negotiated its channels; its own game tests mark the mock connection as a full NeoForge one.
+        net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(connection);
+        //?}
         level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
         //?} else {
         /*final class SurvivalPlayer extends ServerPlayer {

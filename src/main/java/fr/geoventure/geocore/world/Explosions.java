@@ -159,7 +159,7 @@ public final class Explosions {
                         && projectile.getOwner() instanceof LivingEntity shooter ? shooter : null;
         DamageSource damage = level.damageSources().explosion(source, credited);
         for (Hit hit : hits) {
-            if (hit.entity.isAlive() && hit.entity.invulnerableTime > 10) Compat.hurt(hit.entity, server, damage, hit.damage);
+            if (hit.entity.isAlive() && Compat.hurtCooldown(hit.entity) > 10) Compat.hurt(hit.entity, server, damage, hit.damage);
         }
         *///?}
     }

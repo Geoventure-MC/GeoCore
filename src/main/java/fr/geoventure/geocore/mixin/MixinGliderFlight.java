@@ -40,6 +40,27 @@ public abstract class MixinGliderFlight {
         if (Gliders.canGlide((LivingEntity) (Object) this)) cir.setReturnValue(true);
     }
 
+    //? if neoforge && >=26.2 {
+    // NeoForge 26.2+: on a NeoForge connection canGlide(true) answers from the gliding_flight attribute and returns
+    // before the slot loop above, so a Gliders source is reported there as that attribute being on.
+    @com.llamalad7.mixinextras.injector.ModifyExpressionValue(method = CAN_GLIDE, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/LivingEntity;getAttributeValue(Lnet/minecraft/core/Holder;)D"))
+    private double geocore$glidingFlight(double vanilla) {
+        return vanilla > 0 || !Gliders.canGlide((LivingEntity) (Object) this) ? vanilla : 1.0D;
+    }
+
+    // ... and updateFallFlying skips the wear (no Util.getRandom) when no worn item glides: the source wears there.
+    @com.llamalad7.mixinextras.injector.ModifyExpressionValue(method = "updateFallFlying", at = @At(value = "INVOKE",
+            target = "Ljava/util/List;isEmpty()Z"))
+    private boolean geocore$wearSource(boolean empty) {
+        if (empty) {
+            Gliders.Source source = Gliders.source((LivingEntity) (Object) this);
+            if (source != null) source.wear((LivingEntity) (Object) this);
+        }
+        return empty;
+    }
+    //?}
+
     @org.spongepowered.asm.mixin.injection.Inject(method = "updateFallFlying", cancellable = true, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/util/Util;getRandom(Ljava/util/List;Lnet/minecraft/util/RandomSource;)Ljava/lang/Object;"))
     private void geocore$wear(org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {

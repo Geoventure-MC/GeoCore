@@ -45,7 +45,8 @@ public final class LegacyBlockStates {
         Dynamic<?> flattened = BlockStateData.getTag(id << 4 | meta);
         Tag tag = fix(flattened).convert(NbtOps.INSTANCE).getValue();
         if (!(tag instanceof CompoundTag compound)) return null;
-        String name = Tags.getStringOr(compound, "Name", "");
+        // 26.3's fixer renames the state's "Name"/"Properties" to "id"/"properties", which readBlockState then reads.
+        String name = Tags.getStringOr(compound, "id", Tags.getStringOr(compound, "Name", ""));
         if (!name.matches("[a-z0-9_.-]+:[a-z0-9/._-]+")) return null;
         return read(compound);
     }

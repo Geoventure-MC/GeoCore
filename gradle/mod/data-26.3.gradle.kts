@@ -165,9 +165,11 @@ fun Project.applyData263(mcVersion: String) {
         return changed
     }
 
+    val conditionKeys = setOf("neoforge:conditions", "forge:conditions", "conditions", "fabric:load_conditions")
     fun foreignNamespaces(node: Any?, own: String, into: MutableSet<String>) {
         when (node) {
-            is Map<*, *> -> node.forEach { (k, v) -> if (k != "neoforge:conditions") foreignNamespaces(v, own, into) }
+            // the loaders' own condition lists name loaders and the mods they test, not items this recipe needs
+            is Map<*, *> -> node.forEach { (k, v) -> if (k !in conditionKeys) foreignNamespaces(v, own, into) }
             is List<*> -> node.forEach { foreignNamespaces(it, own, into) }
             is String -> idPattern.matchEntire(node)?.let {
                 val ns = it.groupValues[1]
@@ -202,8 +204,10 @@ fun Project.applyData263(mcVersion: String) {
                             if (foreign.isEmpty()) false else {
                                 @Suppress("UNCHECKED_CAST")
                                 val existing = (json.remove("neoforge:conditions") as? List<Any?>) ?: emptyList()
+                                // idempotent: a file both resource tasks pass over is not conditioned twice
+                                val present = existing.mapNotNull { (it as? Map<*, *>)?.takeIf { c -> c["type"] == "neoforge:mod_loaded" }?.get("modid") }.toSet()
                                 val out = LinkedHashMap<String, Any?>()
-                                out["neoforge:conditions"] = existing + foreign.map { mapOf("type" to "neoforge:mod_loaded", "modid" to it) }
+                                out["neoforge:conditions"] = existing + foreign.filter { it !in present }.map { mapOf("type" to "neoforge:mod_loaded", "modid" to it) }
                                 out.putAll(json)
                                 json.clear(); json.putAll(out)
                                 recipes++
