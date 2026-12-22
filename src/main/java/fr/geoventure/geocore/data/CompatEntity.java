@@ -35,6 +35,14 @@ public abstract class CompatEntity extends Entity {
         super(type, level);
     }
 
+    //? if >=26.3 {
+    /** These entities move themselves in {@code tick} on both sides, as vanilla's primed TNT and falling block do. */
+    @Override
+    public net.minecraft.world.entity.MoveSimulationType getMoveSimulationType() {
+        return net.minecraft.world.entity.MoveSimulationType.SERVER_AND_CLIENT;
+    }
+    //?}
+
     /** Neutral hook for entities that are unaffected by explosions. */
     protected boolean shouldIgnoreExplosion() {
         return false;

@@ -22,7 +22,7 @@ public final class LineRenderTypes {
 
     //? if >=1.21.11 {
     private static final com.mojang.renderpearl.api.pipeline.RenderPipeline SEE_THROUGH_PIPELINE =
-            WorldPipelines.add(PipelineStates.noDepth(com.mojang.renderpearl.api.pipeline.RenderPipeline.builder(VanillaPipelines.LINES_SNIPPET)
+            WorldPipelines.add(PipelineStates.noDepth(PipelineStates.opaque(com.mojang.renderpearl.api.pipeline.RenderPipeline.builder(VanillaPipelines.LINES_SNIPPET))
                     .withLocation("pipeline/golem_lines_see_through"))
                     .build(), VanillaPipelines.LINES);
     private static final RenderType SEE_THROUGH = RenderType.create("golem_lines_see_through",

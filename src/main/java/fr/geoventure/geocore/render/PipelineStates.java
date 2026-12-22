@@ -150,6 +150,11 @@ public final class PipelineStates {
         return color(builder, blend, true, true);
     }
 
+    /** Unblended, every channel written. From 26.3 a pipeline has no colour target unless it states one. */
+    public static RenderPipeline.Builder opaque(RenderPipeline.Builder builder) {
+        return color(builder, null, true, true);
+    }
+
     /** {@code blend} null draws unblended. */
     public static RenderPipeline.Builder color(RenderPipeline.Builder builder, @Nullable BlendFunction blend,
                                                boolean writeColor, boolean writeAlpha) {

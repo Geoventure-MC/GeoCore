@@ -67,17 +67,17 @@ public final class WorldEffects {
                 .register(context -> beforeTranslucent());
         // 1.21.11 has no event after translucent terrain; only particles and weather separate it from the main end.
         net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.END_MAIN.register(context -> captureDepth());
-        *///?} elif neoforge {
-        //? if >=26.1 {
+        *///?} elif neoforge && <26.3 {
+        /*//? if >=26.1 {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterTranslucentFeatures event) -> beforeTranslucent());
         //?} else {
-        /*net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+        /^net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterEntities event) -> beforeTranslucent());
-        *///?}
+        ^///?}
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterTranslucentBlocks event) -> captureDepth());
-        //?}
+        *///?}
         //?} else {
         /*//? if fabric {
         /^//? if >=1.21 {
@@ -135,6 +135,38 @@ public final class WorldEffects {
             *///?}
         }
     }
+
+    //? if >=26.3 {
+    /**
+     * 26.3 draws the whole world in one open pass, and its stage events fire inside it: nothing can be copied there.
+     * Both captures close that pass and hand the rest of the frame a new one on the same attachments; a second close
+     * is ignored, so vanilla closing its own stays harmless. A frame without world effects keeps vanilla's pass.
+     */
+    public static com.mojang.renderpearl.api.commands.RenderPass beforeTranslucentTerrain(
+            com.mojang.renderpearl.api.commands.RenderPass pass) {
+        if (!seesThroughTranslucency()) return pass;
+        pass.close();
+        beforeTranslucent();
+        return reopen();
+    }
+
+    /** See {@link #beforeTranslucentTerrain}. */
+    public static com.mojang.renderpearl.api.commands.RenderPass afterTranslucentTerrain(
+            com.mojang.renderpearl.api.commands.RenderPass pass) {
+        if (!isCollecting() || ENTRIES.isEmpty()) return pass;
+        pass.close();
+        captureDepth();
+        return reopen();
+    }
+
+    private static com.mojang.renderpearl.api.commands.RenderPass reopen() {
+        RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+        var pass = Passes.open(() -> "Main, after world effect capture", main.getColorTextureView(),
+                main.getDepthTextureView());
+        RenderSystem.bindDefaultUniforms(pass);
+        return pass;
+    }
+    //?}
 
     /** A scene-warp effect is pending this frame and no shader pack owns the targets. */
     private static boolean seesThroughTranslucency() {
@@ -388,6 +420,10 @@ public final class WorldEffects {
         try {
             if (!isCollecting()) return;
             if (ENTRIES.isEmpty()) return;
+            // Improved transparency has no terrain step of its own, and leaves main holding the opaque depth.
+            //? if >=26.3 {
+            if (!depthCaptured) captureDepth();
+            //?}
             collecting = false;
             ImmediateBuffers buffers = new ImmediateBuffers();
             buffers.endBatch();
@@ -435,12 +471,15 @@ public final class WorldEffects {
                 // a scene warp is tested against the world under translucency; its shader puts the layer back over it
                 boolean under = Translucency.active() && SceneWarp.isSceneSampling(entry.type());
                 if (under) useDepth(main, Translucency.under());
+                boolean drawn = false;
                 try {
                     if (entry.buffered() != null) entry.buffered().accept(entry.pose(), buffers);
                     else entry.geometry().render(entry.pose().last(), buffers.getBuffer(entry.type()));
                     buffers.endBatch();
+                    drawn = true;
                 } finally {
-                    if (under) useDepth(main, worldDepth);
+                    // after a failed draw the pass may still be open, and a second failure would hide the first
+                    if (under && drawn) useDepth(main, worldDepth);
                     //? if >=1.21 {
                     RenderSystem.getModelViewStack().popMatrix();
                     //? if <1.21.11 {

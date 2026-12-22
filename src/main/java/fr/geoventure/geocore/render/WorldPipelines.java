@@ -25,6 +25,10 @@ public final class WorldPipelines {
     private WorldPipelines() {}
 
     static RenderPipeline add(RenderPipeline pipeline) {
+        //? if >=26.3 {
+        if (pipeline.getColorTargetStates().isEmpty())
+            throw new IllegalStateException(pipeline.getLocation() + " draws into the level but states no colour target");
+        //?}
         PIPELINES.add(pipeline);
         return pipeline;
     }

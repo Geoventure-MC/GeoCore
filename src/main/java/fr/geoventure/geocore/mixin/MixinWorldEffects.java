@@ -24,6 +24,31 @@ public class MixinWorldEffects {
         WorldEffects.begin();
     }
 
+    //? if >=26.3 {
+    // The stage events around translucent terrain fire inside the open world pass, where no texture can be copied and
+    // the pass cannot be replaced. Taken before the arguments of the next draw are loaded, so it gets the new pass.
+    @org.spongepowered.asm.mixin.injection.ModifyVariable(method = "executeClassicTransparency", argsOnly = true,
+            at = @At(value = "CONSTANT", args = "stringValue=translucentTerrain"))
+    private com.mojang.renderpearl.api.commands.RenderPass geocore$beforeTranslucentTerrain(
+            com.mojang.renderpearl.api.commands.RenderPass pass) {
+        return WorldEffects.beforeTranslucentTerrain(pass);
+    }
+
+    @org.spongepowered.asm.mixin.injection.ModifyVariable(method = "executeClassicTransparency", argsOnly = true,
+            at = @At(value = "CONSTANT", args = "stringValue=neoforge_render_after_translucent_blocks"))
+    private com.mojang.renderpearl.api.commands.RenderPass geocore$afterTranslucentTerrain(
+            com.mojang.renderpearl.api.commands.RenderPass pass) {
+        return WorldEffects.afterTranslucentTerrain(pass);
+    }
+
+    @Inject(method = "executeClassicTransparency", at = @At("RETURN"))
+    private void geocore$closeWorldPass(net.minecraft.client.renderer.chunk.ChunkSectionsToRender chunks,
+            net.minecraft.client.renderer.feature.FeatureRenderDispatcher.PreparedFrame features,
+            com.mojang.renderpearl.api.commands.RenderPass pass, CallbackInfo ci) {
+        pass.close();
+    }
+    //?}
+
     //? if <26.1 {
     /*// 1.21.11 keeps the culling frustum in a renderLevel local; 26.1's camera holds it.
     @Inject(method = "prepareCullFrustum", at = @At("RETURN"))

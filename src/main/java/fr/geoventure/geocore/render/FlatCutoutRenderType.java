@@ -40,7 +40,7 @@ public final class FlatCutoutRenderType {
     private FlatCutoutRenderType() {}
 
     //? if >=1.21.11 {
-    private static final RenderPipeline PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.vertices(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+    private static final RenderPipeline PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.vertices(PipelineStates.opaque(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET))
             .withLocation("pipeline/golem_flat_cutout")
             .withVertexShader("core/entity")
             .withFragmentShader("core/entity")
@@ -68,7 +68,7 @@ public final class FlatCutoutRenderType {
 
     // decal: the same, drawn with a depth bias toward the camera (vanilla's polygon-offset text), for a sheet laid
     // a hair in front of a surface - 1.7 put the RBMK numitron digits a thousandth of a block over the tube glass.
-    private static final RenderPipeline DECAL_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.vertices(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+    private static final RenderPipeline DECAL_PIPELINE = WorldPipelines.add(PipelineStates.depth(PipelineStates.vertices(PipelineStates.opaque(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET))
             .withLocation("pipeline/golem_flat_cutout_decal")
             .withVertexShader("core/entity")
             .withFragmentShader("core/entity")
