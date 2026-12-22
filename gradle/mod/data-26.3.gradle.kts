@@ -248,7 +248,9 @@ fun Project.applyData263(mcVersion: String) {
                         if (entries.isNotEmpty()) byCategory[category] = entries
                     }
                     if ((byCategory.isNotEmpty() || costs.isNotEmpty()) && !attributes.containsKey("minecraft:gameplay/natural_mob_spawns")) {
-                        attributes["minecraft:gameplay/natural_mob_spawns"] = mapOf("spawns_by_category" to byCategory, "spawn_costs" to costs)
+                        // "overlay" comme les biomes vanilla : sinon NeoForge refuse les biome modifiers sur ce biome.
+                        attributes["minecraft:gameplay/natural_mob_spawns"] = mapOf("modifier" to "overlay",
+                            "argument" to mapOf("spawns_by_category" to byCategory, "spawn_costs" to costs))
                     }
                     json.remove("creature_spawn_probability")?.let { attributes.putIfAbsent("minecraft:gameplay/creature_world_gen_spawn_probability", it) }
                     val out = LinkedHashMap<String, Any?>()

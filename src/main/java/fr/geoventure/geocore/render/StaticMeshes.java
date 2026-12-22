@@ -91,8 +91,14 @@ public final class StaticMeshes {
 
     /** Whether resident drawing is in use now; while it is not, {@link #submit} is exactly the immediate submission. */
     public static boolean active() {
-        if (!enabled || failed) return false;
+        //? if >=26.3 {
+        // Custom geometry runs while the frame is prepared, before the main target is cleared: a draw issued there
+        // would be erased. The geometry goes into the staged vertex buffer instead.
+        return false;
+        //?} else {
+        /*if (!enabled || failed) return false;
         return !ShaderPacks.inUse();
+        *///?}
     }
 
     private static boolean supports(Surface surface) {
