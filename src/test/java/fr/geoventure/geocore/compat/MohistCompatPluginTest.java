@@ -22,4 +22,15 @@ class MohistCompatPluginTest {
         assertTrue(MohistCompatPlugin.selectMixin(false, "fr.geoventure.geocore.mixin.MixinBlockUse"));
         assertTrue(MohistCompatPlugin.selectMixin(true, "fr.geoventure.geocore.mixin.MixinAcceptedPlayerDeath"));
     }
+
+    @Test
+    void youerUsesItsOwnRespawnSelection() {
+        assertTrue(MohistCompatPlugin.selectYouerMixin(true, MohistCompatPlugin.YOUER_SELECTION_MIXIN));
+        assertFalse(MohistCompatPlugin.selectYouerMixin(true, MohistCompatPlugin.SELECTION_MIXIN));
+        assertFalse(MohistCompatPlugin.selectYouerMixin(false, MohistCompatPlugin.YOUER_SELECTION_MIXIN));
+        assertTrue(MohistCompatPlugin.selectYouerMixin(false, MohistCompatPlugin.SELECTION_MIXIN));
+        assertFalse(MohistCompatPlugin.selectYouerMixin(false, MohistCompatPlugin.YOUER_SERVICES_MIXIN));
+        assertFalse(MohistCompatPlugin.selectYouerMixin(false, MohistCompatPlugin.YOUER_MIXINS + "SingleTick"));
+        assertTrue(MohistCompatPlugin.selectYouerMixin(true, "fr.geoventure.geocore.mixin.MixinBlockUse"));
+    }
 }

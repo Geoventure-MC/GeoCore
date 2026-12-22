@@ -55,7 +55,8 @@ public abstract class CompatChunkGenerator extends ChunkGenerator {
     }
     *///?}
 
-    @Override
+    //? if <26.3 {
+    /*@Override
     public ChunkGeneratorStructureState createState(HolderLookup<StructureSet> structureSets, RandomState randomState,
                                                     long levelSeed) {
         this.seed = levelSeed;
@@ -63,6 +64,8 @@ public abstract class CompatChunkGenerator extends ChunkGenerator {
         if (getBiomeSource() instanceof CompatBiomeSource source) source.useSeed(levelSeed);
         return super.createState(structureSets, randomState, levelSeed);
     }
+    *///?}
+    // 26.3: MixinChunkGeneratorSeed calls useSeed, because Youer changes the signature of createState.
 
     /**
      * Gives a generator built outside a level (a GameTest, a preview) its seed; a level's own generator gets it from

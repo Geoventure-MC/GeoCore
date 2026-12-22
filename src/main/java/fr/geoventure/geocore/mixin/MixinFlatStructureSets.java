@@ -21,8 +21,9 @@ import java.util.stream.Stream;
 public abstract class MixinFlatStructureSets {
 
     //? if >=26.3 {
+    // No descriptor: Youer appends a SpigotWorldConfig to both methods.
     @ModifyArg(method = "createState", at = @At(value = "INVOKE", target =
-            "Lnet/minecraft/world/level/chunk/ChunkGeneratorStructureState;createForFlat(Lnet/minecraft/world/level/levelgen/RandomState;JLnet/minecraft/world/level/ChunkPos;Lnet/minecraft/world/level/biome/BiomeSource;Ljava/util/stream/Stream;)Lnet/minecraft/world/level/chunk/ChunkGeneratorStructureState;"),
+            "Lnet/minecraft/world/level/chunk/ChunkGeneratorStructureState;createForFlat"),
             index = 4)
     //?} else {
     /*@ModifyArg(method = "createState", at = @At(value = "INVOKE", target =

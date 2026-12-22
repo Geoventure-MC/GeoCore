@@ -18,10 +18,26 @@ public final class Portals {
         /*portal = net.minecraftforge.event.ForgeEventFactory.onTrySpawnPortal(level, pos, portal);
          *///?}
         //? if >=1.21.11 {
-        portal.ifPresent(shape -> shape.createPortalBlocks(level));
+        portal.ifPresent(shape -> fill(shape, level));
         //?} else {
         /*portal.ifPresent(PortalShape::createPortalBlocks);
          *///?}
         return portal.isPresent();
     }
+
+    //? if >=1.21.11 {
+    /** Youer replaces {@code createPortalBlocks(LevelAccessor)} with {@code (LevelAccessor, Entity)}. */
+    private static void fill(PortalShape shape, ServerLevel level) {
+        try {
+            shape.createPortalBlocks(level);
+        } catch (NoSuchMethodError hybrid) {
+            try {
+                PortalShape.class.getMethod("createPortalBlocks", net.minecraft.world.level.LevelAccessor.class,
+                        net.minecraft.world.entity.Entity.class).invoke(shape, level, null);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("No portal filling method on this server", e);
+            }
+        }
+    }
+    //?}
 }

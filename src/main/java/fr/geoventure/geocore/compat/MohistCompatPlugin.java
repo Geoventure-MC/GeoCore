@@ -21,9 +21,14 @@ public final class MohistCompatPlugin implements IMixinConfigPlugin {
     static final String STANDARD_RESPAWN_MIXIN = "fr.geoventure.geocore.mixin.MixinPlayerListRespawns";
     static final String MOHIST_RESPAWN_MIXIN = "fr.geoventure.geocore.mixin.MixinPlayerListRespawnsMohist";
 
-    private static final boolean MOHIST = detectMohist();
+    /** Youer 26.3 : {@code PlayerList.respawn} passe par {@code findRespawnPositionAndUseSpawnBlock0}. */
+    static final String SELECTION_MIXIN = "fr.geoventure.geocore.mixin.MixinRespawnSelection";
+    static final String YOUER_SELECTION_MIXIN = "fr.geoventure.geocore.mixin.MixinRespawnSelectionYouer";
 
-    private static boolean detectMohist() {
+    private static final boolean MOHIST = detect("com/mohistmc/MohistMCStart.class", "com/mohistmc/MohistMC.class");
+    private static final boolean YOUER = detect("com/mohistmc/youer/Metrics.class");
+
+    private static boolean detect(String... classes) {
         ClassLoader[] loaders = new ClassLoader[] {
                 Thread.currentThread().getContextClassLoader(),
                 MohistCompatPlugin.class.getClassLoader(),
@@ -33,9 +38,8 @@ public final class MohistCompatPlugin implements IMixinConfigPlugin {
             if (cl == null) {
                 continue;
             }
-            if (cl.getResource("com/mohistmc/MohistMCStart.class") != null
-                    || cl.getResource("com/mohistmc/MohistMC.class") != null) {
-                return true;
+            for (String name : classes) {
+                if (cl.getResource(name) != null) return true;
             }
         }
         return false;
@@ -51,8 +55,18 @@ public final class MohistCompatPlugin implements IMixinConfigPlugin {
         return true;
     }
 
+    static final String YOUER_SERVICES_MIXIN = "fr.geoventure.geocore.mixin.MixinYouerServicesHook";
+    /** Every Youer-only mixin but the respawn selection is named {@code MixinYouer*}. */
+    static final String YOUER_MIXINS = "fr.geoventure.geocore.mixin.MixinYouer";
+
+    static boolean selectYouerMixin(boolean isYouer, String mixinClassName) {
+        if (YOUER_SELECTION_MIXIN.equals(mixinClassName) || mixinClassName.startsWith(YOUER_MIXINS)) return isYouer;
+        return !SELECTION_MIXIN.equals(mixinClassName) || !isYouer;
+    }
+
     @Override
     public void onLoad(String mixinPackage) {
+        if (YOUER) System.out.println("[GeoCore] Youer detecte : MixinRespawnSelectionYouer active.");
         if (MOHIST) {
             System.out.println("[GeoCore-MohistCompat] Mohist detecte : MixinPlayerListRespawnsMohist active a la place de MixinPlayerListRespawns.");
         }
@@ -65,7 +79,7 @@ public final class MohistCompatPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return selectMixin(MOHIST, mixinClassName);
+        return selectMixin(MOHIST, mixinClassName) && selectYouerMixin(YOUER, mixinClassName);
     }
 
     @Override
@@ -79,6 +93,7 @@ public final class MohistCompatPlugin implements IMixinConfigPlugin {
 
     @Override
     public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+        if (YOUER_SERVICES_MIXIN.equals(mixinClassName)) YouerServices.addVanillaCall(targetClass);
     }
 
     @Override

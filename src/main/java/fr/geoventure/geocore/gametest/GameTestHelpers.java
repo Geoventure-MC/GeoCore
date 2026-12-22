@@ -446,7 +446,13 @@ public final class GameTestHelpers {
             });
         }
         for (ServerPlayer player : stale) {
-            level.getServer().getPlayerList().remove(player);
+            // Reflective: Paper servers (Youer) change the return type of PlayerList.remove.
+            try {
+                var players = level.getServer().getPlayerList();
+                players.getClass().getMethod("remove", ServerPlayer.class).invoke(players, player);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
         }
     }
 

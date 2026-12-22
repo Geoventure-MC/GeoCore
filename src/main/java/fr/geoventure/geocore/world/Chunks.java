@@ -129,6 +129,11 @@ public final class Chunks {
         /*level.getChunkSource().removeRegionTicket(TICKING, pos, TICKING_RADIUS, pos);
         *///?}
     }
+    //? if >=26.3 {
+    private static final boolean PAPER_CHUNKS = Chunks.class.getClassLoader()
+            .getResource("ca/spottedleaf/moonrise/patches/chunk_system/level/ChunkSystemServerLevel.class") != null;
+    //?}
+
     /** Waits until a caller-held chunk ticks entities and has read its stored ones; takes and releases no claim. */
     public static void loadEntityTicking(ServerLevel level, int chunkX, int chunkZ) {
         var cache = level.getChunkSource();
@@ -136,6 +141,20 @@ public final class Chunks {
         cache.runDistanceManagerUpdates();
         level.getChunk(chunkX, chunkZ);
         var pos = new ChunkPos(chunkX, chunkZ);
+        //? if >=26.3 {
+        if (PAPER_CHUNKS) {
+            // Paper's chunk system (Youer) refuses the holder futures; it answers through the level instead.
+            var middle = pos.getMiddleBlockPosition(level.getMinY());
+            level.getServer().managedBlock(() -> {
+                if (level.isPositionEntityTicking(middle)) return true;
+                cache.runDistanceManagerUpdates();
+                cache.pollTask();
+                return level.isPositionEntityTicking(middle);
+            });
+            level.waitForEntities(pos, 0);
+            return;
+        }
+        //?}
         var ticking = cache.getVisibleChunkIfPresent(pack(chunkX, chunkZ)).getEntityTickingChunkFuture();
         level.getServer().managedBlock(() -> {
             if (ticking.isDone()) return true;
@@ -165,6 +184,9 @@ public final class Chunks {
     /** Waits for a caller-held chunk's native send dependencies, including lighting, before a player send. */
     public static LevelChunk loadForSending(ServerLevel level, int chunkX, int chunkZ) {
         loadEntityTicking(level, chunkX, chunkZ);
+        //? if >=26.3 {
+        if (PAPER_CHUNKS) return level.getChunk(chunkX, chunkZ);
+        //?}
         var cache = level.getChunkSource();
         var holder = cache.getVisibleChunkIfPresent(pack(chunkX, chunkZ));
         //? if >=1.21.1 {
