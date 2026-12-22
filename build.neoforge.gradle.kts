@@ -240,7 +240,7 @@ tasks.processResources {
         "entity_tick_mixins" to "",
         // Respawns: 1.21+ picks the point in ServerPlayer (MixinRespawnSelection).
         // 26.3: the Youer selection, picked by MohistCompatPlugin, and the seed hook (createState differs on Youer).
-        "legacy_respawn_mixins" to if (stonecutter.eval(mcVersion, ">=26.3")) ", \"MixinRespawnSelectionYouer\", \"MixinChunkGeneratorSeed\", \"MixinYouerServicesHook\", \"MixinYouerSingleTick\", \"MixinYouerMarked\", \"MixinYouerRemove\", \"MixinYouerSetTarget\", \"MixinYouerAttributes\", \"MixinYouerChunkPromotion\", \"MixinYouerAttachments\", \"MixinYouerClone\", \"MixinYouerRespawn\", \"MixinYouerExperience\"" else "",
+        "legacy_respawn_mixins" to if (stonecutter.eval(mcVersion, ">=26.3")) ", \"MixinRespawnSelectionYouer\", \"MixinChunkGeneratorSeed\", \"MixinYouerServicesHook\", \"MixinYouerSingleTick\", \"MixinYouerMarked\", \"MixinYouerRemove\", \"MixinYouerSetTarget\", \"MixinYouerAttributes\", \"MixinStoredBlockItemFix\", \"MixinYouerPlayerDrops\", \"MixinYouerDropCapture\", \"MixinYouerBlockEntityLoad\", \"MixinYouerTreeType\", \"MixinYouerChunkPromotion\", \"MixinYouerAttachments\", \"MixinYouerClone\", \"MixinYouerRespawn\", \"MixinYouerExperience\"" else "",
         "physics_mixins" to if (mcVersion == "1.21.11") ", \"MixinLegacyFluidTravel\""
             else if (stonecutter.eval(mcVersion, ">=26.4")) ", \"MixinEntityFluidAir\", \"MixinEntityLavaLike\"" else "",
         // Chunks.loadEntityTicking before 26.1 (EntitySectionsAccess).
