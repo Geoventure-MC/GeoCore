@@ -2,6 +2,7 @@ package fr.geoventure.geocore.gui;
 
 import org.junit.jupiter.api.Test;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.components.EditBox;
 
 import java.util.Arrays;
@@ -13,11 +14,11 @@ class EditBoxInputTest {
 
     @Test
     void focusedFieldsOwnInventoryAndJeiShortcutKeysButNotEscape() {
-        assertTrue(EditBoxInput.consumesKey(69)); // E / inventory
-        assertTrue(EditBoxInput.consumesKey(82)); // R / JEI recipe lookup
-        assertTrue(EditBoxInput.consumesKey(85)); // U / JEI usage lookup
-        assertFalse(EditBoxInput.consumesKey(256)); // Escape still closes the screen
-        assertFalse(EditBoxInput.consumesKey(258)); // Tab still traverses focused widgets
+        assertTrue(EditBoxInput.consumesKey(InputConstants.KEY_E)); // E / inventory
+        assertTrue(EditBoxInput.consumesKey(InputConstants.KEY_R)); // R / JEI recipe lookup
+        assertTrue(EditBoxInput.consumesKey(InputConstants.KEY_U)); // U / JEI usage lookup
+        assertFalse(EditBoxInput.consumesKey(InputConstants.KEY_ESCAPE)); // Escape still closes the screen
+        assertFalse(EditBoxInput.consumesKey(InputConstants.KEY_TAB)); // Tab still traverses focused widgets
     }
 
     @Test
