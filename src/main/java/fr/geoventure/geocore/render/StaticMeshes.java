@@ -85,20 +85,17 @@ public final class StaticMeshes {
     public static void init() {
         if (initialised) return;
         initialised = true;
+        //? if neoforge && >=26.3 {
+        ResidentFrame.install();
+        //?}
         ClientResourceReloads.register("geocore", "static_meshes", StaticMeshes::close);
         HarnessQueryRegistry.register("golem_static_meshes", (mc, params) -> query(params));
     }
 
     /** Whether resident drawing is in use now; while it is not, {@link #submit} is exactly the immediate submission. */
     public static boolean active() {
-        //? if >=26.3 {
-        // Custom geometry runs while the frame is prepared, before the main target is cleared: a draw issued there
-        // would be erased. The geometry goes into the staged vertex buffer instead.
-        return false;
-        //?} else {
-        /*if (!enabled || failed) return false;
+        if (!enabled || failed) return false;
         return !ShaderPacks.inUse();
-        *///?}
     }
 
     private static boolean supports(Surface surface) {
@@ -107,9 +104,11 @@ public final class StaticMeshes {
         // Before 26.1 no-cull cutout (every GUI icon: the slot's Y flip) runs the culled program; its render type culls.
         //? if <1.21.11 {
         /*return blend == Surface.Blend.CUTOUT_NO_CULL;
-        *///?} else {
-        return false;
-        //?}
+        *///?} elif neoforge && >=26.3 {
+        return blend == Surface.Blend.CUTOUT_NO_CULL;
+        //?} else {
+        /*return false;
+        *///?}
     }
 
     /**
@@ -134,6 +133,9 @@ public final class StaticMeshes {
     private static boolean drawResident(PoseStack.Pose pose, VertexConsumer buffer, Surface surface, Geometry geometry,
                                         int light, int overlay, int color) {
         if (!active()) return false;
+        //? if neoforge && >=26.3 {
+        if (!ResidentFrame.open()) return false;
+        //?}
         if (!(buffer instanceof BufferBuilder) && !PLAIN_WRITERS.contains(buffer.getClass().getName())) {
             // a wrapper (the glowing outline's double consumer, a shader pack's): it must see the vertices
             lastWrapper = buffer.getClass().getName();
@@ -159,7 +161,11 @@ public final class StaticMeshes {
         long now = System.nanoTime();
         mesh.lastUsed = now;
         try {
-            Backend.draw(pose, mesh, surface, light, overlay, color);
+            //? if neoforge && >=26.3 {
+            ResidentFrame.add(pose, mesh, Backend.format(), surface, Backend.normalises(pose), light, overlay, color);
+            //?} else {
+            /*Backend.draw(pose, mesh, surface, light, overlay, color);
+            *///?}
         } catch (Throwable t) {
             fail("draw of " + geometry.name() + " failed", t);
             return false;
@@ -167,6 +173,15 @@ public final class StaticMeshes {
         draws++;
         if (now - lastSweep > 1_000_000_000L) sweep(now);
         return true;
+    }
+
+    /** Runs a step of the frame; a failure switches resident drawing off, and the immediate path takes over. */
+    static void guard(String what, Runnable step) {
+        try {
+            step.run();
+        } catch (Throwable t) {
+            fail(what + " failed", t);
+        }
     }
 
     private static void fail(String what, Throwable t) {
@@ -191,6 +206,9 @@ public final class StaticMeshes {
         for (Mesh mesh : MESHES.values()) mesh.close();
         MESHES.clear();
         REJECTED.clear();
+        //? if neoforge && >=26.3 {
+        ResidentFrame.clear();
+        //?}
         Backend.reload();
     }
 

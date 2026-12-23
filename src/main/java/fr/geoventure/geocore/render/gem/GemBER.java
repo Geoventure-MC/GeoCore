@@ -47,6 +47,9 @@ public abstract class GemBER<T extends BlockEntity, S extends CompatRenderState>
         //? if >=1.21.11 {
         StaleSections.install();
         //?}
+        //? if neoforge && >=26.3 {
+        fr.geoventure.geocore.render.StaticMeshes.init();
+        //?}
     }
 
     /** States this renderer's model. Runs once, on the render thread, before the first frame. */
@@ -58,6 +61,10 @@ public abstract class GemBER<T extends BlockEntity, S extends CompatRenderState>
         if (built == null) {
             built = Gem.model();
             setup(built);
+            //? if neoforge && >=26.3 {
+            // GemRender has no 26.3 build: the resident meshes are what keeps a hall of machines off the CPU.
+            built.resident();
+            //?}
             built.seal();
             model = built;
         }

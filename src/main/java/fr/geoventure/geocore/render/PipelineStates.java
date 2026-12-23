@@ -138,7 +138,8 @@ public final class PipelineStates {
     /** The pipeline's colour targets, compared by value. */
     public static Object colorTargets(RenderPipeline pipeline) {
         //? if >=26.3 {
-        return pipeline.getColorTargetStates();
+        // The pipeline's own list compares its elements by identity.
+        return new java.util.ArrayList<>(pipeline.getColorTargetStates());
         //?} else {
         /*return pipeline.getColorTargetState();
         *///?}

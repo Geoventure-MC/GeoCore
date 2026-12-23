@@ -831,7 +831,12 @@ public final class Gem {
             SubmitSink target = part.order() == 0 ? sink : sink.order(part.order());
             Surface surface = part.surfaceOf(state);
             if (poseStack.last().pose().determinant3x3() < 0F) surface = surface.unculled();
-            if (model.resident) {
+            boolean resident = model.resident;
+            //? if neoforge && >=26.3 {
+            // A 26.3 resident part is drawn ahead of the submit pass, so one that asked for a later place keeps it.
+            resident &= part.order() == 0;
+            //?}
+            if (resident) {
                 StaticMeshes.submit(target, poseStack, surface, geometry, light,
                         overlay, tint);
             } else {
