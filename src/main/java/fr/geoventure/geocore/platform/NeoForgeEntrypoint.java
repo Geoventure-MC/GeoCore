@@ -33,10 +33,13 @@ public class NeoForgeEntrypoint {
         fr.geoventure.geocore.world.Physics.init();
         fr.geoventure.geocore.world.RecipeTables.init();
         fr.geoventure.geocore.world.LootCounts.init();
+        fr.geoventure.geocore.world.Regions.init();
+        fr.geoventure.geocore.world.ShieldDecorations.init();
         fr.geoventure.geocore.data.DataFiles.init();
         ProfilerCommands.init();
         if (Platform.isClient()) ProfilerCommands.initClient();
         if (Platform.isClient()) UnbakedModels.initialize();
+        if (Platform.isClient()) fr.geoventure.geocore.client.WornModels.install();
         if (Platform.isClient()) fr.geoventure.geocore.data.DataFiles.initClient();
         if (Platform.isClient()) fr.geoventure.geocore.world.RecipeTables.initClient();
         // The GUI scene renderer must be registered before the game renderer builds its PiP list.

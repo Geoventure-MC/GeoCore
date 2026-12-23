@@ -1,8 +1,10 @@
 package fr.geoventure.geocore.world;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -86,7 +88,7 @@ public final class CustomRecipes {
                         net.minecraft.world.item.ItemStackTemplate.STREAM_CODEC,
                         recipe -> recipe.resultTemplate(),
                         (ingredients, result) -> factory.create("", "", ingredients, ItemStackSpec.fromTemplate(result)));
-        return serializerOf(codec, stream);
+        return shownInViewers(serializerOf(codec, stream));
         //?} else if >=1.21.1 {
         /*com.mojang.serialization.MapCodec<T> codec =
                 com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -205,7 +207,7 @@ public final class CustomRecipes {
                         recipe -> recipe.copyFrom(),
                         (pattern, key, result, copyFrom) -> factory.create("", "", pattern, key,
                                 ItemStackSpec.fromTemplate(result), copyFrom));
-        return serializerOf(codec, stream);
+        return shownInViewers(serializerOf(codec, stream));
     }
     //?}
 
@@ -236,7 +238,7 @@ public final class CustomRecipes {
                         recipe -> recipe.cookingTime(),
                         (ingredient, result, experience, cookingTime) ->
                                  factory.create("", "", ingredient, ItemStackSpec.fromTemplate(result), experience, cookingTime));
-        return serializerOf(codec, stream);
+        return shownInViewers(serializerOf(codec, stream));
     }
     //?}
 
@@ -426,7 +428,7 @@ public final class CustomRecipes {
                         recipe -> recipe.resultTemplate(),
                         (ingredients, copyFrom, result) ->
                                 factory.create("", "", ingredients, copyFrom, ItemStackSpec.fromTemplate(result)));
-        return serializerOf(codec, stream);
+        return shownInViewers(serializerOf(codec, stream));
     }
     //?}
 
@@ -541,20 +543,45 @@ public final class CustomRecipes {
      ^/
     private static ItemStack legacyResult(com.google.gson.JsonObject json) {
         ItemStack stack = net.minecraft.world.item.crafting.ShapedRecipe.itemStackFromJson(json);
+        net.minecraft.nbt.CompoundTag tag = legacyResultTag(json);
+        if (tag != null) stack.setTag(tag);
+        return stack;
+    }
+
+    static net.minecraft.nbt.CompoundTag legacyResultTag(com.google.gson.JsonObject json) {
         com.google.gson.JsonObject tag = json.has("tag") ? net.minecraft.util.GsonHelper.getAsJsonObject(json, "tag")
                 : json.has("nbt") ? net.minecraft.util.GsonHelper.getAsJsonObject(json, "nbt") : null;
-        if (tag != null) {
-            try {
-                stack.setTag(net.minecraft.nbt.TagParser.parseTag(tag.toString()));
-            } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
-                throw new com.google.gson.JsonSyntaxException("Invalid result tag: " + tag, e);
-            }
+        if (tag == null) return null;
+        try {
+            return net.minecraft.nbt.TagParser.parseTag(tag.toString());
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            throw new com.google.gson.JsonSyntaxException("Invalid result tag: " + tag, e);
         }
-        return stack;
     }
     *///?}
 
     //? if >=1.21.11 {
+    private static final List<RecipeSerializer<?>> SHOWN = new ArrayList<>();
+
+    private static <T extends net.minecraft.world.item.crafting.Recipe<?>> RecipeSerializer<T> shownInViewers(
+            RecipeSerializer<T> serializer) {
+        SHOWN.add(serializer);
+        return serializer;
+    }
+
+    /**
+     * Has Fabric send the component recipes to clients, where JEI reads them: JEI asks only for vanilla's serializers there.
+     * Call after registration. A serializer no mod registered has no id, and syncing it would disconnect every client.
+     */
+    public static void sendToClients() {
+        //? if fabric {
+        /*for (RecipeSerializer<?> serializer : SHOWN) {
+            if (BuiltInRegistries.RECIPE_SERIALIZER.getKey(serializer) == null) continue;
+            net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(serializer);
+        }
+        *///?}
+    }
+
     /** A serializer from its two codecs: a record on 26.1, an interface on 1.21.11. */
     public static <T extends net.minecraft.world.item.crafting.Recipe<?>> RecipeSerializer<T> serializerOf(
             com.mojang.serialization.MapCodec<T> codec,

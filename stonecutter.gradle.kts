@@ -224,6 +224,8 @@ stonecutter parameters {
             replace(".withSampler(\"Sampler\" + i)", ".withBindGroupLayout(fr.geoventure.geocore.render.PipelineStates.sampler(\"Sampler\" + i))")
             replace(".withUniform(\"GeoCoreSkyShader\", UniformType.UNIFORM_BUFFER)",
                     ".withBindGroupLayout(fr.geoventure.geocore.render.PipelineStates.uniform(\"GeoCoreSkyShader\"))")
+            replace(".withUniform(\"GeoCorePostPass\", UniformType.UNIFORM_BUFFER)",
+                    ".withBindGroupLayout(fr.geoventure.geocore.render.PipelineStates.uniform(\"GeoCorePostPass\"))")
             replace(".withUniform(\"StaticMesh\", com.mojang.blaze3d.shaders.UniformType.UNIFORM_BUFFER)",
                     ".withBindGroupLayout(fr.geoventure.geocore.render.PipelineStates.uniform(\"StaticMesh\"))")
             replace("levelRenderer.getTranslucentTarget()", "levelRenderer.translucentTarget()")
@@ -271,6 +273,8 @@ stonecutter parameters {
             replace("com.mojang.blaze3d.textures.GpuTextureView", "com.mojang.renderpearl.api.textures.GpuTextureView")
             replace("com.mojang.blaze3d.buffers.@Nullable GpuBuffer", "com.mojang.renderpearl.api.buffers.@Nullable GpuBuffer")
             replace("InputConstants.Type.KEYSYM", "InputConstants.Type.KEYBOARD")
+            // Density functions moved into their own package (DensityFunction and DensityFunctions).
+            replace("net.minecraft.world.level.levelgen.DensityFunction", "net.minecraft.world.level.levelgen.densityfunction.DensityFunction")
             // The hand-equip state moved out of the renderer into its own class; qualified spellings first.
             replace("net.minecraft.client.renderer.ItemInHandRenderer", "net.minecraft.client.player.FirstPersonHandsAndItems")
             // 26.4 moved these back to blaze3d.
@@ -307,6 +311,10 @@ stonecutter parameters {
             replace("vanilla.extractRenderState(graphics, deltaTracker)", "vanilla.extractRenderState(graphics)")
             replace("(graphics, deltaTracker) ->", "(graphics) ->")
             replace("(graphics, delta) ->", "(var graphics) ->")
+            // NeoForge 26.4 renamed its GUI layers to HUD layers; members and order are unchanged.
+            replace("VanillaGuiLayers", "VanillaHudLayers")
+            replace("RegisterGuiLayersEvent", "RegisterHudLayersEvent")
+            replace("RenderGuiLayerEvent", "RenderHudLayerEvent")
         }
         // 1.21.11 moved these vanilla entity classes into per-animal/per-vehicle packages. The old
         // spellings cannot occur in 1.21.11+ code and the new ones cannot occur below it, so the rename

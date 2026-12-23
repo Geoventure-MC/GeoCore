@@ -1,5 +1,7 @@
 package fr.geoventure.geocore.gametest;
 
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.phys.AABB;
 
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -68,6 +70,33 @@ public final class GameTestHelpers {
         //?}
     }
 
+    /** Another mod's answer to a right-clicked block, as its listener gives it to the loader. */
+    @FunctionalInterface
+    public interface BlockUse {
+        /** Null leaves the click alone; on NeoForge and Forge every other answer cancels it. */
+        InteractionResult clicked(Player player, InteractionHand hand, BlockPos pos);
+    }
+
+    /** Listens to the loader's right-click-block event for the whole run: answer null for other tests' blocks. */
+    public static void onBlockUse(BlockUse listener) {
+        //? if fabric {
+        /*net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            InteractionResult answer = listener.clicked(player, hand, hit.getBlockPos());
+            return answer == null ? InteractionResult.PASS : answer;
+        });
+        *///?} elif neoforge {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                (net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) -> {
+                    if (listener.clicked(event.getEntity(), event.getHand(), event.getPos()) != null) event.setCanceled(true);
+                });
+        //?} elif forge {
+        /*net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                (net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) -> {
+                    if (listener.clicked(event.getEntity(), event.getHand(), event.getPos()) != null) event.setCanceled(true);
+                });
+        *///?}
+    }
+
     /** Runs cleanup against the actual outcome, including a timeout or a failure in a scheduled callback. */
     public static void onCompletion(GameTestHelper helper, Runnable passed, Runnable failed) {
         helper.testInfo.addListener(new GameTestListener() {
@@ -125,7 +154,7 @@ public final class GameTestHelpers {
             @Override public boolean isCreative() { return creative; }
             @Override public boolean isLocalPlayer() { return true; }
             //? if fabric {
-            /^// Vanilla's Player.drop only builds the item entity; ServerPlayer is what puts it in the
+            // Vanilla's Player.drop only builds the item entity; ServerPlayer is what puts it in the
             // level (Forge's toss hook does it for every player, so only Fabric needs this).
             @Override public net.minecraft.world.entity.item.ItemEntity drop(net.minecraft.world.item.ItemStack stack, boolean dropAround,
                                                                             boolean includeThrower) {
@@ -133,7 +162,7 @@ public final class GameTestHelpers {
                 if (dropped != null && !level().isClientSide()) level().addFreshEntity(dropped);
                 return dropped;
             }
-            ^///?}
+            //?}
         }
         Player player = new MockPlayer();
         player.getAbilities().instabuild = creative;

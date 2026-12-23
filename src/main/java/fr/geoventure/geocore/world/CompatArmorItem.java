@@ -1,6 +1,7 @@
 package fr.geoventure.geocore.world;
 
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -32,13 +33,24 @@ public class CompatArmorItem extends
     *///?}
 {
 
-    private final ArmorSlot armorSlot;
+    public enum WornAppearance { MATERIAL, CUSTOM_MODEL }
 
-    @SuppressWarnings("unchecked")
+    private static final List<CompatArmorItem> CUSTOM_MODELS = new CopyOnWriteArrayList<>();
+
+    private final ArmorSlot armorSlot;
+    private final WornAppearance wornAppearance;
+
     public CompatArmorItem(GeoCoreArmorMaterial material, ArmorSlot slot, Item.Properties properties) {
+        this(material, slot, properties, WornAppearance.MATERIAL);
+    }
+
+    /** A custom worn model is submitted by the consumer's humanoid layer using the equipped stack. */
+    @SuppressWarnings("unchecked")
+    protected CompatArmorItem(GeoCoreArmorMaterial material, ArmorSlot slot, Item.Properties properties,
+                              WornAppearance appearance) {
         //? if >=1.21.11 {
         super(configure((net.minecraft.world.item.equipment.ArmorMaterial) material.nativeMaterial(), slot,
-                properties, material.enchantmentValue()));
+                properties, material.enchantmentValue(), appearance));
         //?} else if >=1.21.1 {
         /*super((net.minecraft.core.Holder<net.minecraft.world.item.ArmorMaterial>) material.nativeMaterial(), type(slot),
                 properties.durability(type(slot).getDurability(material.durability())));
@@ -46,6 +58,17 @@ public class CompatArmorItem extends
         /*super((net.minecraft.world.item.ArmorMaterial) material.nativeMaterial(), type(slot), properties);
         *///?}
         this.armorSlot = slot;
+        this.wornAppearance = appearance;
+        if (appearance == WornAppearance.CUSTOM_MODEL) CUSTOM_MODELS.add(this);
+    }
+
+    /** Every item drawn by its own worn model, for the loaders' armour hooks below 1.21.11. */
+    public static List<CompatArmorItem> customModels() {
+        return CUSTOM_MODELS;
+    }
+
+    public final WornAppearance wornAppearance() {
+        return wornAppearance;
     }
 
     /**
@@ -92,7 +115,7 @@ public class CompatArmorItem extends
      ^/
     @Override
     public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
-        fr.geoventure.geocore.render.ForgeItemRenderers.initialize(consumer);
+        consumer.accept(fr.geoventure.geocore.client.WornModels.forgeArmor());
     }
     *///?}
 
@@ -163,7 +186,7 @@ public class CompatArmorItem extends
      */
     private static Item.Properties configure(net.minecraft.world.item.equipment.ArmorMaterial material,
                                              ArmorSlot slot, Item.Properties properties,
-                                             int enchantmentValue) {
+                                             int enchantmentValue, WornAppearance appearance) {
         net.minecraft.world.item.equipment.ArmorType type = switch (slot) {
             case HELMET -> net.minecraft.world.item.equipment.ArmorType.HELMET;
             case CHESTPLATE -> net.minecraft.world.item.equipment.ArmorType.CHESTPLATE;
@@ -171,17 +194,21 @@ public class CompatArmorItem extends
             case BOOTS -> net.minecraft.world.item.equipment.ArmorType.BOOTS;
         };
 
-        if (enchantmentValue > 0) return properties.humanoidArmor(material, type);
-
-        return properties
-                .durability(type.getDurability(material.durability()))
-                .attributes(material.createAttributes(type))
-                .component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
-                        net.minecraft.world.item.equipment.Equippable.builder(type.getSlot())
-                                .setEquipSound(material.equipSound())
-                                .setAsset(material.assetId())
-                                .build())
-                .repairable(material.repairIngredient());
+        if (enchantmentValue > 0) {
+            properties.humanoidArmor(material, type);
+            if (appearance == WornAppearance.MATERIAL) return properties;
+        } else {
+            properties.durability(type.getDurability(material.durability()))
+                    .attributes(material.createAttributes(type))
+                    .repairable(material.repairIngredient());
+        }
+        var equippable = net.minecraft.world.item.equipment.Equippable.builder(type.getSlot())
+                .setEquipSound(material.equipSound());
+        // An asset id with no file: vanilla keeps the stack as worn armour and draws nothing for it.
+        equippable.setAsset(appearance == WornAppearance.MATERIAL ? material.assetId()
+                : net.minecraft.resources.ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID,
+                        fr.geoventure.geocore.Ids.of("geocore", "none")));
+        return properties.component(net.minecraft.core.component.DataComponents.EQUIPPABLE, equippable.build());
     }
     //?} else {
     /*private static net.minecraft.world.item.ArmorItem.Type type(ArmorSlot slot) {

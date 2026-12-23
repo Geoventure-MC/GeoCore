@@ -24,11 +24,11 @@ import net.minecraft.world.item.crafting.CraftingInput;
 public abstract class CompatCustomRecipe implements CraftingRecipe {
 
     //? if <1.21.1
-    //private final net.minecraft.resources.ResourceLocation id;
+    /*private final net.minecraft.resources.ResourceLocation id;*/
 
     protected CompatCustomRecipe(String namespace, String path) {
         //? if <1.21.1
-        //this.id = fr.geoventure.geocore.Ids.of(namespace, path);
+        /*this.id = fr.geoventure.geocore.Ids.of(namespace, path);*/
     }
 
     @Override

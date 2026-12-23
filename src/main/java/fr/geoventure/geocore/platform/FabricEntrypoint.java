@@ -30,12 +30,17 @@ public class FabricEntrypoint implements ModInitializer {
         fr.geoventure.geocore.fluid.WorldFluids.installEntityPhysics();
         fr.geoventure.geocore.world.RecipeTables.init();
         fr.geoventure.geocore.world.LootCounts.init();
+        fr.geoventure.geocore.world.Regions.init();
+        fr.geoventure.geocore.world.ShieldDecorations.init();
         fr.geoventure.geocore.data.DataFiles.init();
         ProfilerCommands.init();
         // The GUI scene renderer must be registered before the game renderer builds its PiP list.
         if (Platform.isClient()) fr.geoventure.geocore.gui.GuiScenes.bootstrap();
         // Every GeoCore-based mod's geocore:entry, in dependency order, and the registries filled once.
         ModEntries.runFabric();
+        //? if >=1.21.11 {
+        fr.geoventure.geocore.world.CustomRecipes.sendToClients();
+        //?}
     }
 }
 *///?}

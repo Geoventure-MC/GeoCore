@@ -8,9 +8,9 @@ import java.util.function.Function;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.RenderTypeGroup;
@@ -49,7 +49,8 @@ final class UnbakedModelBindings {
                                Function<Material, TextureAtlasSprite> sprites, ModelState state, ItemOverrides overrides,
                                ResourceLocation location) {
             if (model instanceof GroupedModel groups) {
-                var hint = context.getRenderTypeHint();
+                // A translucent grouped model is one whose render type is translucent.
+                var hint = groups.spec().options().translucent() ? Ids.parse("minecraft:translucent") : context.getRenderTypeHint();
                 var renderTypes = hint == null ? RenderTypeGroup.EMPTY : context.getRenderType(hint);
                 var builder = IModelBuilder.of(context.useAmbientOcclusion(), context.useBlockLight(), context.isGui3d(),
                         context.getTransforms(), overrides, sprites.apply(context.getMaterial("particle")), renderTypes);

@@ -46,8 +46,8 @@ public class MixinLivingEntityRenderer {
             float partialTicks, float headYaw, CallbackInfo ci) {
     //?} else {
     /^private void geocore$applyPlayerPose(LivingEntity entity, PoseStack pose, float ageInTicks, float rotationYaw,
-            float partialTicks, CallbackInfo ci) {
-    ^///?}
+            float partialTicks, CallbackInfo ci) {^/
+    //?}
         if (entity instanceof Player player)
             PlayerRenderHooks.apply(player, pose, partialTicks);
     }

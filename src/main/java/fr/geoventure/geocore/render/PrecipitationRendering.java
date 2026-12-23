@@ -172,8 +172,7 @@ public final class PrecipitationRendering {
         com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline = pipeline(WorldTargets.fabulous());
         com.mojang.renderpearl.api.vertex.VertexFormat format = com.mojang.blaze3d.vertex.DefaultVertexFormat.PARTICLE;
         com.mojang.renderpearl.api.buffers.GpuBuffer vertexBuffer;
-        com.mojang.renderpearl.api.buffers.GpuBuffer indexBuffer;
-        com.mojang.renderpearl.api.pipeline.IndexType indexType;
+        int indexCount;
         try (com.mojang.blaze3d.vertex.ByteBufferBuilder bytes =
                      com.mojang.blaze3d.vertex.ByteBufferBuilder.exactlySized(quads * format.getVertexSize() * 4)) {
             com.mojang.blaze3d.vertex.BufferBuilder builder = new com.mojang.blaze3d.vertex.BufferBuilder(bytes,
@@ -188,10 +187,9 @@ public final class PrecipitationRendering {
             }
             try (com.mojang.blaze3d.vertex.MeshData mesh = builder.buildOrThrow()) {
                 vertexBuffer = Passes.upload(pipeline.getVertexFormatBinding(0), mesh.vertexBuffer());
-                com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer indices =
-                        com.mojang.blaze3d.systems.RenderSystem.getSequentialBuffer(mesh.drawState().primitiveTopology());
-                indexBuffer = indices.getBuffer(mesh.drawState().indexCount());
-                indexType = indices.type();
+                indexCount = mesh.drawState().indexCount();
+                // Grows the shared buffer now: the draw below runs inside an open pass, where uploads are refused.
+                com.mojang.blaze3d.systems.RenderSystem.getSequentialBuffer(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS).getBuffer(indexCount);
             }
         }
         com.mojang.renderpearl.api.buffers.GpuBufferSlice transforms = com.mojang.blaze3d.systems.RenderSystem.getDynamicUniforms()
@@ -200,15 +198,17 @@ public final class PrecipitationRendering {
         java.util.List<com.mojang.renderpearl.api.textures.GpuTextureView> views = new java.util.ArrayList<>();
         for (Precipitation.Batch batch : frame.batches()) views.add(TextureHandles.view(fr.geoventure.geocore.Ids.parse(batch.texture())));
         final var vertices = vertexBuffer;
-        final var indices = indexBuffer;
-        final var type = indexType;
+        final int drawnIndices = indexCount;
         return new Prepared(quads, pipeline, (pass, drawn) -> {
             Passes.pipeline(pass, drawn);
             com.mojang.blaze3d.systems.RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("DynamicTransforms", transforms);
             Passes.texture(pass, "Sampler2", Minecraft.getInstance().gameRenderer.lightmap(),
                     com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.LINEAR));
-            pass.setIndexBuffer(indices, type);
+            // Fetched again here: growing the shared buffer between prepare and draw closes the one it held then.
+            com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer indices =
+                    com.mojang.blaze3d.systems.RenderSystem.getSequentialBuffer(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS);
+            pass.setIndexBuffer(indices.getBuffer(drawnIndices), indices.type());
             Passes.vertices(pass, vertices);
             int first = 0;
             int index = 0;

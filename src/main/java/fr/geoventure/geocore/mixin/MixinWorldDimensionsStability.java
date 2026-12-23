@@ -46,8 +46,8 @@ public abstract class MixinWorldDimensionsStability {
             @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) net.minecraft.core.Registry<LevelStem> registry) {
         java.util.Set<ResourceKey<LevelStem>> keys = new java.util.HashSet<>(registry.registryKeySet());
         //? if >=1.21 {
-        keys.addAll(((WorldDimensions) (Object) this).dimensions().keySet());
-        //?} else {
+        /^keys.addAll(((WorldDimensions) (Object) this).dimensions().keySet());
+        ^///?} else {
         /^keys.addAll(((WorldDimensions) (Object) this).dimensions().registryKeySet());
         ^///?}
         int declared = 0;

@@ -162,8 +162,8 @@ public class CompatSwordItem extends
                 return net.minecraft.tags.BlockTags.INCORRECT_FOR_DIAMOND_TOOL;
             }
             //?} else {
-            /^@Override public int getLevel() { return 3; }
-            ^///?}
+            /^@Override public int getLevel() { return 3; }^/
+            //?}
             @Override public int getEnchantmentValue() { return 10; }
             @Override public net.minecraft.world.item.crafting.Ingredient getRepairIngredient() {
                 return net.minecraft.world.item.crafting.Ingredient.of(repairTag);
@@ -244,8 +244,8 @@ public class CompatSwordItem extends
                                 //? if >=1.21.1 {
                                 Item.TooltipContext context,
                                 //?} else {
-                                /^Level context,
-                                ^///?}
+                                /^Level context,^/
+                                //?}
                                 List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
         appendCompatHoverText(stack, CompatTooltipContext.INSTANCE, tooltip, flag);

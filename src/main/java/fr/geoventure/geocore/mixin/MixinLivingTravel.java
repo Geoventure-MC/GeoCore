@@ -37,13 +37,13 @@ public abstract class MixinLivingTravel {
         return Physics.effectiveGravity((LivingEntity) (Object) this, gravity);
     }
     //?} elif forge {
-    /^/^¹* Forge 1.20.1 reads its gravity attribute after installing its Slow Falling modifier. ¹^/
+    /^* Forge 1.20.1 reads its gravity attribute after installing its Slow Falling modifier. ^/
     @ModifyExpressionValue(method = "travel", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/ai/attributes/AttributeInstance;getValue()D", ordinal = 0))
     private double geocore$effectiveGravity(double gravity) {
         return Physics.effectiveGravity((LivingEntity) (Object) this, gravity);
     }
-    ^///?}
+    //?}
 
     // travel also contains Elytra's 0.98 drag; only the air arm after relative friction belongs to this hook.
     @ModifyConstant(method = "travel", constant = @Constant(doubleValue = 0.9800000190734863D),

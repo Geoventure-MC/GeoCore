@@ -4,7 +4,6 @@ package fr.geoventure.geocore.ae2;
 /*import appeng.api.implementations.blockentities.ICraftingMachine;
 import appeng.api.storage.MEStorage;
 import appeng.capabilities.Capabilities;
-import fr.geoventure.geocore.Ids;
 import fr.geoventure.geocore.autocraft.CraftingMachinePorts;
 import fr.geoventure.geocore.storage.ItemStorePorts;
 import java.util.function.Predicate;
@@ -52,10 +51,11 @@ final class ForgeLookups {
     }
 
     private static <T> void attach(String name, Predicate<Block> carriers, Answer<T> answer, Capability<T> capability) {
+        var key = fr.geoventure.geocore.platform.ForgeCapabilityKeys.next(name);
         MinecraftForge.EVENT_BUS.addGenericListener(BlockEntity.class, (AttachCapabilitiesEvent<BlockEntity> event) -> {
             BlockEntity be = event.getObject();
             if (!carriers.test(be.getBlockState().getBlock())) return;
-            event.addCapability(Ids.of("geocore", name), new ICapabilityProvider() {
+            event.addCapability(key, new ICapabilityProvider() {
                 @Override
                 public <C> LazyOptional<C> getCapability(Capability<C> asked, @Nullable Direction side) {
                     if (asked != capability) return LazyOptional.empty();

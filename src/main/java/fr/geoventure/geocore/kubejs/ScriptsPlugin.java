@@ -45,10 +45,10 @@ public final class ScriptsPlugin implements KubeJSPlugin {
     @Override
     public void registerRecipeComponents(RecipeComponentTypeRegistry registry) {
         //? if >=1.21.2 {
-        /^registry.register(FieldComponent.TYPE, FieldComponent.MAP_CODEC);
-        ^///?} else {
-        registry.register(FieldComponent.TYPE);
-        //?}
+        registry.register(FieldComponent.TYPE, FieldComponent.MAP_CODEC);
+        //?} else {
+        /^registry.register(FieldComponent.TYPE);
+        ^///?}
     }
 
     @Override

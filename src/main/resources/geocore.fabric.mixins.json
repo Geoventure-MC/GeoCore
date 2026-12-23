@@ -15,14 +15,14 @@
     "MixinServerLevelSpawnCancel",
     "MixinBlockItemPlaced",
     "MixinFlintAndSteelPlaced",
-    "MixinFireChargePlaced"${legacy_explosion_mixins}
+    "MixinFireChargePlaced"${legacy_explosion_mixins}${legacy_shield_mixins}
   ],
   "client": [
     "MixinFrameStart",
     "MixinCameraFov",
     "MixinFovMultiplier",
     "MixinFogRendererModifiers",
-    "MixinPlayerRenderHide"${legacy_client_mixins}${debug_line_mixins}
+    "MixinPlayerRenderHide"${legacy_client_mixins}${debug_line_mixins}${stencil_mixins}
   ],
   "server": [],
   "injectors": {

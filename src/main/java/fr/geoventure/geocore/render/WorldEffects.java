@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import fr.geoventure.geocore.GeoCore;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Iterator;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -13,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 //? if >=1.21.11 {
 import net.minecraft.client.renderer.rendertype.RenderType;
 //?} else {
@@ -80,11 +82,11 @@ public final class WorldEffects {
         *///?}
         //?} else {
         /*//? if fabric {
-        /^//? if >=1.21 {
-        /^¹net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.START.register(context -> begin(context.positionMatrix()));
-        ¹^///?} else {
-        net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.START.register(context -> begin(context.matrixStack().last().pose()));
-        //?}
+        //? if >=1.21 {
+        net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.START.register(context -> begin(context.positionMatrix()));
+        //?} else {
+        /^net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.START.register(context -> begin(context.matrixStack().last().pose()));
+        ^///?}
         net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.BEFORE_DEBUG_RENDER.register(context -> beforeTranslucent());
         net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> captureDepth());
         // Iris (Fabric) runs its composite and final passes at renderLevel's RETURN, after LAST, painting over what
@@ -93,15 +95,15 @@ public final class WorldEffects {
             if (!fr.geoventure.geocore.client.ShaderPacks.inUse()) end();
         });
         net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.END.register(context -> end());
-        ^///?} elif neoforge {
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+        //?} elif neoforge {
+        /^net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.client.event.RenderLevelStageEvent event) -> {
                     if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_SKY) begin(event.getModelViewMatrix());
                     if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) beforeTranslucent();
                     if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) captureDepth();
                     if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL) end();
                 });
-        //?} elif forge {
+        ^///?} elif forge {
         /^net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
                 (net.minecraftforge.client.event.RenderLevelStageEvent event) -> {
                     if (event.getStage() == net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_SKY) begin(event.getPoseStack().last().pose());
@@ -192,13 +194,9 @@ public final class WorldEffects {
         int drawTarget = org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL30.GL_DRAW_FRAMEBUFFER_BINDING);
         *///?}
         try {
-            if (worldDepth == null || worldDepth.width != source.width || worldDepth.height != source.height) {
+            if (worldDepth == null || !DepthMerge.matches(worldDepth, source)) {
                 if (worldDepth != null) worldDepth.destroyBuffers();
-                //? if >=1.21.11 {
-                worldDepth = Passes.target("golem_world_effect_depth", source.width, source.height, true);
-                //?} else {
-                /*worldDepth = new com.mojang.blaze3d.pipeline.TextureTarget(source.width, source.height, true, false);
-                *///?}
+                worldDepth = DepthMerge.output("golem_world_effect_depth", source);
             }
             // Entity translucency has its own depth attachment in Fabulous. A terrain-only copy
             // loses the player/armor silhouettes; overwriting it with entity depth loses water.
@@ -309,13 +307,17 @@ public final class WorldEffects {
     public static void submitText(PoseStack pose, int order, net.minecraft.client.gui.Font font, String text, float x,
                                   float y, int color, boolean shadow, net.minecraft.client.gui.Font.DisplayMode mode,
                                   int backgroundColor, int light) {
+        int argb = fr.geoventure.geocore.gui.GuiDraw.textColor(color);
+        submitBuffered(pose, order, (drawPose, buffers) -> buffers.text(font, text, x, y, argb, shadow,
+                drawPose.last().pose(), mode, backgroundColor, light));
+    }
+
+    private static void submitBuffered(PoseStack pose, int order, BiConsumer<PoseStack, ImmediateBuffers> draw) {
         if (!isCollecting()) return;
         PoseStack copy = Poses.copyOf(pose.last());
         Matrix4f modelView = dispatchingHooks ? new Matrix4f(HOOK_MODEL_VIEW)
                 : new Matrix4f(RenderSystem.getModelViewMatrixCopy());
-        ENTRIES.add(new Entry(order, copy, modelView, captureDrawState(), null, null, (drawPose, buffers) ->
-                buffers.text(font, text, x, y, fr.geoventure.geocore.gui.GuiDraw.textColor(color), shadow, drawPose.last().pose(),
-                        mode, backgroundColor, light)));
+        ENTRIES.add(new Entry(order, copy, modelView, captureDrawState(), null, null, draw));
     }
 
     private static Runnable captureDrawState() {
@@ -350,7 +352,7 @@ public final class WorldEffects {
      * Routes a declared model's geometry into this pass, so a {@code Gem} model can be replayed here
      * the way {@code CompatBER} replays one into the world frame.
      *
-     * <p>Only geometry is carried. An item, a text run or a block model needs the world's own batching and
+     * <p>Geometry and text runs are carried. An item or a block model needs the world's own batching and
      * ordering, which have ended by the time this pass draws.
      */
     public static SubmitSink sink(int order) {
@@ -372,22 +374,22 @@ public final class WorldEffects {
 
         @Override
         public void submitItem(PoseStack poseStack, CompatItemRenderState item, int light, int overlay, int seed) {
-            throw new UnsupportedOperationException("World effects draw geometry only");
+            throw new UnsupportedOperationException("World effects draw geometry and text only");
         }
 
         @Override
         public void submitBlock(PoseStack poseStack, CompatBlockRenderState block, int light, int overlay) {
-            throw new UnsupportedOperationException("World effects draw geometry only");
+            throw new UnsupportedOperationException("World effects draw geometry and text only");
         }
 
         @Override
         public void submitMovingBlock(PoseStack poseStack, CompatMovingBlock block) {
-            throw new UnsupportedOperationException("World effects draw geometry only");
+            throw new UnsupportedOperationException("World effects draw geometry and text only");
         }
 
         @Override
         public void submitBlockEntity(PoseStack poseStack, CompatBlockEntityRenderState blockEntity) {
-            throw new UnsupportedOperationException("World effects draw geometry only");
+            throw new UnsupportedOperationException("World effects draw geometry and text only");
         }
 
         @Override
@@ -395,7 +397,9 @@ public final class WorldEffects {
                                net.minecraft.util.FormattedCharSequence text, boolean shadow,
                                net.minecraft.client.gui.Font.DisplayMode mode, int light, int color,
                                int backgroundColor) {
-            throw new UnsupportedOperationException("World effects draw geometry only");
+            int argb = fr.geoventure.geocore.gui.GuiDraw.textColor(color);
+            submitBuffered(poseStack, order, (drawPose, buffers) -> buffers.text(font, text, x, y, argb, shadow,
+                    drawPose.last().pose(), mode, backgroundColor, light));
         }
     }
 
@@ -435,6 +439,7 @@ public final class WorldEffects {
             /*Minecraft.getInstance().gameRenderer.mainRenderTarget().bindWrite(false);
             *///?}
             ENTRIES.sort(Comparator.comparingInt(Entry::order));
+            sortWarpsFarToNear();
             restoreState = captureDrawState();
             // Before 26.1 a render type's NO_DEPTH_TEST shard does nothing: vanilla's DepthTestStateShard only
             // enables/disables for functions other than ALWAYS, relying on each type's clear leaving the depth
@@ -451,45 +456,39 @@ public final class WorldEffects {
             };
             *///?}
             boolean captured = false;
-            for (Entry entry : ENTRIES) {
+            for (int i = 0; i < ENTRIES.size(); i++) {
+                Entry entry = ENTRIES.get(i);
                 if (!captured && entry.type() != null && HeatDistortionRenderType.isSceneSampling(entry.type())) {
                     HeatDistortionRenderType.prepareSceneForPass();
                     captured = true;
                 }
-                entry.drawState().run();
-                // Keep the world view even when a loader's last-world event restores its global stack.
-                //? if >=1.21 {
-                RenderSystem.getModelViewStack().pushMatrix().set(entry.modelView());
-                //? if <1.21.11 {
-                /*RenderSystem.applyModelViewMatrix();
-                *///?}
-                //?} else {
-                /*RenderSystem.getModelViewStack().pushPose();
-                RenderSystem.getModelViewStack().last().pose().set(entry.modelView());
-                RenderSystem.applyModelViewMatrix();
-                *///?}
-                // a scene warp is tested against the world under translucency; its shader puts the layer back over it
-                boolean under = Translucency.active() && SceneWarp.isSceneSampling(entry.type());
+                if (!SceneWarp.isSceneSampling(entry.type())) {
+                    draw(entry, buffers);
+                    continue;
+                }
+                // tested against the world under translucency; its shader puts the layer back over it
+                boolean under = Translucency.active();
                 if (under) useDepth(main, Translucency.under());
                 boolean drawn = false;
                 try {
-                    if (entry.buffered() != null) entry.buffered().accept(entry.pose(), buffers);
-                    else entry.geometry().render(entry.pose().last(), buffers.getBuffer(entry.type()));
-                    buffers.endBatch();
+                    draw(entry, buffers);
+                    if (under && warpFollows(i)) {
+                        // the next warp needs this one in the scene under the layer too
+                        Translucency.beginUnder(main);
+                        try {
+                            HeatDistortionRenderType.prepareSceneForPass();
+                            draw(entry, buffers);
+                        } finally {
+                            Translucency.endUnder(main);
+                        }
+                    }
                     drawn = true;
                 } finally {
                     // after a failed draw the pass may still be open, and a second failure would hide the first
                     if (under && drawn) useDepth(main, worldDepth);
-                    //? if >=1.21 {
-                    RenderSystem.getModelViewStack().popMatrix();
-                    //? if <1.21.11 {
-                    /*RenderSystem.applyModelViewMatrix();
-                    *///?}
-                    //?} else {
-                    /*RenderSystem.getModelViewStack().popPose();
-                    RenderSystem.applyModelViewMatrix();
-                    *///?}
                 }
+                // a warp repaints its whole quad from the copy, so what samples the scene next needs a new one
+                captured = false;
             }
             if (!reported) {
                 reported = true;
@@ -501,6 +500,56 @@ public final class WorldEffects {
             } finally {
                 clear();
             }
+        }
+    }
+
+    /** Within one order, warps are drawn farthest first, in the places the warps already hold among the entries. */
+    private static void sortWarpsFarToNear() {
+        Iterator<Entry> warps = ENTRIES.stream().filter(entry -> SceneWarp.isSceneSampling(entry.type()))
+                .sorted(Comparator.comparingInt(Entry::order)
+                        .thenComparing(Comparator.comparingDouble(WorldEffects::distanceSquared).reversed()))
+                .toList().iterator();
+        ENTRIES.replaceAll(entry -> SceneWarp.isSceneSampling(entry.type()) ? warps.next() : entry);
+    }
+
+    private static double distanceSquared(Entry entry) {
+        return entry.pose().last().pose().getTranslation(new Vector3f()).lengthSquared();
+    }
+
+    private static boolean warpFollows(int index) {
+        for (int i = index + 1; i < ENTRIES.size(); i++) {
+            if (SceneWarp.isSceneSampling(ENTRIES.get(i).type())) return true;
+        }
+        return false;
+    }
+
+    private static void draw(Entry entry, ImmediateBuffers buffers) {
+        entry.drawState().run();
+        // Keep the world view even when a loader's last-world event restores its global stack.
+        //? if >=1.21 {
+        RenderSystem.getModelViewStack().pushMatrix().set(entry.modelView());
+        //? if <1.21.11 {
+        /*RenderSystem.applyModelViewMatrix();
+        *///?}
+        //?} else {
+        /*RenderSystem.getModelViewStack().pushPose();
+        RenderSystem.getModelViewStack().last().pose().set(entry.modelView());
+        RenderSystem.applyModelViewMatrix();
+        *///?}
+        try {
+            if (entry.buffered() != null) entry.buffered().accept(entry.pose(), buffers);
+            else entry.geometry().render(entry.pose().last(), buffers.getBuffer(entry.type()));
+            buffers.endBatch();
+        } finally {
+            //? if >=1.21 {
+            RenderSystem.getModelViewStack().popMatrix();
+            //? if <1.21.11 {
+            /*RenderSystem.applyModelViewMatrix();
+            *///?}
+            //?} else {
+            /*RenderSystem.getModelViewStack().popPose();
+            RenderSystem.applyModelViewMatrix();
+            *///?}
         }
     }
 }

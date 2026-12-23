@@ -74,6 +74,45 @@ public final class CameraHooks {
         return offset;
     }
 
+    /**
+     * Turns and moves the placed camera, after {@link #PITCH}: {@code rotation} is the camera's own orientation, to be
+     * multiplied in place (roll included), and {@code offset} a world-space shift of its position that listeners add to.
+     * A listener sees the rotation the earlier ones left. Called once per camera setup.
+     */
+    @FunctionalInterface
+    public interface Transform {
+        void transform(Entity entity, org.joml.Quaternionf rotation, org.joml.Vector3d offset);
+    }
+
+    /** Every {@link Transform} listener, in phase order. */
+    public static final fr.geoventure.geocore.hook.Hook<Transform> TRANSFORM = fr.geoventure.geocore.hook.Hook.notifying();
+
+    private static volatile float legacyRoll;
+
+    /** 1.20.1 only: the roll of the last {@link #TRANSFORM}, in degrees, which the view applies before the pitch. */
+    public static float legacyRoll() {
+        return legacyRoll;
+    }
+
+    public static void setLegacyRoll(float roll) {
+        legacyRoll = roll;
+    }
+
+    //? if forge {
+    /*/^* Forge 1.20.1 applies its {@code ComputeCameraAngles} roll before the pitch; the transform's roll joins it. ^/
+    public static void installLegacyRoll() {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST,
+                (net.minecraftforge.client.event.ViewportEvent.ComputeCameraAngles event) -> event.setRoll(event.getRoll() + legacyRoll));
+    }
+    *///?}
+
+    /** Runs every {@link #TRANSFORM} listener; false (nothing touched) without one. */
+    public static boolean transform(Entity entity, org.joml.Quaternionf rotation, org.joml.Vector3d offset) {
+        if (entity == null || TRANSFORM.isEmpty()) return false;
+        for (Transform listener : TRANSFORM) listener.transform(entity, rotation, offset);
+        return true;
+    }
+
     /** The detached camera distance after every {@link #DISTANCE} listener (vanilla's when there are none). */
     public static float thirdPersonDistance(Entity entity, float distance) {
         if (!(entity instanceof Player player) || DISTANCE.isEmpty()) return distance;

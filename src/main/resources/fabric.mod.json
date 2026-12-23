@@ -35,6 +35,6 @@
         "java": ">=${java_version}"
     },
     "breaks": {
-        "georender": "<0.1.22"
+        "georender": "<0.2.1"
     }
 }

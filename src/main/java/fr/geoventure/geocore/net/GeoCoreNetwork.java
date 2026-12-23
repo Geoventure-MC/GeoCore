@@ -1,5 +1,6 @@
 package fr.geoventure.geocore.net;
 
+import fr.geoventure.geocore.world.Regions;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -55,6 +56,11 @@ public final class GeoCoreNetwork {
     private static final List<ClientRegistration<?>> CLIENT_REGISTRATIONS = Collections.synchronizedList(new ArrayList<>());
     private static final List<ServerRegistration<?>> SERVER_REGISTRATIONS = Collections.synchronizedList(new ArrayList<>());
     private static Supplier<ClientContext> clientContextSupplier;
+
+    /** Main-thread serverbound handler runs holding the sender's region; a handler touching another region goes through Regions.onOwner. */
+    private static <P extends GeoCorePayload> void dispatchServer(ServerRegistration<P> registration, P payload, ServerPlayer player) {
+        Regions.onMain((ServerLevel) player.level(), player.blockPosition(), () -> registration.handler().accept(payload, player));
+    }
 
     /**
      * Channels whose handler runs on the network thread rather than being handed to the game thread.
@@ -208,7 +214,7 @@ public final class GeoCoreNetwork {
         boolean offThread = isOffThread(registration.codec());
         ServerPlayNetworking.registerGlobalReceiver(type, (payload, context) -> {
             if (offThread) registration.handler().accept(payload, context.player());
-            else context.server().execute(() -> registration.handler().accept(payload, context.player()));
+            else context.server().execute(() -> dispatchServer(registration, payload, context.player()));
         });
     }
 
@@ -231,6 +237,7 @@ public final class GeoCoreNetwork {
         for (ServerPlayer player : PlayerLookup.tracking(level, pos)) ServerPlayNetworking.send(player, payload);
     }
 
+    /^* Sends to the players {@code entity}'s tracker sends its own updates to, which never include the entity itself. ^/
     public static <P extends GeoCorePayload> void sendToTracking(Entity entity, GeoCoreCodec<P> codec, P payload) {
         for (ServerPlayer player : PlayerLookup.tracking(entity)) ServerPlayNetworking.send(player, payload);
     }
@@ -266,7 +273,7 @@ public final class GeoCoreNetwork {
         ServerPlayNetworking.registerGlobalReceiver(codec.id(), (server, player, ignored, buffer, sender) -> {
             P payload = codec.decode(buffer);
             if (offThread) registration.handler().accept(payload, player);
-            else server.execute(() -> registration.handler().accept(payload, player));
+            else server.execute(() -> dispatchServer(registration, payload, player));
         });
     }
 
@@ -291,6 +298,7 @@ public final class GeoCoreNetwork {
         for (ServerPlayer player : PlayerLookup.tracking(level, pos)) sendToPlayer(player, codec, payload);
     }
 
+    /^* Sends to the players {@code entity}'s tracker sends its own updates to, which never include the entity itself. ^/
     public static <P extends GeoCorePayload> void sendToTracking(Entity entity, GeoCoreCodec<P> codec, P payload) {
         for (ServerPlayer player : PlayerLookup.tracking(entity)) sendToPlayer(player, codec, payload);
     }
@@ -390,7 +398,7 @@ public final class GeoCoreNetwork {
             return;
         }
         builder.consumerMainThread((payload, context) ->
-                registration.handler().accept(payload, context.get().getSender())).add();
+                dispatchServer(registration, payload, context.get().getSender())).add();
     }
 
     public static <P extends GeoCorePayload> void sendToPlayer(ServerPlayer player, GeoCoreCodec<P> codec, P payload) {
@@ -414,6 +422,7 @@ public final class GeoCoreNetwork {
         CHANNEL.send(PacketDistributor.TRACKING_CHUNK.with(() -> level.getChunkAt(pos)), payload);
     }
 
+    /^* Sends to the players {@code entity}'s tracker sends its own updates to, which never include the entity itself. ^/
     public static <P extends GeoCorePayload> void sendToTracking(Entity entity, GeoCoreCodec<P> codec, P payload) {
         CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> entity), payload);
     }
@@ -469,8 +478,7 @@ public final class GeoCoreNetwork {
                         registration.handler().accept(payload, (ServerPlayer) context.player());
                         return;
                     }
-                    context.enqueueWork(() -> registration.handler().accept(payload,
-                            (ServerPlayer) context.player()));
+                    context.enqueueWork(() -> dispatchServer(registration, payload, (ServerPlayer) context.player()));
                 });
     }
 
@@ -507,10 +515,14 @@ public final class GeoCoreNetwork {
         }
     }
 
-    // Everyone tracking the entity's chunk, a superset of its trackers: a client without the entity drops the
-    // payload, and gains the values when it starts tracking. NeoForge exposes no per-entity tracker list.
+    /**
+     * Sends to the players {@code entity}'s tracker sends its own updates to, which never include the entity itself.
+     * Through {@link #sendToPlayer}, as above, rather than {@code PacketDistributor.sendToPlayersTrackingEntity}.
+     */
     public static <P extends GeoCorePayload> void sendToTracking(Entity entity, GeoCoreCodec<P> codec, P payload) {
-        if (entity.level() instanceof ServerLevel level) sendToTracking(level, entity.blockPosition(), codec, payload);
+        for (ServerPlayer player : ((ServerLevel) entity.level()).getChunkSource().chunkMap.getPlayersWatching(entity)) {
+            sendToPlayer(player, codec, payload);
+        }
     }
 
     // Delegated rather than inlined: this class is loaded on dedicated servers, and Minecraft.getInstance()

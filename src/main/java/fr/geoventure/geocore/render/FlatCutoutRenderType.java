@@ -431,8 +431,8 @@ public final class FlatCutoutRenderType {
         @Override public com.mojang.blaze3d.vertex.VertexConsumer normal(float x, float y, float z) { delegate.normal(nx, ny, nz); return this; }
         @Override public void endVertex() { delegate.endVertex(); }
         @Override public void defaultColor(int r, int g, int b, int a) { delegate.defaultColor(r, g, b, a); }
-        @Override public void unsetDefaultColor() { delegate.unsetDefaultColor(); }
-        ^///?}
+        @Override public void unsetDefaultColor() { delegate.unsetDefaultColor(); }^/
+        //?}
     }
     *///?}
 }

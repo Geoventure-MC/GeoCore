@@ -60,10 +60,10 @@ final class FieldComponent implements RecipeComponent<JsonElement> {
 
     // KubeJS 8 names a component type by registry key (registered with its codec); KubeJS 7 by a type object.
     //? if >=1.21.2 {
-    /^static final ResourceKey<RecipeComponentType<?>> TYPE = RecipeComponentType.key(Ids.of("geocore", "table_field"));
-    ^///?} else {
-    static final RecipeComponentType<?> TYPE = RecipeComponentType.dynamic(Ids.of("geocore", "table_field"), MAP_CODEC);
-    //?}
+    static final ResourceKey<RecipeComponentType<?>> TYPE = RecipeComponentType.key(Ids.of("geocore", "table_field"));
+    //?} else {
+    /^static final RecipeComponentType<?> TYPE = RecipeComponentType.dynamic(Ids.of("geocore", "table_field"), MAP_CODEC);
+    ^///?}
 
     private final String table;
     private final Field field;
@@ -84,10 +84,10 @@ final class FieldComponent implements RecipeComponent<JsonElement> {
 
     @Override
     //? if >=1.21.2 {
-    /^public ResourceKey<RecipeComponentType<?>> type() {
-    ^///?} else {
-    public RecipeComponentType<?> type() {
-    //?}
+    public ResourceKey<RecipeComponentType<?>> type() {
+    //?} else {
+    /^public RecipeComponentType<?> type() {
+    ^///?}
         return TYPE;
     }
 
@@ -197,10 +197,10 @@ final class FieldComponent implements RecipeComponent<JsonElement> {
     @SuppressWarnings("deprecation") // Ingredient.items(): 26.1 keeps it for exactly this, listing a plain ingredient
     private static List<Item> items(Ingredient ingredient) {
         //? if >=1.21.2 {
-        /^return ingredient.items().map(Holder::value).distinct().toList();
-        ^///?} else {
-        return java.util.Arrays.stream(ingredient.getItems()).map(ItemStack::getItem).distinct().toList();
-        //?}
+        return ingredient.items().map(Holder::value).distinct().toList();
+        //?} else {
+        /^return java.util.Arrays.stream(ingredient.getItems()).map(ItemStack::getItem).distinct().toList();
+        ^///?}
     }
 
     private String describe() {

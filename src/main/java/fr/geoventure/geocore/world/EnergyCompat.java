@@ -123,10 +123,10 @@ public final class EnergyCompat {
     //? if forgelike && <1.21.11 {
     /*private static EnergyView view(
             //? if neoforge {
-            net.neoforged.neoforge.energy.IEnergyStorage storage
-            //?} elif forge {
-            /^net.minecraftforge.energy.IEnergyStorage storage
-            ^///?}
+            /^net.neoforged.neoforge.energy.IEnergyStorage storage
+            ^///?} elif forge {
+            net.minecraftforge.energy.IEnergyStorage storage
+            //?}
     ) {
         return new EnergyView() {
             @Override public Object handlerIdentity() { return storage; }

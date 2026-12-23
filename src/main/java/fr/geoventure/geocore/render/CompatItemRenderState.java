@@ -94,6 +94,23 @@ public final class CompatItemRenderState {
         displayContext = context;
     }
 
+    /**
+     * {@link #extract} for a copy of {@code stack} drawn with the item model {@code model} instead of its own
+     * (see {@link fr.geoventure.geocore.world.ItemModels#setModel}; below 1.21.2 the id names a registered item or a model
+     * loaded by {@link fr.geoventure.geocore.client.ClientRegistrations#standaloneItemModel}).
+     */
+    public void extractWithModel(@Nullable Level level, ItemStack stack, ItemDisplayContext context,
+                                 //? if >=1.21.11 {
+                                 net.minecraft.resources.Identifier model
+                                 //?} else {
+                                 /*net.minecraft.resources.ResourceLocation model
+                                 *///?}
+    ) {
+        var copy = stack.copy();
+        fr.geoventure.geocore.world.ItemModels.setModel(copy, model);
+        extract(level, copy, context);
+    }
+
     /** Vertical offset applied by a zero-age dropped-item renderer, including its initial bob. */
     public float droppedItemYOffset() {
         return droppedItemYOffset;

@@ -254,8 +254,8 @@ public class CompatToolItem extends
                                 //? if >=1.21.1 {
                                 Item.TooltipContext context,
                                 //?} else {
-                                /^Level context,
-                                ^///?}
+                                /^Level context,^/
+                                //?}
                                 List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
         appendCompatHoverText(stack, CompatTooltipContext.INSTANCE, tooltip, flag);

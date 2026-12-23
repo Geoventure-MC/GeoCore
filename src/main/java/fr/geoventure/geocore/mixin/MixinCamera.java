@@ -22,10 +22,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * event, and 26.1's {@code camera_distance} attribute is server-synced entity state, not a client view setting; one
  * argument modifier here serves all six nodes the same way.
  *
- * <p>{@link CameraHooks#PITCH} and {@link CameraHooks#YAW} turn the placed camera by re-setting its rotation at the end
- * of the method that placed it, through vanilla's protected {@code setRotation}. Rung 2: NeoForge and Forge have
- * {@code ComputeCameraAngles}, fabric-api has no camera-angle event; the TAIL inject serves all six nodes the same way and
- * leaves the position alone.
+ * <p>{@link CameraHooks#PITCH}, {@link CameraHooks#YAW} and {@link CameraHooks#TRANSFORM} turn and move the placed
+ * camera at the end of the method that placed it. Rung 2: NeoForge and Forge {@code ComputeCameraAngles} cannot move the
+ * camera and fabric-api has no camera event, so one TAIL inject serves all six nodes. On 1.20.1 the view is built from
+ * the angles, so a transform also sets them and leaves its roll in {@link CameraHooks#legacyRoll}.
  */
 @Mixin(net.minecraft.client.Camera.class)
 public abstract class MixinCamera {
@@ -67,6 +67,60 @@ public abstract class MixinCamera {
     @org.spongepowered.asm.mixin.Shadow
     protected abstract void setRotation(float yRot, float xRot);
 
+    @org.spongepowered.asm.mixin.Shadow
+    protected abstract void setPosition(net.minecraft.world.phys.Vec3 position);
+
+    @org.spongepowered.asm.mixin.Shadow
+    @org.spongepowered.asm.mixin.Final
+    private org.joml.Quaternionf rotation;
+
+    @org.spongepowered.asm.mixin.Shadow
+    @org.spongepowered.asm.mixin.Final
+    private org.joml.Vector3f forwards, up, left;
+
+    //? if >=26.1 {
+    @org.spongepowered.asm.mixin.Shadow
+    private int matrixPropertiesDirty;
+    //?}
+
+    //? if <1.21.1 {
+    /*@org.spongepowered.asm.mixin.Shadow
+    private float xRot;
+
+    @org.spongepowered.asm.mixin.Shadow
+    private float yRot;
+    *///?}
+
+    /**
+     * Runs {@link CameraHooks#TRANSFORM} after the pitch offset: the orientation vectors are rebuilt from the changed
+     * quaternion because {@code setRotation} would drop its roll.
+     */
+    private void geocore$transform(Entity entity, net.minecraft.world.phys.Vec3 position) {
+        var offset = new org.joml.Vector3d();
+        //? if <1.21.1 {
+        /*CameraHooks.setLegacyRoll(0F);
+        *///?}
+        if (!CameraHooks.transform(entity, rotation, offset)) return;
+        //? if >=1.21.1 {
+        forwards.set(0F, 0F, -1F).rotate(rotation);
+        up.set(0F, 1F, 0F).rotate(rotation);
+        left.set(-1F, 0F, 0F).rotate(rotation);
+        //?} else {
+        /*forwards.set(0F, 0F, 1F).rotate(rotation);
+        up.set(0F, 1F, 0F).rotate(rotation);
+        left.set(1F, 0F, 0F).rotate(rotation);
+        // 1.20.1 builds the view from the angles: rotation is rotationYXZ(-yRot, xRot, -roll) in radians.
+        org.joml.Vector3f angles = rotation.getEulerAnglesYXZ(new org.joml.Vector3f());
+        yRot = (float) -Math.toDegrees(angles.y);
+        xRot = (float) Math.toDegrees(angles.x);
+        CameraHooks.setLegacyRoll((float) -Math.toDegrees(angles.z));
+        *///?}
+        setPosition(position.add(offset.x, offset.y, offset.z));
+        //? if >=26.1 {
+        matrixPropertiesDirty |= 3;
+        //?}
+    }
+
     //? if >=26.1 {
     @Inject(method = "alignWithEntity", at = @At("TAIL"))
     private void geocore$pitchOffset(float partialTick, CallbackInfo ci) {
@@ -74,6 +128,7 @@ public abstract class MixinCamera {
         float pitch = CameraHooks.pitchOffset(camera.entity());
         float yaw = CameraHooks.yawOffset(camera.entity());
         if (pitch != 0F || yaw != 0F) setRotation(camera.yRot() + yaw, camera.xRot() + pitch);
+        geocore$transform(camera.entity(), camera.position());
     }
     //?} elif >=1.21.11 {
     /*@Inject(method = "setup", at = @At("TAIL"))
@@ -83,6 +138,7 @@ public abstract class MixinCamera {
         float pitch = CameraHooks.pitchOffset(entity);
         float yaw = CameraHooks.yawOffset(entity);
         if (pitch != 0F || yaw != 0F) setRotation(camera.yRot() + yaw, camera.xRot() + pitch);
+        geocore$transform(entity, camera.position());
     }
     *///?} else {
     /*@Inject(method = "setup", at = @At("TAIL"))
@@ -92,6 +148,7 @@ public abstract class MixinCamera {
         float pitch = CameraHooks.pitchOffset(entity);
         float yaw = CameraHooks.yawOffset(entity);
         if (pitch != 0F || yaw != 0F) setRotation(camera.getYRot() + yaw, camera.getXRot() + pitch);
+        geocore$transform(entity, camera.getPosition());
     }
     *///?}
 
@@ -120,16 +177,16 @@ public abstract class MixinCamera {
         }
     }
     *///?} else {
-    
-    /*@Inject(method = "setup", at = @At("TAIL"))
+    /*
+    @Inject(method = "setup", at = @At("TAIL"))
     private void geocore$adjustThirdPerson(net.minecraft.world.level.BlockGetter level, Entity entity,
             boolean detached, boolean mirror, float partialTick, CallbackInfo ci) {
         if (detached && entity instanceof Player player && CameraHooks.lowerThirdPersonCamera(player)) {
             //? if >=1.21.1 {
             geocore$move(0F, -1.22F, 0F);
             //?} else {
-            /^geocore$move(0D, -1.22D, 0D);
-            ^///?}
+            /^geocore$move(0D, -1.22D, 0D);^/
+            //?}
         }
     }
     *///?}

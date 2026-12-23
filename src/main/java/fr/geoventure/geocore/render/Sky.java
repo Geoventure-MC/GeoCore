@@ -266,8 +266,8 @@ public final class Sky {
         //? if >=1.21.11 {
         drawPoints(texture, blend, r, g, b, a, xyz);
         //?} else {
-        
-        /*Matrix4f m = pose.last().pose();
+        /*
+        Matrix4f m = pose.last().pose();
         org.joml.Vector3f right = new org.joml.Matrix3f(m).invert().transform(new org.joml.Vector3f(1, 0, 0));
         if (right.lengthSquared() > 0) right.normalize();
         int height = Math.max(1, Minecraft.getInstance().getWindow().getHeight());

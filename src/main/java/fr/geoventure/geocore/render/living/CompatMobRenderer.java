@@ -200,8 +200,8 @@ public abstract class CompatMobRenderer<T extends Mob, S extends CompatLivingRen
         //? if >=1.20.5 {
         state.scale = entity.getScale();
         //?} else {
-        /^state.scale = 1F;
-        ^///?}
+        /^state.scale = 1F;^/
+        //?}
     }
 
     @Override

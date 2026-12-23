@@ -196,16 +196,16 @@ public final class ItemModelProperties {
 
     private static void registerLegacy(String namespace, String name) {
         //? if fabric {
-        /^installLegacy(namespace, name);
-        ^///?} elif neoforge {
+        installLegacy(namespace, name);
+        //?} elif neoforge {
         NeoForgeEntrypoint.modBus().addListener(
                 (net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> event.enqueueWork(
                         () -> installLegacy(namespace, name)));
         //?} elif forge {
-        /^fr.geoventure.geocore.platform.ForgeEntrypoint.modBus().addListener(
+        fr.geoventure.geocore.platform.ForgeEntrypoint.modBus().addListener(
                 (net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) -> event.enqueueWork(
                         () -> installLegacy(namespace, name)));
-        ^///?}
+        //?}
     }
 
     private static synchronized void installLegacy(String namespace, String name) {

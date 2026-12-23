@@ -22,6 +22,7 @@ public final class FabricClientEntrypoint implements ClientModInitializer {
         }^/
         //?}
         fr.geoventure.geocore.world.RecipeTables.initClient();
+        fr.geoventure.geocore.client.WornModels.install();
         fr.geoventure.geocore.data.DataFiles.initClient();
         fr.geoventure.geocore.profiler.ProfilerCommands.initClient();
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(

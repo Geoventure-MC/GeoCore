@@ -5,7 +5,8 @@
   "refmap": "geocore.refmap.json",
   "compatibilityLevel": "${mixin_compatibility}",
   "mixins": [
-    "MixinGameTestDimensions"${harness_clock_mixins}
+    "MixinGameTestDimensions",
+    "MixinGameTestTicker"${harness_clock_mixins}
   ],
   "client": [
     "MixinHarnessWindow",
@@ -15,7 +16,7 @@
     "HarnessCreateWorldScreenAccessor",
     "HarnessContainerScreenAccessor",
     "MixinHarnessClientClock",
-    "MixinHarnessFramerate"${harness_frame_mixins}${render_validation_mixins}${client_gametest_mixins}
+    "MixinHarnessFramerate"${render_validation_mixins}${client_gametest_mixins}
   ],
   "injectors": {
     "defaultRequire": 1

@@ -3,8 +3,8 @@ package fr.geoventure.geocore.client;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import fr.geoventure.geocore.Ids;
+import fr.geoventure.geocore.render.gem.Geometry;
 import java.util.Collection;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -12,9 +12,9 @@ import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.SimpleBakedModel;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.ResourceLocation;
@@ -22,28 +22,17 @@ import net.minecraft.resources.ResourceLocation;
 final class GroupedModel implements UnbakedModel {
     private final BlockModel base;
     private final ResourceLocation loaderId;
-    private final ResourceLocation source;
-    private final Map<String, List<String>> skins;
+    private final GroupedModelJson.Spec spec;
     private final float offsetX;
     private final float offsetY;
     private final float offsetZ;
 
     GroupedModel(ResourceLocation loaderId, JsonObject json, JsonDeserializationContext context) {
-        if (json.has("groups") || json.has("hidden") || json.has("transform") || json.has("visibility")) {
-            throw new IllegalArgumentException("Group poses, visibility and root transforms require an authored baking policy");
-        }
+        spec = GroupedModelJson.read(json);
         var inherited = json.deepCopy();
-        inherited.remove("fabric:type");
-        inherited.remove("loader");
-        inherited.remove("golem:loader");
+        GroupedModelJson.OWN_KEYS.forEach(inherited::remove);
         base = context.deserialize(inherited, BlockModel.class);
         this.loaderId = loaderId;
-        source = Ids.parse(json.get("model").getAsString());
-        skins = new LinkedHashMap<>();
-        for (var entry : json.getAsJsonObject("skins").entrySet()) {
-            skins.put(entry.getKey(), entry.getValue().getAsJsonArray().asList().stream()
-                    .map(value -> value.getAsString()).toList());
-        }
         offsetX = 0.5F + number(json, "offset_x");
         offsetY = number(json, "offset_y");
         offsetZ = 0.5F + number(json, "offset_z");
@@ -56,8 +45,7 @@ final class GroupedModel implements UnbakedModel {
     private GroupedModel(GroupedModel model, BlockModel owner) {
         base = owner;
         loaderId = model.loaderId;
-        source = model.source;
-        skins = model.skins;
+        spec = model.spec;
         offsetX = model.offsetX;
         offsetY = model.offsetY;
         offsetZ = model.offsetZ;
@@ -67,14 +55,13 @@ final class GroupedModel implements UnbakedModel {
         return new GroupedModel(this, owner);
     }
 
-    ResourceLocation source() { return source; }
-    Map<String, List<String>> skins() { return skins; }
+    GroupedModelJson.Spec spec() { return spec; }
     float offsetX() { return offsetX; }
     float offsetY() { return offsetY; }
     float offsetZ() { return offsetZ; }
 
-    float[] vertices(List<String> parts) {
-        return UnbakedModels.vertices(loaderId, source, parts);
+    Geometry parts(String model, List<String> parts) {
+        return UnbakedModels.parts(loaderId, Ids.parse(model), parts);
     }
 
     BakedModel bakeWith(BlockModel owner, ModelBaker baker, Function<Material, TextureAtlasSprite> sprites,
@@ -100,15 +87,15 @@ final class GroupedModel implements UnbakedModel {
     }
 
     //? if >=1.21.1 {
-    /*@Override
+    @Override
     public BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> sprites, ModelState state) {
         return bakeWith(base, baker, sprites, state);
     }
-    *///?} else {
-    @Override
+    //?} else {
+    /*@Override
     public BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> sprites, ModelState state,
                            ResourceLocation location) {
         return bakeWith(base, baker, sprites, state);
     }
-    //?}
+    *///?}
 }

@@ -112,7 +112,7 @@ public abstract class CompatEntityModel<S extends CompatLivingRenderState>
     /^public final void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay,
                                      float red, float green, float blue, float alpha) {
         root.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
-    }
-    ^///?}
+    }^/
+    //?}
     *///?}
 }

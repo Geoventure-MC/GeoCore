@@ -1,7 +1,12 @@
 package fr.geoventure.geocore.world;
 
+import fr.geoventure.geocore.hook.Hook;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
 
 /** Fire simulation rules whose vanilla entry point changed across eras. */
 public final class Fires {
@@ -38,7 +43,53 @@ public final class Fires {
         *///?}
     }
 
-    private static final java.util.Map<net.minecraft.world.level.block.Block, int[]> STATED = new java.util.IdentityHashMap<>();
+    /** Called with each position fire tries to burn away, before vanilla rolls its burn odds; server only. */
+    public static void onBurnAttempt(BiConsumer<ServerLevel, BlockPos> listener) {
+        BURN_ATTEMPTS.register(listener);
+    }
+
+    private static final Hook<BiConsumer<ServerLevel, BlockPos>> BURN_ATTEMPTS = Hook.notifying();
+
+    /** Fired by {@code MixinFireBurnAttempt}. */
+    public static void burnAttempted(ServerLevel level, BlockPos pos) {
+        for (var listener : BURN_ATTEMPTS.listeners()) listener.accept(level, pos);
+    }
+
+    /** The chance fire spreads onto {@code state} from {@code face} (vanilla's ignite odds), from the same registry. */
+    public static int igniteOdds(net.minecraft.world.level.BlockGetter level, BlockPos pos,
+                                 net.minecraft.world.level.block.state.BlockState state,
+                                 net.minecraft.core.Direction face) {
+        //? if neoforge && >=26.4 {
+        /*return state.getIgniteOdds(level, pos, face);
+        *///?} elif forgelike {
+        return state.getFireSpreadSpeed(level, pos, face);
+        //?} elif >=26.1 {
+        /*var entry = net.fabricmc.fabric.api.registry.FlammableBlockRegistry.getDefaultInstance().get(state.getBlock());
+        return entry == null ? 0 : entry.getIgniteOdds();
+        *///?} else {
+        /*var entry = net.fabricmc.fabric.api.registry.FlammableBlockRegistry.getDefaultInstance().get(state.getBlock());
+        return entry == null ? 0 : entry.getBurnChance();
+        *///?}
+    }
+
+    /** The chance fire consumes {@code state} from {@code face} (vanilla's burn odds), from the same registry. */
+    public static int burnOdds(net.minecraft.world.level.BlockGetter level, BlockPos pos,
+                               net.minecraft.world.level.block.state.BlockState state,
+                               net.minecraft.core.Direction face) {
+        //? if neoforge && >=26.4 {
+        /*return state.getBurnOdds(level, pos, face);
+        *///?} elif forgelike {
+        return state.getFlammability(level, pos, face);
+        //?} elif >=26.1 {
+        /*var entry = net.fabricmc.fabric.api.registry.FlammableBlockRegistry.getDefaultInstance().get(state.getBlock());
+        return entry == null ? 0 : entry.getBurnOdds();
+        *///?} else {
+        /*var entry = net.fabricmc.fabric.api.registry.FlammableBlockRegistry.getDefaultInstance().get(state.getBlock());
+        return entry == null ? 0 : entry.getSpreadChance();
+        *///?}
+    }
+
+    private static volatile Map<Block, int[]> stated = Map.of();
 
     /**
      * States a block's fire odds, vanilla's {@code FireBlock.setFlammable(block, igniteOdds, burnOdds)}:
@@ -47,9 +98,11 @@ public final class Fires {
      * {@link CompatBlock}'s fire hooks, so there it takes effect for {@code CompatBlock} subclasses only.
      * Safe to call from a block constructor.
      */
-    public static void setFlammable(net.minecraft.world.level.block.Block block, int encouragement, int flammability) {
-        synchronized (STATED) {
-            STATED.put(block, new int[] {encouragement, flammability});
+    public static void setFlammable(Block block, int encouragement, int flammability) {
+        synchronized (Fires.class) {
+            Map<Block, int[]> next = new IdentityHashMap<>(stated);
+            next.put(block, new int[] {encouragement, flammability});
+            stated = next;
         }
         //? if fabric {
         /*net.fabricmc.fabric.api.registry.FlammableBlockRegistry.getDefaultInstance().add(block, encouragement, flammability);
@@ -57,18 +110,14 @@ public final class Fires {
     }
 
     /** The encouragement stated through {@link #setFlammable}, or -1 when none was. */
-    public static int statedEncouragement(net.minecraft.world.level.block.Block block) {
-        synchronized (STATED) {
-            int[] values = STATED.get(block);
-            return values == null ? -1 : values[0];
-        }
+    public static int statedEncouragement(Block block) {
+        int[] values = stated.get(block);
+        return values == null ? -1 : values[0];
     }
 
     /** The flammability stated through {@link #setFlammable}, or -1 when none was. */
-    public static int statedFlammability(net.minecraft.world.level.block.Block block) {
-        synchronized (STATED) {
-            int[] values = STATED.get(block);
-            return values == null ? -1 : values[1];
-        }
+    public static int statedFlammability(Block block) {
+        int[] values = stated.get(block);
+        return values == null ? -1 : values[1];
     }
 }
