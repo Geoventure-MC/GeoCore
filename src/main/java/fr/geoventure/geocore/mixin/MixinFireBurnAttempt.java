@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** {@link Fires#onBurnAttempt}: vanilla's burn-out roll, renamed {@code tryCatchFire} by Forge 1.20.1. */
+/** {@link Fires#onBurnAttempt}: vanilla's burn-out roll, renamed {@code tryCatchFire} by Forge 1.20.1. Paper and Youer append the source position: the first one is the burnt block. */
 @Mixin(FireBlock.class)
 public abstract class MixinFireBurnAttempt {
     //? if forge {
@@ -20,7 +20,7 @@ public abstract class MixinFireBurnAttempt {
     @Inject(method = "checkBurnOut", at = @At("HEAD"))
     //?}
     private void geocore$burnAttempt(CallbackInfo ci, @Local(argsOnly = true) Level level,
-                                   @Local(argsOnly = true) BlockPos pos) {
+                                   @Local(argsOnly = true, ordinal = 0) BlockPos pos) {
         if (level instanceof ServerLevel server) Fires.burnAttempted(server, pos);
     }
 }
