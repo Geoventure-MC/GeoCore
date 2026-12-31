@@ -116,3 +116,8 @@ Cette branche ajoute la cible `26.3-neoforge` à côté de `1.20.1-forge`. Elle 
 - Les identifiants `golem*` que GeoCore avait gardés (shaders, `GOLEM_SKY_UBO`, `golemprobe`) restent inchangés.
 - Le nœud actif est `26.3-neoforge`. Pour revenir à Forge 1.20.1, lancer `./gradlew "Set active project to 1.20.1-forge"`.
 - Construire : `./gradlew :26.3-neoforge:build` (Java 25). Tester : `./gradlew :26.3-neoforge:runGameTestServer`.
+
+## Attribution & licence
+
+Adapté et maintenu par **Peterdu1109 — GeoVenture** (<https://geoventure.fr>) à partir de **Golem Core / Warfactory-Official/Golem-Core (LGPL-3.0)**.
+La licence et les droits d'auteur d'origine (voir `LICENSE`) sont intégralement préservés. Voir [NOTICE.md](NOTICE.md).
